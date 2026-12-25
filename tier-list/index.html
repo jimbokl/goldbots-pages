@@ -1,129 +1,169 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gold bot tier list · 30 XAUUSD backtests · GoldBots</title><meta name="description" content="Compare March 2026 simulated returns, closed drawdowns and balance charts for 30 gold trading bots on the same recorded XAUUSD ticks.">
+<title>Gold bot tier list · 30 XAUUSD strategies · GoldBots</title><meta name="description" content="Compare month-to-date and year-to-date simulated returns, drawdowns and daily equity charts for 30 gold bots.">
 <link rel="icon" href="/mark.svg"><link rel="canonical" href="https://goldbots.online/tier-list/">
-<meta property="og:title" content="Gold bot tier list · 30 XAUUSD backtests · GoldBots"><meta property="og:description" content="Compare March 2026 simulated returns, closed drawdowns and balance charts for 30 gold trading bots on the same recorded XAUUSD ticks.">
+<meta property="og:title" content="Gold bot tier list · 30 XAUUSD strategies · GoldBots"><meta property="og:description" content="Compare month-to-date and year-to-date simulated returns, drawdowns and daily equity charts for 30 gold bots.">
 <meta property="og:url" content="https://goldbots.online/tier-list/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/season.css">
-<script defer src="/season.js"></script></head>
+<script defer src="/calendar.js"></script><script defer src="/season.js"></script></head>
 <body class="season"><header><nav>
 <a href="/" class="logo"><img alt="" width="33" height="33" src="/mark.svg"><span>GOLD<em>BOTS</em></span></a>
-<a href="/" class="wide">Market</a><a href="/tier-list/" class="current">Tier list</a>
+<a href="/" class="wide">Market</a><a href="/tier-list/" class="current" data-keep>Tier list</a>
 <a href="/gold-ea-mt5/">Cost lab</a><a href="/?daily" class="push">Daily battle ↗</a>
 </nav></header><main>
-<section class="hero"><p class="label"><i></i>XAUUSD &nbsp; / &nbsp; March 2026</p>
+<section class="hero"><p class="label"><i></i>XAUUSD &nbsp; / &nbsp; 30 strategies</p>
 <h1>Gold bot <em>tier list</em></h1>
-<p>30 bots tested on the same 22 sessions</p>
-<small>Historical simulation · $10,000 start · $50 risk</small></section>
-<div class="seasonLinks"><a href="/">Live market ↗</a><a href="/stress/">Weekly results ↗</a><a href="/studio/">Strategy Studio ↗</a></div>
-<details id="tiers"><summary>How tiers work</summary>
-<p>We compare March 2–19 with March 20–31. A profitable period ends above its starting balance. A weak one ends flat or below. These grades describe one month of closed trades.</p>
-<ul><li><span class="grade A">A</span>Both periods profitable</li><li><span class="grade B">B</span>Positive month, one weak period</li><li><span class="grade C">C</span>Flat or losing month, one profitable period</li><li><span class="grade D">D</span>Neither period profitable</li></ul><p>Within each tier, higher net return ranks first. Lower closed drawdown and then more trades break ties. Each small chart has its own vertical scale. <a href="#methodology">Read the method ↓</a></p></details>
-<div id="filters" hidden><div class="selects" role="group" aria-label="Filter by tier">
-<button data-tier="" aria-pressed="true">All</button><button data-tier="A" aria-pressed="false" aria-label="Tier A">A</button><button data-tier="B" aria-pressed="false" aria-label="Tier B">B</button><button data-tier="C" aria-pressed="false" aria-label="Tier C">C</button><button data-tier="D" aria-pressed="false" aria-label="Tier D">D</button></div>
+<p>Compare monthly, yearly and all-time results</p>
+<small>Historical simulation · $1,000 start · $5 risk</small>
+<p><a href="/experts/">Looking for a MetaTrader EA? Browse 3,258 listings ↗</a></p></section>
+<div class="periodBar">
+<div id="periods" class="selects" role="group" aria-label="Results period" hidden>
+<button data-period="mtd" aria-pressed="true" title="Month to date">MTD</button>
+<button data-period="ytd" aria-pressed="false" title="Year to date">YTD</button>
+<button data-period="all" aria-pressed="false">All time</button>
+</div>
+<div class="seasonLinks"><a href="/">Live market ↗</a><a href="/seasons/">Season winners ↗</a><a href="/stress/#weeks">Weekly results ↗</a><a href="/stress/">Stress test ↗</a><a href="/experts/">EA directory ↗</a></div>
+</div>
+<div id="coverage" role="status"><b id="range"></b><span id="source"></span><span id="notes"></span>
+<noscript>Enable JavaScript to calculate the current results.</noscript></div>
+<details id="tiers"><summary>How tiers work</summary><ul><li><span class="grade A">A</span>Up 1% or more.</li><li><span class="grade B">B</span>Other positive returns.</li><li><span class="grade C">C</span>Flat or down less than 1%.</li><li><span class="grade D">D</span>Down 1% or more.</li><li><span class="grade U">U</span>Unranked until a trade closes.</li></ul>
+<p>Higher return ranks first. Lower daily drawdown, more trades and then the bot name break ties. Small charts use independent scales. Grades use unrounded returns. One percent equals $10 on $1,000. <a href="#methodology">Read the method ↓</a></p></details>
+<div id="listing" hidden>
+<div id="filters"><div class="selects" role="group" aria-label="Filter by tier">
+<button data-tier="" aria-pressed="true">All</button><button data-tier="A" aria-pressed="false" aria-label="Tier A">A</button><button data-tier="B" aria-pressed="false" aria-label="Tier B">B</button><button data-tier="C" aria-pressed="false" aria-label="Tier C">C</button><button data-tier="D" aria-pressed="false" aria-label="Tier D">D</button><button data-tier="U" aria-pressed="false" aria-label="Tier U">U</button></div>
 <input type="search" id="search" placeholder="Find a bot or rule" aria-label="Search bot names and rules">
-<select id="order" aria-label="Sort bots"><option value="rank">Tier rank</option><option value="return">Top return</option><option value="dd">Lowest drawdown</option></select>
-<span id="count" role="status">30 bots</span></div>
-<div class="board"><div class="entry columns"><span class="rank">#</span><span>Tier</span><span>Bot</span><span class="spark">Balance</span>
-<span class="net">Return</span><span class="dip">Closed DD</span><span class="trades">Trades</span><span></span></div>
-<div id="results"><a href="/bots/reversal-2h-1r/" class="entry" data-tier="A" data-return="26989" data-dd="1.01821" data-rank="1">
-<span class="rank">01</span><span class="grade A" title="Both periods profitable">A</span>
-<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 1R</b><small>2h range · 1R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 2h 1R"><polyline points="0,24.3 5,19.9 10,24.4 15,29.0 20,24.5 25,20.1 30,24.6 35,20.1 40,15.7 45,11.2 50,15.7 55,11.2 60,15.7 65,11.2 70,11.2 75,6.8 80,2.3 85,4.5 90,0.0 95,4.5 100,0.1 105,4.8 110,0.3"/></svg><b class="net up">+2.70%</b><span class="dip">1.02%</span><span class="trades">21</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-3r/" class="entry" data-tier="B" data-return="57436" data-dd="2.39555" data-rank="2">
-<span class="rank">02</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 3R</b><small>2h range · 3R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 2h 3R"><polyline points="0,29.0 5,22.6 10,24.8 15,27.0 20,20.6 25,22.7 30,24.9 35,18.5 40,12.1 45,8.5 50,10.7 55,4.3 60,6.4 65,0.0 70,0.0 75,2.1 80,1.2 85,2.2 90,4.3 95,6.5 100,8.7 105,10.9 110,4.5"/></svg><b class="net up">+5.74%</b><span class="dip">2.40%</span><span class="trades">21</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-2-5r/" class="entry" data-tier="B" data-return="39936" data-dd="2.42968" data-rank="3">
-<span class="rank">03</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 2.5R</b><small>2h range · 2.5R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 2h 2.5R"><polyline points="0,29.0 5,22.2 10,24.9 15,27.8 20,20.9 25,23.7 30,26.4 35,19.6 40,12.7 45,8.2 50,10.9 55,4.1 60,6.8 65,0.0 70,0.0 75,2.8 80,1.5 85,2.8 90,5.6 95,8.3 100,11.1 105,14.0 110,7.2"/></svg><b class="net up">+3.99%</b><span class="dip">2.43%</span><span class="trades">21</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-1-5r/" class="entry" data-tier="B" data-return="29161" data-dd="2.18407" data-rank="4">
-<span class="rank">04</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 1.5R</b><small>2h range · 1.5R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 2h 1.5R"><polyline points="0,27.3 5,22.7 10,25.8 15,29.0 20,24.4 25,19.8 30,22.9 35,18.3 40,13.7 45,9.1 50,12.1 55,7.5 60,10.6 65,6.0 70,6.0 75,1.4 80,0.0 85,1.5 90,4.5 95,7.7 100,10.8 105,14.0 110,9.4"/></svg><b class="net up">+2.92%</b><span class="dip">2.18%</span><span class="trades">21</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-3r/" class="entry" data-tier="B" data-return="26639" data-dd="2.74390" data-rank="5">
-<span class="rank">05</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 3R</b><small>3h range · 3R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 3h 3R"><polyline points="0,14.3 5,17.1 10,19.8 15,22.7 20,14.6 25,17.4 30,20.1 35,22.8 40,25.7 45,17.6 50,20.3 55,23.5 60,26.3 65,26.3 70,29.0 75,21.0 80,12.9 85,15.6 90,7.6 95,7.6 100,10.3 105,8.0 110,0.0"/></svg><b class="net up">+2.66%</b><span class="dip">2.74%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-2r/" class="entry" data-tier="B" data-return="22436" data-dd="2.46479" data-rank="6">
-<span class="rank">06</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 2R</b><small>2h range · 2R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 2h 2R"><polyline points="0,28.8 5,21.2 10,25.0 15,29.0 20,21.4 25,25.2 30,29.0 35,21.4 40,13.9 45,7.6 50,11.4 55,3.8 60,7.6 65,0.0 70,0.0 75,3.8 80,2.1 85,3.9 90,7.7 95,11.6 100,15.4 105,19.4 110,11.8"/></svg><b class="net up">+2.24%</b><span class="dip">2.46%</span><span class="trades">21</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-3r/" class="entry" data-tier="B" data-return="13975" data-dd="2.62950" data-rank="7">
-<span class="rank">07</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 3R</b><small>4h range · 3R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 4h 3R"><polyline points="0,10.1 5,13.8 10,17.4 15,21.0 20,10.2 25,13.9 30,17.5 35,21.4 40,25.1 45,14.3 50,17.9 55,21.5 60,25.3 65,25.3 70,29.0 75,18.2 80,21.8 85,20.9 90,10.1 95,10.1 100,13.8 105,10.8 110,0.0"/></svg><b class="net up">+1.40%</b><span class="dip">2.63%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-2r/" class="entry" data-tier="B" data-return="12047" data-dd="3.15202" data-rank="8">
-<span class="rank">08</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 2R</b><small>3h range · 2R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 3h 2R"><polyline points="0,10.3 5,14.6 10,18.9 15,10.4 20,1.9 25,6.4 30,10.7 35,14.9 40,19.4 45,10.9 50,15.2 55,20.2 60,24.7 65,24.7 70,29.0 75,20.5 80,12.0 85,16.2 90,7.7 95,7.7 100,12.0 105,8.5 110,0.0"/></svg><b class="net up">+1.20%</b><span class="dip">3.15%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/midas/" class="entry" data-tier="B" data-return="11639" data-dd="3.24390" data-rank="9">
-<span class="rank">09</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Midas</b><small>Reversal · 3h · 2.5R</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Midas"><polyline points="0,7.7 5,11.1 10,14.4 15,17.9 20,9.7 25,13.2 30,16.5 35,19.8 40,23.3 45,15.0 50,18.3 55,22.2 60,25.7 65,25.7 70,29.0 75,20.8 80,12.6 85,15.8 90,7.6 95,7.6 100,11.0 105,8.2 110,0.0"/></svg><b class="net up">+1.16%</b><span class="dip">3.24%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-2-5r/" class="entry" data-tier="B" data-return="1475" data-dd="3.12950" data-rank="10">
-<span class="rank">10</span><span class="grade B" title="Positive month, one weak period">B</span>
-<span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 2.5R</b><small>4h range · 2.5R target</small></span></span>
-<svg class="spark up" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 4h 2.5R"><polyline points="0,1.3 5,5.9 10,10.3 15,14.8 20,3.7 25,8.2 30,12.7 35,17.4 40,22.0 45,10.9 50,15.4 55,19.8 60,24.5 65,24.5 70,29.0 75,17.9 80,22.4 85,21.3 90,10.3 95,10.3 100,14.7 105,11.1 110,0.0"/></svg><b class="net up">+0.15%</b><span class="dip">3.13%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/onyx/" class="entry" data-tier="C" data-return="-4726" data-dd="1.27180" data-rank="11">
-<span class="rank">11</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
-<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Onyx</b><small>Breakout · 2h · 1.5R</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Onyx"><polyline points="0,14.8 5,24.1 10,10.3 15,19.6 20,28.8 25,15.0 30,24.4 35,10.6 40,19.8 45,29.0 50,15.2 55,24.6 60,10.9 65,20.2 70,6.5 75,15.7 80,1.9 85,0.0 90,9.2 95,1.4 100,10.7 105,14.1 110,23.5"/></svg><b class="net down">−0.47%</b><span class="dip">1.27%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-1-5r/" class="entry" data-tier="C" data-return="-5453" data-dd="3.41651" data-rank="12">
-<span class="rank">12</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
-<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 1.5R</b><small>3h range · 1.5R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 3h 1.5R"><polyline points="0,4.1 5,8.4 10,12.7 15,6.3 20,0.0 25,4.4 30,8.7 35,12.9 40,17.4 45,11.1 50,15.3 55,20.3 60,24.8 65,24.8 70,29.0 75,22.7 80,16.3 85,20.6 90,14.2 95,14.2 100,18.5 105,15.0 110,8.7"/></svg><b class="net down">−0.55%</b><span class="dip">3.42%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/aurum/" class="entry" data-tier="C" data-return="-11025" data-dd="3.62950" data-rank="13">
-<span class="rank">13</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
+<select id="order" aria-label="Sort bots"><option value="rank">Top return</option><option value="trades">Most trades</option><option value="dd">Lowest drawdown</option></select>
+<span id="count" role="status"></span></div>
+<div class="board"><div class="entry columns"><span class="rank">#</span><span>Tier</span><span>Bot</span><span class="spark">Equity</span>
+<span class="net">Return</span><span class="dip">Max DD</span><span class="trades">Trades</span><span></span></div>
+<div id="results"><a href="/bots/aurum/" class="entry" data-bot="aurum" data-keep>
+<span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Aurum</b><small>Reversal · 4h · 2R</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Aurum"><polyline points="0,0.0 5,4.1 10,8.2 15,12.2 20,4.2 25,8.3 30,12.3 35,16.6 40,20.7 45,12.7 50,16.7 55,20.7 60,24.9 65,24.9 70,29.0 75,21.0 80,25.0 85,24.1 90,16.1 95,16.1 100,20.1 105,16.8 110,8.8"/></svg><b class="net down">−1.10%</b><span class="dip">3.63%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-1r/" class="entry" data-tier="C" data-return="-11132" data-dd="3.61320" data-rank="14">
-<span class="rank">14</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
-<span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 1R</b><small>4h range · 1R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 4h 1R"><polyline points="0,0.0 5,4.1 10,8.2 15,12.2 20,8.2 25,12.3 30,16.4 35,20.6 40,16.6 45,12.6 50,16.6 55,20.7 60,24.9 65,24.9 70,29.0 75,25.0 80,29.0 85,25.0 90,21.0 95,21.0 100,17.0 105,12.9 110,8.9"/></svg><b class="net down">−1.11%</b><span class="dip">3.61%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-1r/" class="entry" data-tier="C" data-return="-12043" data-dd="3.70310" data-rank="15">
-<span class="rank">15</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
-<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 1R</b><small>3h range · 1R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Reversal 3h 1R"><polyline points="0,0.0 5,4.0 10,8.0 15,4.1 20,0.2 25,4.3 30,8.2 35,12.2 40,16.3 45,12.4 50,16.3 55,20.9 60,25.1 65,25.1 70,29.0 75,25.1 80,21.2 85,25.1 90,21.2 95,21.2 100,17.3 105,13.3 110,9.4"/></svg><b class="net down">−1.20%</b><span class="dip">3.70%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/aurum-ii/" class="entry" data-tier="C" data-return="-17205" data-dd="4.12950" data-rank="16">
-<span class="rank">16</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Aurum"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/aurum-ii/" class="entry" data-bot="aurum-ii" data-keep>
+<span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Aurum II</b><small>Reversal · 4h · 1.5R</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Aurum II"><polyline points="0,0.0 5,3.6 10,7.2 15,10.7 20,5.4 25,9.0 30,12.6 35,16.3 40,19.9 45,14.7 50,18.2 55,21.7 60,25.4 65,25.4 70,29.0 75,23.7 80,27.2 85,22.0 90,16.7 95,16.7 100,20.3 105,17.3 110,12.1"/></svg><b class="net down">−1.72%</b><span class="dip">4.13%</span><span class="trades">20</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-1-5r/" class="entry" data-tier="C" data-return="-25248" data-dd="3.25378" data-rank="17">
-<span class="rank">17</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
-<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 1.5R</b><small>3h range · 1.5R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 3h 1.5R"><polyline points="0,6.7 5,6.6 10,0.0 15,4.5 20,8.9 25,13.3 30,17.8 35,11.2 40,4.6 45,9.0 50,13.4 55,17.9 60,17.8 65,11.2 70,4.6 75,9.0 80,13.4 85,13.9 90,18.3 95,17.0 100,21.5 105,24.5 110,29.0"/></svg><b class="net down">−2.52%</b><span class="dip">3.25%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-2r/" class="entry" data-tier="C" data-return="-26361" data-dd="3.19871" data-rank="18">
-<span class="rank">18</span><span class="grade C" title="Flat or losing month, one profitable period">C</span>
-<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 2R</b><small>3h range · 2R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 3h 2R"><polyline points="0,5.2 5,5.2 10,0.0 15,4.6 20,9.1 25,13.6 30,18.2 35,9.2 40,8.6 45,13.1 50,17.6 55,22.2 60,22.1 65,13.1 70,4.1 75,8.6 80,13.1 85,13.6 90,18.1 95,16.8 100,21.4 105,24.4 110,29.0"/></svg><b class="net down">−2.64%</b><span class="dip">3.20%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-1r/" class="entry" data-tier="D" data-return="-5314" data-dd="1.01870" data-rank="19">
-<span class="rank">19</span><span class="grade D" title="Neither period profitable">D</span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Aurum II"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-1r/" class="entry" data-bot="breakout-2h-1r" data-keep>
+<span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 1R</b><small>2h range · 1R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 2h 1R"><polyline points="0,1.7 5,15.2 10,1.8 15,15.3 20,28.7 25,15.3 30,29.0 35,15.6 40,29.0 45,15.6 50,2.2 55,15.9 60,2.5 65,16.1 70,2.7 75,16.2 80,2.8 85,0.0 90,13.4 95,2.0 100,15.6 105,2.2 110,15.9"/></svg><b class="net down">−0.53%</b><span class="dip">1.02%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-1r/" class="entry" data-tier="D" data-return="-27745" data-dd="3.26158" data-rank="20">
-<span class="rank">20</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 1R</b><small>3h range · 1R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 3h 1R"><polyline points="0,4.5 5,4.4 10,0.0 15,4.5 20,8.9 25,4.5 30,9.0 35,4.6 40,0.1 45,4.6 50,9.0 55,13.5 60,13.4 65,9.0 70,4.6 75,9.0 80,13.4 85,13.9 90,18.3 95,17.0 100,21.5 105,24.5 110,29.0"/></svg><b class="net down">−2.77%</b><span class="dip">3.26%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-2r/" class="entry" data-tier="D" data-return="-28122" data-dd="3.35246" data-rank="21">
-<span class="rank">21</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 2R</b><small>2h range · 2R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 2h 2R"><polyline points="0,4.8 5,9.1 10,4.2 15,8.5 20,12.8 25,4.2 30,8.6 35,0.0 40,4.3 45,8.6 50,12.9 55,17.3 60,14.4 65,18.8 70,10.2 75,14.6 80,18.9 85,18.0 90,22.3 95,18.6 100,23.0 105,24.6 110,29.0"/></svg><b class="net down">−2.81%</b><span class="dip">3.35%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-1-5r/" class="entry" data-tier="D" data-return="-29015" data-dd="3.62767" data-rank="22">
-<span class="rank">22</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 1.5R</b><small>4h range · 1.5R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 4h 1.5R"><polyline points="0,6.0 5,6.0 10,0.0 15,4.0 20,8.0 25,11.9 30,16.0 35,10.0 40,10.1 45,14.1 50,18.0 55,22.0 60,22.0 65,16.0 70,10.1 75,14.0 80,14.2 85,15.5 90,19.5 95,18.3 100,22.3 105,25.0 110,29.0"/></svg><b class="net down">−2.90%</b><span class="dip">3.63%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-3r/" class="entry" data-tier="D" data-return="-32939" data-dd="3.85271" data-rank="23">
-<span class="rank">23</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 3R</b><small>4h range · 3R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 4h 3R"><polyline points="0,4.3 5,4.3 10,0.0 15,3.8 20,7.5 25,11.3 30,15.1 35,13.0 40,13.1 45,16.8 50,20.6 55,24.3 60,24.3 65,13.1 70,11.1 75,14.9 80,15.0 85,16.3 90,20.0 95,18.9 100,22.7 105,25.2 110,29.0"/></svg><b class="net down">−3.29%</b><span class="dip">3.85%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-1r/" class="entry" data-tier="D" data-return="-33969" data-dd="3.88086" data-rank="24">
-<span class="rank">24</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 1R</b><small>4h range · 1R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 4h 1R"><polyline points="0,3.7 5,3.7 10,0.0 15,3.8 20,7.5 25,11.2 30,15.0 35,11.3 40,7.6 45,11.3 50,15.0 55,18.8 60,18.7 65,15.0 70,11.3 75,15.0 80,15.1 85,16.3 90,20.1 95,19.0 100,22.8 105,25.2 110,29.0"/></svg><b class="net down">−3.40%</b><span class="dip">3.88%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-3r/" class="entry" data-tier="D" data-return="-34063" data-dd="3.96446" data-rank="25">
-<span class="rank">25</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 3R</b><small>3h range · 3R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 3h 3R"><polyline points="0,4.2 5,4.2 10,0.0 15,3.7 20,7.3 25,11.0 30,14.7 35,12.4 40,11.9 45,15.6 50,19.2 55,22.9 60,22.9 65,11.9 70,8.9 75,12.6 80,16.2 85,16.6 90,20.2 95,19.2 100,22.9 105,25.3 110,29.0"/></svg><b class="net down">−3.41%</b><span class="dip">3.96%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-2-5r/" class="entry" data-tier="D" data-return="-35439" data-dd="4.10126" data-rank="26">
-<span class="rank">26</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 2.5R</b><small>4h range · 2.5R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 4h 2.5R"><polyline points="0,4.1 5,4.1 10,0.0 15,3.5 20,7.1 25,10.6 30,14.2 35,12.2 40,12.3 45,15.8 50,19.3 55,22.9 60,22.8 65,14.0 70,12.2 75,15.7 80,15.9 85,17.0 90,20.5 95,19.5 100,23.1 105,25.4 110,29.0"/></svg><b class="net down">−3.54%</b><span class="dip">4.10%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-2-5r/" class="entry" data-tier="D" data-return="-36563" data-dd="4.21301" data-rank="27">
-<span class="rank">27</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 2.5R</b><small>3h range · 2.5R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 3h 2.5R"><polyline points="0,4.0 5,4.0 10,0.0 15,3.5 20,6.9 25,10.3 30,13.8 35,11.6 40,11.2 45,14.7 50,18.1 55,21.6 60,21.5 65,12.9 70,10.1 75,13.5 80,17.0 85,17.3 90,20.7 95,19.7 100,23.2 105,25.5 110,29.0"/></svg><b class="net down">−3.66%</b><span class="dip">4.21%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/helios/" class="entry" data-tier="D" data-return="-37939" data-dd="4.34982" data-rank="28">
-<span class="rank">28</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Helios</b><small>Breakout · 4h · 2R</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Helios"><polyline points="0,3.9 5,3.8 10,0.0 15,3.3 20,6.7 25,10.0 30,13.4 35,11.5 40,11.6 45,14.9 50,18.2 55,21.6 60,21.5 65,14.9 70,13.2 75,16.5 80,16.6 85,17.7 90,21.0 95,20.1 100,23.4 105,25.6 110,29.0"/></svg><b class="net down">−3.79%</b><span class="dip">4.35%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-3r/" class="entry" data-tier="D" data-return="-44482" data-dd="4.52000" data-rank="29">
-<span class="rank">29</span><span class="grade D" title="Neither period profitable">D</span>
-<span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 3R</b><small>2h range · 3R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 2h 3R"><polyline points="0,0.5 5,3.7 10,0.0 15,3.2 20,6.5 25,9.7 30,12.9 35,10.6 40,13.8 45,17.0 50,20.2 55,23.5 60,21.4 65,24.6 70,15.0 75,18.2 80,21.5 85,20.8 90,24.0 95,21.3 100,24.5 105,25.7 110,29.0"/></svg><b class="net down">−4.45%</b><span class="dip">4.52%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-2-5r/" class="entry" data-tier="D" data-return="-46982" data-dd="4.76981" data-rank="30">
-<span class="rank">30</span><span class="grade D" title="Neither period profitable">D</span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 1R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-2-5r/" class="entry" data-bot="breakout-2h-2-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 2.5R</b><small>2h range · 2.5R target</small></span></span>
-<svg class="spark down" viewBox="0 -2 110 33" role="img" aria-label="Closed balance trend for Breakout 2h 2.5R"><polyline points="0,0.5 5,3.5 10,0.0 15,3.1 20,6.1 25,9.2 30,12.3 35,10.0 40,13.1 45,16.1 50,19.2 55,22.3 60,20.2 65,23.3 70,15.7 75,18.8 80,21.9 85,21.2 90,24.2 95,21.7 100,24.8 105,25.9 110,29.0"/></svg><b class="net down">−4.70%</b><span class="dip">4.77%</span><span class="trades">22</span><span class="chev" aria-hidden="true">›</span></a></div><p id="empty" hidden>No matches. <button id="clear">Reset filters</button></p></div>
-<p class="hint">DD is peak-to-trough drawdown on closed trades. Open any bot to compare its daily balance with another strategy.</p>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 2.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-2r/" class="entry" data-bot="breakout-2h-2r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 2R</b><small>2h range · 2R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 2R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-3r/" class="entry" data-bot="breakout-2h-3r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 3R</b><small>2h range · 3R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 3R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-1-5r/" class="entry" data-bot="breakout-3h-1-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 1.5R</b><small>3h range · 1.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 1.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-1r/" class="entry" data-bot="breakout-3h-1r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 1R</b><small>3h range · 1R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 1R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-2-5r/" class="entry" data-bot="breakout-3h-2-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 2.5R</b><small>3h range · 2.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 2.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-2r/" class="entry" data-bot="breakout-3h-2r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 2R</b><small>3h range · 2R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 2R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-3r/" class="entry" data-bot="breakout-3h-3r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 3R</b><small>3h range · 3R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 3R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-1-5r/" class="entry" data-bot="breakout-4h-1-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 1.5R</b><small>4h range · 1.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 1.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-1r/" class="entry" data-bot="breakout-4h-1r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 1R</b><small>4h range · 1R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 1R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-2-5r/" class="entry" data-bot="breakout-4h-2-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 2.5R</b><small>4h range · 2.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 2.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-3r/" class="entry" data-bot="breakout-4h-3r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 3R</b><small>4h range · 3R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 3R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/helios/" class="entry" data-bot="helios" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Helios</b><small>Breakout · 4h · 2R</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Helios"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/midas/" class="entry" data-bot="midas" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Midas</b><small>Reversal · 3h · 2.5R</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Midas"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/onyx/" class="entry" data-bot="onyx" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Onyx</b><small>Breakout · 2h · 1.5R</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Onyx"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-1-5r/" class="entry" data-bot="reversal-2h-1-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 1.5R</b><small>2h range · 1.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 1.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-1r/" class="entry" data-bot="reversal-2h-1r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 1R</b><small>2h range · 1R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 1R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-2-5r/" class="entry" data-bot="reversal-2h-2-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 2.5R</b><small>2h range · 2.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 2.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-2r/" class="entry" data-bot="reversal-2h-2r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 2R</b><small>2h range · 2R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 2R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-3r/" class="entry" data-bot="reversal-2h-3r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 3R</b><small>2h range · 3R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 3R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-1-5r/" class="entry" data-bot="reversal-3h-1-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 1.5R</b><small>3h range · 1.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 1.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-1r/" class="entry" data-bot="reversal-3h-1r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 1R</b><small>3h range · 1R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 1R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-2r/" class="entry" data-bot="reversal-3h-2r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 2R</b><small>3h range · 2R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 2R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-3r/" class="entry" data-bot="reversal-3h-3r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 3R</b><small>3h range · 3R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 3R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-1r/" class="entry" data-bot="reversal-4h-1r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 1R</b><small>4h range · 1R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 4h 1R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-2-5r/" class="entry" data-bot="reversal-4h-2-5r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 2.5R</b><small>4h range · 2.5R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 4h 2.5R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-3r/" class="entry" data-bot="reversal-4h-3r" data-keep>
+<span class="rank"></span><span class="grade"></span>
+<span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 3R</b><small>4h range · 3R target</small></span></span>
+<svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 4h 3R"></svg>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a></div><p id="empty" hidden>No matching models. <a id="findEA" href="/experts/">Search the EA directory ↗</a> · <button id="clear">Reset filters</button></p></div>
+<p class="hint">DD is peak-to-trough drawdown. Open a bot to compare its daily equity with another strategy.</p></div>
 <details id="methodology"><summary>Simulation method &amp; limits</summary>
-<p>March 2–31, 2026 · XAUUSD · 22 New York sessions. GoldBots tested 30 versions of two opening range rules using 7,186,915 recorded Dukascopy observations. The same month was used to compare settings. There is no independent validation period.</p>
-<p>The range starts at midnight. A breakout follows the first five-minute close outside it. A reversal waits for a close back inside. Entry uses the next bar’s first tick. Open trades close at the target, stop or 16:00. At most one trade per session.</p>
-<p>Each run starts with $10,000. One unit of planned risk (1R) is $50. The model uses fractional size, observed spreads and no compounding. Stops can slip. It omits commissions, funding costs, latency, margin rules and minimum lot sizes. Drawdown only measures declines from previous peaks in closed balance. Open losses can be larger.</p>
-<p>These short simulations cannot establish future returns. Arena duels score fictional points separately. <a href="/gold-ea-mt5/">Explore the cost of trading ↗</a></p>
-</details><footer>GoldBots · Historical simulation · No live trading</footer>
+<p>Each monthly season starts with $1,000 of virtual capital and $5 of planned risk per trade. Longer windows add monthly dollar results to a single $1,000 starting amount without compounding. Each reset restores the monthly budget, so cumulative losses can exceed 100% of one budget. The model uses fractional size and charges $0.20 of illustrative round-trip costs. It omits funding, margin and broker lot limits. Stops can slip. A profit target caps favorable exits.</p>
+<p>The range starts at midnight in New York. Bots enter on the sample after their signal and make one attempt per session. A missing observation can invalidate a trade. Price moves between samples can go unseen.</p>
+<p>Return uses marked equity. Maximum drawdown measures the largest drop from a previous daily equity peak. Deeper losses within a session can go unseen. Daily results are simulations on available history. The live paper book runs separately.</p>
+<p>Short or incomplete samples cannot establish future returns. <a href="/gold-ea-mt5/">Check the cost of trading ↗</a></p>
+</details><footer>GoldBots · XAUUSD simulation · No live trading</footer>
 </main></body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold bot seasons · Hall of champions · GoldBots</title>
+<meta name="description" content="See which gold bot led each month. Compare monthly, yearly and all-time simulated XAUUSD results, drawdowns and title counts.">
+<link rel="canonical" href="https://goldbots.online/seasons/"><link rel="icon" href="/mark.svg">
+<meta property="og:url" content="https://goldbots.online/seasons/"><meta property="og:title" content="Hall of champions · GoldBots">
+<meta property="og:description" content="Twelve XAUUSD seasons a year. See which strategies keep winning.">
+<meta property="og:image" content="https://goldbots.online/art/clash.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/season.css"><link rel="stylesheet" href="/champions.css">
+<script defer src="/calendar.js"></script><script defer src="/champions.js"></script></head>
+<body class="season hall"><header><nav>
+<a href="/" class="logo"><img alt="" width="33" height="33" src="/mark.svg"><span>GOLD<em>BOTS</em></span></a>
+<a href="/" class="wide">Market</a><a href="/tier-list/">Tier list</a>
+<a href="/seasons/" aria-current="page" class="current">Seasons</a>
+<a href="/gold-ea-mt5/" class="wide">Cost lab</a><a href="/studio/" class="push wide">Studio ↗</a>
+</nav></header><main>
+<section class="honors">
+<div><p class="label"><i></i>XAUUSD &nbsp; / &nbsp; Historical simulation</p>
+<h1>Hall of <em>champions</em></h1>
+<p>One month, one season. Compare the leaders across three time frames.</p></div>
+<div class="dates" hidden><label>Season<select id="hallMonth" aria-label="Season month"></select></label>
+<label>Year<select id="hallYear" aria-label="Season year"></select></label></div>
+</section>
+<p id="hallState" role="status">Results need JavaScript and archived prices.</p>
+<div id="hallData" hidden>
+<section id="leaders" aria-label="Leading strategies"></section>
+<p class="hint" id="hallSource"></p>
+<div class="hallLabel"><h2 id="calendarTitle">Season calendar</h2><a id="annualRanks">Full rankings ↗</a></div>
+<section id="calendar" aria-labelledby="calendarTitle"></section>
+<div class="hallLabel"><h2 id="trophyTitle">Monthly titles</h2><span id="trophyCount"></span></div>
+<p class="hint">Only finished seasons count. Open a month to inspect its winning bot. The current month can still change.</p>
+<div id="trophies" class="board"></div>
+</div>
+<details id="methodology"><summary>How champions are chosen</summary>
+<p>Each calendar year has twelve seasons. Each month resets to $1,000 in virtual capital with $5 of planned risk per trade. Yearly and all-time returns add the monthly net results and divide by a single $1,000 reference. There is no compounding.</p>
+<p>The highest unrounded return leads. Ties go to lower maximum drawdown, then more closed trades, then the bot name in alphabetical order. A bot needs at least one closed trade to rank. A leader can still lose money.</p>
+<p>Simulations use available 30-minute price snapshots. Prices between samples can move past a stop. A missing period earns no title. Results cover the available archive only. They are educational simulations and do not represent live profits.</p>
+</details>
+<div class="hallLinks"><a href="/tier-list/">Ranked models ↗</a><a href="/experts/">EA directory ↗</a><a href="/stress/">Stress test ↗</a><a href="/gold-ea-mt5/">Cost lab ↗</a><a href="/studio/">Studio ↗</a></div>
+<footer>GoldBots · XAUUSD historical simulation · No live trading</footer>
+</main></body></html>

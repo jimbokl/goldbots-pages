@@ -101,6 +101,9 @@
 #noRows{padding:22px}
 #floor #deskHelp{margin-top:28px;color:#c5cfdf}
 #deskHelp p{margin:13px 0;max-width:900px}
+#floor a.moreEA{display:inline-block;margin-top:4px;color:#ffd378;font-size:15px;text-underline-offset:3px}
+#floor a.moreEA:hover,#floor a.moreEA:focus-visible{text-decoration:underline}
+@media(min-width:821px) and (max-width:980px){#floor nav a:nth-child(6){display:none}}
 #floor footer a{color:#c1ccdf}
 @media(max-width:1050px){
  #floor nav{gap:16px}#floor .logo{margin-right:0}
@@ -109,7 +112,7 @@
  #spot{font-size:30px}
 }
 @media(max-width:820px){
- #floor nav a:nth-child(2),#floor nav a:nth-child(5),#floor nav a:nth-child(6){display:none}
+ #floor nav a:nth-child(2),#floor nav a:nth-child(5),#floor nav a:nth-child(6),#floor nav a:nth-child(7){display:none}
  .deskTop{display:block}
  #floor .deskTitle{margin:16px 0 10px}
  #floor #focusBot{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0}
@@ -171,3 +174,30 @@
 }
 @media(min-width:376px) and (max-width:470px){#floor .botActions{gap:4px;font-size:12px;white-space:nowrap}#floor .botHero h2{font-size:20px}}
 @media(max-width:600px){#floor #findBot{font-size:15px}#floor #findBot::placeholder{font-size:13px}}
+.seasonBar{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#221d14,#10151d 74%);border:1px solid #443925;border-radius:10px;padding:10px 16px;margin-bottom:14px;font-size:16px}
+#seasonTitle{letter-spacing:1px;font-size:12px;text-transform:uppercase;font-weight:bold;color:#ffca53}
+.seasonBar b{margin-left:auto;color:var(--gold)}
+#seasonGain{font-weight:bold}
+.awaiting{padding:24px;color:var(--muted)}
+.awaiting a{color:var(--gold)}
+#dailyQuote{display:block;color:#a6b3c5;font-size:inherit;margin-top:3px}
+#floor .deskTabs button{min-height:37px}
+@media(max-width:930px){
+ #floor .deskTabs button{padding-inline:10px}
+ #floor .deskTitle{gap:9px;flex-wrap:wrap}
+}
+@media(max-width:740px){
+ #floor .deskTitle{margin-block:12px}
+ #floor .deskTabs{width:100%}
+ #floor .deskTabs button{padding-inline:5px;flex:auto;font-size:14px}
+ .seasonBar{gap:5px 9px;display:grid;grid-template-columns:1fr auto;font-size:14px;padding:8px 11px;margin-bottom:10px}
+ #seasonTitle{grid-column:1;grid-row:1;font-size:11px}
+ .seasonBar b{grid-column:2;grid-row:1;font-size:12px}
+ #seasonGain{justify-self:end}
+}
+@media(max-width:420px){
+ #floor .deskTabs button{padding-inline:3px;font-size:13px}
+ #floor .ticker{gap:3px}
+ .marketAt{font-size:11px}
+ #floor #spotChange{display:block}
+}

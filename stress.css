@@ -88,3 +88,45 @@
  .stress summary::before{width:12px}
  .stress .hero{padding-inline:10px}
 }
+.stress .periods,.stress .charge,.fee-scale{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.stress .periods{margin:19px 0 16px;justify-content:flex-start}
+.stress .periods .selects{flex:none}
+.stress .periods button{min-width:66px}
+#through,#coverage,.fee-scale,.stress #fees p.hint{font-size:15px;color:#b1bfce}
+#through:not(:empty)::before{content:" · "}
+#coverage,#through,.stress .source{overflow-wrap:anywhere}
+#noCoverage{background:#121822;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px}
+.stress #profitable{font-size:19px;color:#d2dae5;margin-bottom:20px}
+.stress #profitable b{font:34px Race;color:var(--gold);display:block}
+.stress .charge{font-weight:bold;font-size:18px}
+.stress #charge{font-size:22px;float:none;color:var(--gold)}
+.stress #fee{width:100%;margin:2px 0 0;height:28px;display:block;cursor:pointer;accent-color:var(--gold)}
+.fee-scale button{color:var(--gold);font-size:15px;min-height:34px;padding:0 10px}
+.stress #fees p.hint{margin:8px 0 0}
+.scenarios{background:#111720;border:1px solid var(--line);border-radius:15px;padding:18px}
+.scenarios p.label{margin:0 6px 9px}
+.scenarios .fee-bars{border:0;padding:0}
+.scenarios .fee-bars li{display:block;color:#e3e9f1;padding:0}
+.scenarios .fee-bars button{display:grid;grid-template-columns:47px 1fr 60px;align-items:center;gap:9px;padding:0 8px;min-height:43px;width:100%;border-radius:7px;text-align:left}
+.scenarios .fee-bars button[aria-pressed=true]{color:var(--gold);background:#ffca5314}
+.scenarios .fee-bars button:hover{background:#ffffff0b}
+.stress .week summary b{min-width:176px}
+.stress .week summary span{overflow-wrap:anywhere}
+.stress .week summary strong{white-space:nowrap}
+.stress .week tbody th a,.stress #costs tbody th a{color:#ebf1fa}
+.stress .week tbody th a:hover,.stress #costs tbody th a:hover{color:var(--gold)}
+.stress #targets .scroll,.stress .week .scroll{max-width:100%}
+@media(max-width:740px){
+ .stress .periods{align-items:flex-start;flex-direction:column;gap:9px;margin:12px 0}
+ .stress .periods .selects{width:100%}
+ .stress .periods button{flex:1}
+ .scenarios{margin-top:15px;padding:12px 8px}
+ .stress .week summary b{min-width:82px;max-width:33%}
+ .stress .week summary span{line-height:1.2}
+ .stress #costs td[data-label]::before{content:attr(data-label)}
+ .stress #costs tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stress #costs td{font-size:14px;overflow-wrap:anywhere;white-space:normal}
+ .stress #targets td,.stress #targets th{font-size:clamp(12px,3.8vw,15px)}
+ .stress .jump a{font-size:14px;padding-inline:3px}
+}
+.stress #weeks>p a,#noCoverage a,#targets tbody a{color:var(--gold)}

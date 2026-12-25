@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/style.css"><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script></head>
+<link rel="stylesheet" href="/style.css"><script defer src="/calendar.js"></script><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script></head>
 <body data-mode="static">
 <div id="gameShell" hidden><header><nav>
 <a href="/" class="logo"><svg width="37" height="27" viewBox="0 0 58 40" aria-hidden="true"><path fill="#f3b12b" d="M1 1h16l16 16L55 39H39L25 25 12 39H0l19-20Z"/><path fill="#ffda67" d="m0 39 38-38h19L19 39H0Zm1-38h16l11 11-8 7Z"/></svg>GOLD<em>BOTS</em></a>
@@ -56,9 +56,9 @@
 <details id="tree"><summary>Battle family</summary><div id="branches"></div></details>
 <div id="ancestry"></div>
 </section>
-<a class="guide rankings" href="/tier-list/"><div><p class="label">XAUUSD &nbsp; / &nbsp; March 2026</p>
+<a class="guide rankings" href="/tier-list/"><div><p class="label">XAUUSD &nbsp; / &nbsp; Monthly seasons</p>
 <h2>Gold bot <em>tier list</em></h2>
-<p>Explore 30 strategies tested on historical gold ticks. Compare balance charts, trades and drawdowns.</p></div><b>View rankings →</b></a>
+<p>Compare 30 gold strategies this month, this year and across all seasons. Explore trades and drawdowns.</p></div><b>View rankings →</b></a>
 <a class="guide" href="/gold-ea-mt5/"><div><p class="label">Gold EA Arena &nbsp; / &nbsp; MT5</p>
 <h2>How to compare <em>gold bots</em></h2>
 <p>Import two MT5 reports on this device and see how extra costs change the results.</p></div><b>Compare reports →</b></a>
@@ -70,19 +70,25 @@
 <header><nav>
 <a href="/" class="logo"><img alt="" src="/mark.svg" width="32" height="32">GOLD<em>BOTS</em></a>
 <a class="current" href="/">Market</a><a href="/tier-list/">Tier list</a>
-<a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a>
+<a class="browseEA" href="/experts/">EA directory</a><a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a>
 <a id="goPlay" href="/?play">Play duel ↗</a></nav></header>
 <main>
 <div class="deskTitle">
 <h1>Gold <em>arena</em></h1>
-<div class="deskTabs"><button id="forward" aria-pressed="true">Live paper</button><button id="prior" aria-pressed="false">3-day replay</button></div>
+<div class="deskTabs" role="group" aria-label="Simulation period">
+<button id="forward" aria-pressed="true">Live paper</button>
+<button id="prior" aria-pressed="false">3-day replay</button>
+<button data-book="mtd" aria-pressed="false" title="Month to date">MTD</button>
+<button data-book="ytd" aria-pressed="false" title="Year to date">YTD</button>
+<button data-book="all" aria-pressed="false">All time</button></div>
 </div>
+<a class="seasonBar" href="/seasons/"><span id="seasonTitle">Monthly season</span><strong id="seasonLeader">View standings</strong><span id="seasonGain"></span><b>Season winners ↗</b></a>
 <div class="deskTop">
 <section class="spotpanel">
 <div class="ticker">
 <div><span class="symbol">XAU / USD</span> <small id="fresh">Connecting</small>
 <p><strong id="spot">—</strong> <b id="spotChange"></b></p></div>
-<div class="marketAt"><span id="asof"></span><a href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">XAUS · USD/oz ↗</a></div>
+<div class="marketAt"><span id="asof"></span><a id="deskFeed" href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">XAUS · USD/oz ↗</a><small id="dailyQuote" hidden>Last sample per session</small></div>
 </div>
 <div id="goldChart"></div>
 </section>
@@ -91,26 +97,28 @@
 <div class="tickerNote"><span id="deskStatus" role="status">Getting the latest indicative price…</span> <button id="moreDesk">How it works ↓</button></div>
 <section class="watch">
 <div class="watchTop">
-<div><h2>Bot <em>standings</em> <small id="totalBots">30</small></h2>
-<p id="watchCaption">$1,000 virtual capital each · $5 planned risk</p></div>
+<div><h2>Model <em>standings</em> <small id="totalBots">30</small></h2>
+<p id="watchCaption">$1,000 virtual capital each · $5 planned risk</p>
+<a class="moreEA" href="/experts/">Browse 3,258 MT5 &amp; MT4 listings ↗</a></div>
 <div class="deskFilters">
-<input type="search" id="findBot" placeholder="Find a bot" aria-label="Find a bot">
+<input type="search" id="findBot" placeholder="Find a model" aria-label="Find a bot">
 <select id="deskFilter" aria-label="Filter strategies"><option value="">All bots</option><option value="open">In a trade</option><option value="fade">Reversal</option><option value="break">Breakout</option><option value="star">Watchlist</option></select>
 <select id="deskSort" aria-label="Sort bots"></select><button id="sortDir" class="sortDir" aria-label="Reverse order">↓</button>
 </div></div>
 <div class="tableShell">
 <table><thead><tr id="deskColumns"></tr></thead><tbody id="deskRows"></tbody></table>
-<p id="noRows" hidden>No matching bots. <button id="resetFind">Show all</button></p>
+<p id="noRows" hidden>No matching models. <a id="findEA" class="moreEA" href="/experts/">Search the EA directory ↗</a> · <button id="resetFind">Show all</button></p>
 </div>
 <p class="muted" id="sortNote">Choose a bot to see its trades on gold. Stars are saved on this browser.</p>
 </section>
 <details id="deskHelp">
 <summary>How the paper arena works</summary>
-<p>Each of the 30 bots has its own $1,000 simulation. No money changes hands. The live price is an indicative mid-market quote. Refreshes run while this tab is visible. The bots act only on five-minute observations. A spot update can change an open position’s value between decisions.</p>
-<p>The forward test starts December 26, 2026 UTC. The first run ends March 31, 2027, then new quarters reset the paper book. A gap can make a session ineligible. Weekends, December 25 and January 1 are excluded. History is collected separately while the page is closed.</p>
-<p>The replay uses the opening observations of December 21–23, 2026 five-minute gold bars from the XAUS chart endpoint. It starts with a separate $1,000 and never adds money or experience to the live table. These samples can differ from spot, tick or broker quotes. The historical March profiles use a separate $10,000 test.</p>
+<p>The 30 in-house models combine two entry rules, three opening ranges and five targets. Each starts with $1,000 in simulation. The <a href="/experts/">EA directory</a> tracks third-party listings separately. No money changes hands. The live price is an indicative mid-market quote. Refreshes run while this tab is visible. The bots act only on five-minute observations. A spot update can change an open position’s value between decisions.</p>
+<p>The forward test starts December 26, 2026 UTC. The paper book resets to $1,000 per bot on the first day of each month at midnight in New York. Missing samples can make a session ineligible. Weekends, December 25 and January 1 are excluded.</p>
+<p>The three-day replay uses five-minute gold bar opens for December 21–23, 2026 from the XAUS chart endpoint. Its separate $1,000 simulations never carry over to another period.</p>
+<p>MTD, YTD and All time show historical simulations for this month, this year and all available sessions. These rankings use 30-minute observations and reset to $1,000 each month. Longer periods add the monthly results without compounding. The chart connects each session’s final gold price across calendar gaps. It omits trade markers. Open the selected bot’s log for the latest 20 trades. Historical drawdown uses daily equity peaks. <a href="/seasons/">See the Hall of Champions ↗</a></p>
 <p id="deskModel"></p>
-<p>Return is the percentage change in marked equity from $1,000. Drawdown measures the largest decline from a sampled equity peak. Time in trades includes the current position. Win rate uses completed trades. A dash means there is no observation. Equal returns are ordered by lower drawdown, then name.</p>
+<p>Return is the percentage change in marked equity from $1,000. Drawdown measures the largest decline from a sampled equity peak. Time in trades includes the current position. Win rate uses completed trades. A dash means there is no observation. Lower drawdown, more trades and then the bot name break ties.</p>
 <p>Quote requests go to XAUS and the public sample archive on GitHub. No broker account, executable upload or order connection. <a href="/gold-ea-mt5/">Compare costs →</a></p>
 </details>
 <footer><a href="/?daily">Daily battle</a> · <a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a> · <a href="/tier-list/">All profiles</a> · <a href="/art/OFL.txt">Type credits</a></footer>

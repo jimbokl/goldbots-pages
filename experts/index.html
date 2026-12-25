@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold EA directory · MT5 and MT4 expert advisors · GoldBots</title>
+<meta name="description" content="Find XAUUSD expert advisors for MetaTrader 5 and 4. Search public code, marketplace listings and publisher pages, and check the evidence behind each entry.">
+<link rel="canonical" href="https://goldbots.online/experts/"><link rel="icon" href="/mark.svg">
+<meta property="og:url" content="https://goldbots.online/experts/"><meta property="og:title" content="Gold EA directory · GoldBots">
+<meta property="og:image" content="https://goldbots.online/art/clash.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/directory.css">
+<script defer src="/directory.js"></script></head>
+<body><header><nav>
+<a href="/" class="logo"><img alt="" width="33" height="33" src="/mark.svg"><span>GOLD<em>BOTS</em></span></a>
+<a href="/" class="wide">Market</a><a href="/experts/" class="current">EA directory</a>
+<a href="/tier-list/">Tier list</a><a href="/seasons/">Seasons</a>
+<a href="/gold-ea-mt5/#compare" class="wide labLink">Cost lab ↗</a>
+</nav></header>
+<main>
+<div id="status" role="status"><p>Loading public listings…</p>
+<button type="button" class="outline" id="retry" hidden>Retry</button>
+<noscript>Enable JavaScript to search this directory.</noscript></div>
+<section id="directory" hidden>
+<div class="hero">
+<p class="label"><i></i>XAUUSD &nbsp; / &nbsp; MetaTrader 4 &amp; 5</p>
+<h1>Gold EA <em>directory</em></h1>
+<p><strong id="total"></strong> public listings and source files</p>
+</div>
+<p class="note">Each row represents one public URL. Versions and ports can share a strategy. For simulated performance, see the <a href="/tier-list/">30 GoldBots models ↗</a></p>
+<div id="filters" role="search" aria-label="Filter expert advisors">
+<label class="query"><span>Search the directory</span><input id="search" type="search" placeholder="Name, source or listing ID" maxlength="120" autocomplete="off"></label>
+<label>Source<select id="kind"><option value="">All sources</option></select></label>
+<label>Evidence<select id="evidence"><option value="">All evidence</option></select></label>
+</div>
+<div class="toolbar" id="toolbar" tabindex="-1">
+<div class="platforms" role="group" aria-label="Platform">
+<button type="button" data-platform="" aria-pressed="true">All</button>
+<button type="button" data-platform="MT5" aria-pressed="false">MT5 <span id="mt5"></span></button>
+<button type="button" data-platform="MT4" aria-pressed="false">MT4 <span id="mt4"></span></button>
+</div><button id="clear" type="button">Reset</button><span id="count" role="status"></span>
+</div>
+<div class="board"><div class="columns"><span>Expert advisor</span><span>Platform</span><span>Source</span><span>Evidence</span></div>
+<div id="results"></div>
+<div id="empty" hidden><h2>No matches</h2><p>Try a shorter name or remove a filter.</p><button class="outline" id="resetEmpty">Show all listings</button></div>
+</div>
+<div id="pager" hidden>
+<button id="prev" class="outline">‹ Previous</button>
+<label>Page <input id="page" type="number" step="1" min="1" inputmode="numeric" aria-label="Page number"> of <span id="pages"></span></label>
+<button id="next" class="outline">Next ›</button>
+</div>
+</section>
+<article id="detail" hidden>
+<div class="backbar"><a id="back" href="/experts/">‹ Back to directory</a><button type="button" id="copy">Copy listing link ↗</button></div>
+<section class="hero">
+<p class="label" id="identity"></p><h1 id="name"></h1>
+<p id="domain"></p>
+</section>
+<div class="facts">
+<div><small>Platform</small><b id="platform"></b></div>
+<div><small>Source</small><b id="source"></b></div>
+<div><small>Evidence</small><b id="level"></b></div>
+</div>
+<div class="panels">
+<section><h2>What we <em>found</em></h2><p id="proof"></p>
+<p id="limit">This record carries no GoldBots performance score or verified test result.</p>
+<a id="official" class="cta" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open original source ↗</a>
+<p id="blocked" hidden>Source link unavailable.</p></section>
+<section><h2>Before a <em>backtest</em></h2>
+<p id="check"></p><p>Match the gold symbol, spread, test dates and account size. Inspect drawdown and charges alongside profit.</p>
+<a href="/gold-ea-mt5/#compare" class="outline">Compare MT5 reports →</a></section>
+</div>
+<div class="related"><a id="earlier">‹ Previous listing</a><a id="later">Next listing ›</a></div>
+</article>
+<section id="missing" hidden><h1>Listing <em>unavailable</em></h1><a href="/experts/">Return to the directory →</a></section>
+<footer>GoldBots · Public source index · <a href="/seasons/">Season winners</a> · <a href="/tier-list/">Strategy rankings</a></footer>
+</main></body></html>

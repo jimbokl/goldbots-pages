@@ -42,8 +42,9 @@ jobs:
           INTERVAL = 300
           START = 1797984000  # 2026-12-23 00:00 UTC
           DAYS = 100
-          MAX_COUNT = DAYS * 86400 // INTERVAL
-          MAX_BYTES = 2 * 1024 * 1024
+          RECENT_COUNT = DAYS * 86400 // INTERVAL
+          MAX_COUNT = 74000
+          MAX_BYTES = 4 * 1024 * 1024
           FRESH = 600
 
           def require(ok, message):
@@ -121,8 +122,9 @@ jobs:
               additions = [q for q in incoming if q['t'] > tail]
               if not additions:
                   return None
-              cutoff = (additions[-1]['t']//INTERVAL + 1 - MAX_COUNT) * INTERVAL
-              kept = [q for q in saved + additions if q['t'] >= cutoff]
+              cutoff = (additions[-1]['t']//INTERVAL + 1 - RECENT_COUNT) * INTERVAL
+              # Preserve the half-hour observations used by older monthly seasons.
+              kept = [q for q in saved + additions if q['t'] >= cutoff or q['t'] % 1800 < INTERVAL]
               series(kept, START, int(now // INTERVAL)*INTERVAL - 1, MAX_COUNT)
               data = json.dumps(dict(version=1, source=SOURCE, points=kept), separators=(',',':'),
                                 allow_nan=False).encode() + b'\n'

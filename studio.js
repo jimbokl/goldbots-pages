@@ -35,22 +35,26 @@
   };
   const sample = [
     '00:02 Mark the first 3 hours after midnight in New York.',
+    '00:05 Use 30-minute opens.',
     '00:09 Fade the opening range.',
     '00:15 Stop at the excursion extreme.',
     '00:22 Target 2.5R.',
-    '00:29 Exit at 16:00.'
+    '00:29 Exit at 15:30.',
+    '00:34 Risk $5 per trade.'
   ].join('\n');
   const labels = {
     move:'Signal', hours:'Range', target:'Target', stop:'Stop', zone:'Time zone', exit:'Time exit',
-    start:'Range start', market:'Market', risk:'Planned risk', entry:'Entry', limit:'Frequency'
+    start:'Range start', market:'Market', interval:'Observations', risk:'Planned risk', entry:'Entry', limit:'Frequency',
+    cost:'Round trip', size:'Sizing', capital:'Monthly start'
   };
   const choices = {
     move:{fade:'Reversal', break:'Breakout'},
     hours:{2:'2 hours', 3:'3 hours', 4:'4 hours'},
     target:Object.fromEntries([1,1.5,2,2.5,3].map(n => [n,n+'R'])),
     stop:{fade:'Excursion extreme', break:'Opposite edge'},
-    zone:{ny:'New York'}, exit:{close:'16:00'}, start:{midnight:'Midnight'},
-    market:{xau:'XAUUSD'}, risk:{risk50:'$50 per trade'}, entry:{next:'Next bar’s first tick'}, limit:{once:'Once at most'}
+    zone:{ny:'New York'}, exit:{close:'15:30'}, start:{midnight:'Midnight'},
+    market:{xau:'XAUUSD'}, risk:{risk5:'$5 per trade'}, entry:{next:'Next observation'}, limit:{once:'Once at most'},
+    interval:{m30:'30-minute opens'}, cost:{flat:'$0.20'}, size:{fractional:'Fractional'}, capital:{monthly:'$1,000'}
   };
   const maximum = 64000;
   class InputError extends Error {}
@@ -111,25 +115,39 @@
       };
       const bad = stamp+' · Unsupported or ambiguous wording. Use one opening range setup and the phrases in “Which rules can I use?”';
       const text = content.toLowerCase().replace(/\s+/g,' ').replace(/[.]$/,'');
+      check(!/\b(?:(?:5|five)[ -]?min(?:ute)?s?|5m|m5|16:00)\b/.test(text),
+        stamp+' · Unsupported timing. Studio uses 30-minute opening prices and a 15:30 New York cutoff.');
       for (let clause of text.split(/(?:[.;,] | and )/)) {
         let m;
         const mode = word => put('move', word==='breakout' ? 'break' : 'fade');
         if (/^(?:trade |market[: ]+)?(?:xauusd|gold)$/.test(clause)) {
           put('market','xau'); continue;
         }
-        if (/^(?:risk |risk: )\$50(?: per trade)?$/.test(clause)) {
-          put('risk','risk50'); continue;
+        if (/^(?:risk |risk: )\$5(?:\.00)?(?: per trade)?$/.test(clause)) {
+          put('risk','risk5'); continue;
+        }
+        if (/^(?:use )?(?:30[ -]minute|30m|m30) (?:opens|opening prices|observations)$/.test(clause)) {
+          put('interval','m30'); continue;
+        }
+        if (/^(?:use )?fractional sizing$/.test(clause)) {
+          put('size','fractional'); continue;
+        }
+        if (/^(?:start each month with|monthly start:) \$1,?000$/.test(clause)) {
+          put('capital','monthly'); continue;
+        }
+        if (/^(?:flat )?\$0\.20 (?:per round trip|round-trip cost)$/.test(clause)) {
+          put('cost','flat'); continue;
         }
         if (/^(?:at most )?one (?:entry|trade) per (?:day|session)$/.test(clause)) {
           put('limit','once'); continue;
         }
-        if (/^enter (?:at|on) the first tick of the next (?:five-minute |5-minute )?bar$/.test(clause)) {
+        if (/^enter (?:at|on) the next (?:observed price|observation)(?: after the signal)?$/.test(clause)) {
           put('entry','next'); continue;
         }
         if (/^(?:time ?zone[: ]+)?(?:new york|ny)(?: time)?$/.test(clause)) {
           put('zone','ny'); continue;
         }
-        if (/^(?:exit|close|time exit)(?: at|:)? 16:00(?: (?:new york|ny) time)?$/.test(clause)) {
+        if (/^(?:exit|close|time exit)(?: at|:)? 15:30(?: (?:new york|ny) time)?$/.test(clause)) {
           put('exit','close');
           if (clause.endsWith('time')) put('zone','ny');
           continue;
@@ -137,7 +155,7 @@
         if (/^(?:set (?:the )?)?stop(?: loss)?(?: at|:)? (?:the )?(?:excursion extreme|opposite (?:range )?(?:boundary|edge))$/.test(clause)) {
           put('stop', clause.includes('excursion') ? 'fade' : 'break'); continue;
         }
-        if (/^(?:wait for (?:a |the )?)?(?:5-minute|five-minute|5m) close (?:back )?inside the range after (?:a|the) break$/.test(clause)) {
+        if (/^(?:wait for )?a return inside the range after (?:a|the) break$/.test(clause)) {
           put('move','fade'); range=true; continue;
         }
         const target = /(?:^| with (?:a )?)(?:(?:target|take profit)(?: at|:)? ([123](?:\.0)?|[12]\.5) ?r|([123](?:\.0)?|[12]\.5) ?r target)$/.exec(clause);
@@ -287,18 +305,20 @@
     $('count').textContent = conflict ? 'Incompatible stop. Check the signal description below.' :
       missing ? 'Choose '+missing+' missing '+(missing===1?'detail.':'details.') : 'All details filled. Confirm the assumptions below.';
     $('signal').textContent = values.move==='fade'
-      ? 'Reversal waits for a five-minute close outside the range and a close back inside. The stop uses the excursion extreme, including the return bar.'
-      : values.move==='break' ? 'Breakout follows the first five-minute close outside the range. The stop uses the opposite edge.'
+      ? 'Reversal waits for a sampled price outside the range followed by a return inside. The stop uses the most extreme observed price during the break.'
+      : values.move==='break' ? 'Breakout follows the first observed price outside the range. The stop uses the opposite edge.'
       : 'Choose reversal for a return inside the range or breakout for a move beyond it.';
     const path = resolve(values);
     confirm.disabled = !path;
     confirm.onchange = () => {
       const ok = confirm.checked && rights.checked && path && draft;
-      if (ok) match.setAttribute('href', path);
+      const period = $('period').value;
+      if (ok) match.setAttribute('href', path+(period==='mtd'?'':'#period='+period));
       else match.removeAttribute('href');
       match.setAttribute('aria-disabled',String(!ok));
     };
   }
+  $('period').onchange = update;
   $('review').onclick = () => {
     reset();
     if (!rights.checked) return;

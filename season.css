@@ -148,3 +148,44 @@ td,th{padding:8px;border-bottom:1px solid var(--line)}
 }
 .seasonLinks{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;color:var(--gold);font-size:15px;margin-top:12px}
 @media(max-width:600px){.seasonLinks{font-size:13px;gap:5px 12px}}
+
+.periodBar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:20px auto 10px}
+.periodBar .seasonLinks{margin:0 0 0 auto;gap:10px 19px}
+#periods button{min-width:76px}
+.periodBar+#coverage{display:flex;gap:3px 14px;flex-wrap:wrap;font-size:15px;align-items:baseline;color:#c3cede}
+.periodBar+#coverage b{color:#f6f7fa}
+.periodBar+#coverage span:empty{display:none}
+#notes{color:#b4c2d2}
+.U{background:#242d3c;color:#c4cbd7;border-color:#485364}
+#position{min-height:24px}
+#expired{color:var(--gold)}
+#performance #graph{min-height:180px}
+#history tbody td:nth-child(2){font-weight:bold}
+.periodBar~#listing .entry .identity{min-width:0}
+#performance .stats dd{font-size:clamp(23px,3vw,40px)}
+@media(max-width:850px){
+ .periodBar .seasonLinks{margin-left:0}
+ .periodBar{margin:14px auto 10px;gap:9px}
+}
+@media(max-width:740px){
+ .periodBar .seasonLinks{font-size:14px;gap:6px 12px}
+ .periodBar+#coverage{font-size:14px}
+ #periods{width:100%}
+ #periods button{flex:1}
+ #performance .stats dd{font-size:clamp(19px,5.75vw,28px)}
+ #position{min-height:20px}
+ .periodBar~#listing #filters .selects{max-width:100%}
+}
+@media(max-width:540px){
+ .periodBar .seasonLinks{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+ .periodBar .seasonLinks a{padding:3px 0}
+ .periodBar~#listing .entry{grid-template-columns:29px 1fr 17% 61px}
+ #position{font-size:12px}
+ #breakdown dd{font-size:clamp(14px,4vw,18px)}
+ #history th,#history td{padding-inline:3px;font-size:15px}
+}
+@media(max-width:370px){
+ #filters button{min-width:32px}
+ .periodBar~#listing .entry{grid-template-columns:28px 1fr 16% 58px}
+ #position{font-size:11px}
+}
