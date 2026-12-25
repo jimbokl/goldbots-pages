@@ -49,7 +49,7 @@ jobs:
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
-              'lab/index.html': 24576, 'lab.js': 98304, 'lab.css': 49152,
+              'lab/index.html': 24576, 'lab.js': 131072, 'lab.css': 81920,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
               'stress/index.html': 98304, 'stress.css': 16384,

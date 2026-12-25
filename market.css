@@ -251,6 +251,214 @@
  #floor .deskTools .tryMidas,#floor .deskTools .tryLab{font-size:14px;padding:10px}
 }
 #floor #deskRun{width:auto;color:#ffda8b;font-weight:bold;padding:7px 5px;line-height:1.2;margin:0}
+.goldSearch {
+  --gs-gold:#ffca53;
+  --gs-line:#344155;
+  position:relative;
+  container-type:inline-size;
+  width:100%;
+  min-width:0;
+  color:#f6f7fa;
+  font:16px/1.35 Body,system-ui,sans-serif;
+}
+.goldSearch * {box-sizing:border-box;min-width:0}
+.goldSearch:focus-within {z-index:20}
+.goldSearch [hidden] {display:none!important}
+.goldSearch .gs-field {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-height:58px;
+  padding:0 6px 0 20px;
+  border:1px solid #73603a;
+  border-radius:14px;
+  background:linear-gradient(110deg,#191c21,#111823 60%);
+  box-shadow:0 4px 14px #0002;
+}
+.goldSearch .gs-field:focus-within {
+  border-color:var(--gs-gold);
+  box-shadow:0 0 0 3px #ffca532b;
+}
+.goldSearch .gs-icon {
+  position:relative;
+  flex:none;
+  width:18px;
+  height:18px;
+  margin:0 3px 3px 0;
+  border:2px solid var(--gs-gold);
+  border-radius:50%;
+}
+.goldSearch .gs-icon::after {
+  content:"";
+  position:absolute;
+  width:9px;
+  height:2px;
+  right:-7px;
+  bottom:-4px;
+  border-radius:1px;
+  background:var(--gs-gold);
+  transform:rotate(45deg);
+}
+.goldSearch .gs-field input {
+  flex:1;
+  width:100%;
+  min-height:54px;
+  padding:0;
+  appearance:none;
+  border:none;
+  outline:none;
+  background:transparent;
+  color:inherit;
+  caret-color:var(--gs-gold);
+  font:inherit;
+  font-size:18px;
+}
+.goldSearch input::placeholder {color:#b7c3d4;opacity:1}
+.goldSearch button {
+  display:grid;
+  place-items:center;
+  border:0;
+  background:none;
+  color:var(--gs-gold);
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  flex:none;
+  min-width:44px;
+  min-height:44px;
+  border-radius:9px;
+  padding:0 6px;
+}
+.goldSearch button:hover {background:#ffe5a410}
+.goldSearch button:focus-visible {outline:2px solid var(--gs-gold);outline-offset:-2px}
+.goldSearch .gs-clear {font:26px/1 system-ui,sans-serif;color:#d9e3f2}
+.goldSearch .gs-popup {
+  position:absolute;
+  z-index:20;
+  inset:calc(100% + 7px) 0 auto;
+  border:1px solid var(--gs-line);
+  border-radius:14px;
+  background:#101620;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  box-shadow:0 16px 38px #0008;
+}
+.goldSearch .gs-head {
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:14px;
+  color:#c0ccdc;
+  background:#151e2b;
+}
+.goldSearch .gs-list {
+  max-height:min(398px,50vh);
+  max-height:min(398px,50dvh);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:#495a71 transparent;
+}
+.goldSearch .gs-option {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:11px 16px;
+  min-height:64px;
+  border-top:1px solid #273242;
+  color:#f5f7fc;
+  text-decoration:none;
+  text-align:left;
+  touch-action:manipulation;
+}
+.goldSearch .gs-option:hover {background:#1b2635;filter:none}
+.goldSearch .gs-option[aria-selected=true],.goldSearch .gs-option:focus-visible {
+  background:#2b261c;
+  box-shadow:inset 4px 0 var(--gs-gold);
+  outline-offset:-3px;
+}
+.goldSearch .gs-copy {flex:1}
+.goldSearch bdi {display:block;font-weight:700}
+.goldSearch small {display:block;margin-top:3px;font-size:14px;color:#b8c5d6}
+.goldSearch .gs-badge {
+  flex:none;
+  padding:4px 8px;
+  border-radius:6px;
+  background:#53e4fa12;
+  color:#83eafb;
+  font-size:13px;
+  font-weight:700;
+}
+.goldSearch [data-type=preset] .gs-badge {color:var(--gs-gold);background:#ffca5317}
+.goldSearch .gs-go {flex:none;color:#b3c1d5;font-size:18px}
+@container (max-width:460px) {
+  .goldSearch .gs-field {min-height:52px;padding-left:14px;gap:10px}
+  .goldSearch .gs-field input {font-size:16px;min-height:50px}
+  .goldSearch .gs-option {padding:10px 12px;gap:8px}
+  .goldSearch .gs-head {padding:9px 12px}
+  .goldSearch small {font-size:13px}
+  .goldSearch .gs-go {display:none}
+}
+@media (forced-colors:active) {
+  .goldSearch .gs-field:focus-within,.goldSearch .gs-option[aria-selected=true] {outline:2px solid Highlight;outline-offset:-2px}
+}
+#floor #finder{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(22px,4vw,70px);margin:26px 0 30px}
+#floor #finder[hidden]{display:none}
+#floor .findIntro{min-width:0}
+#floor .findLabel{font-weight:bold;font-size:13px;color:#ffd378;letter-spacing:1.75px;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+#floor .findLabel:before{content:'';background:#ffca53;width:7px;height:7px;border-radius:100%;box-shadow:0 0 11px #ffbd52a1}
+#floor #finderTitle{font-size:clamp(38px,4.2vw,60px);text-wrap:balance;line-height:1.01;margin:12px 0 8px;letter-spacing:-.4px}
+#floor #finderTitle em{white-space:nowrap;color:#ffca53}
+#floor .findIntro>p{color:#c1cedf;font-size:18px;line-height:1.35;margin-bottom:18px}
+#goldSearchBox{max-width:620px}
+#fitForm{min-width:0;background:radial-gradient(ellipse at 98% -23%,#1b475d88,transparent 58%),linear-gradient(112deg,#121d2a,#11161e);padding:22px;border-radius:18px;border:1px solid #354760;box-shadow:inset 0 1px #ffffff08}
+#fitForm .fitTop{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+#fitForm strong{font-size:23px}
+#fitForm .fitTop span{letter-spacing:.3px;font-size:14px;color:#99eaf7}
+#fitForm .fitFields{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px}
+#fitForm label{font-size:15px;display:grid;align-content:space-between;gap:7px;line-height:1.15;min-width:0;color:#ccdaeb}
+#fitForm :is(input,select){width:100%;min-width:0;font:17px Body,system-ui;background-color:#080e17;color:#fff;caret-color:#ffca53;border-radius:9px;border:1px solid #3b4c65;height:46px;padding:0 11px;font-variant-numeric:tabular-nums}
+#fitForm select{padding-inline:7px 3px}
+#fitForm :focus-visible{outline:2px solid #8ceafa;outline-offset:3px}
+#fitForm #fitEstimate{font-size:15px;min-height:20px;line-height:1.25;color:#a8defa;margin:12px 0 14px}
+#fitForm input[aria-invalid=true]{border-color:#ff907a}
+#fitForm:has([aria-invalid=true]) #fitEstimate{color:#ffb49e}
+#fitForm button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;color:#191102;border-radius:10px;min-height:49px;background:linear-gradient(115deg,#ffe29b,#ffc44d);font:bold 18px Body,system-ui}
+#fitForm button span{font-size:22px;line-height:1}
+#fitForm button:hover{filter:brightness(1.09)}
+#floor #marketTable h2{margin:0;font-size:clamp(26px,3vw,34px)}
+#floor #finder:not([hidden])+#marketTable{border-top:1px solid #293444;padding-top:22px}
+@media(max-width:1000px){
+ #floor #finder{grid-template-columns:.94fr 1.06fr;gap:22px}
+ #floor .findIntro>p{font-size:16px}
+ #fitForm{padding:16px}
+ #fitForm .fitFields{gap:7px}
+ #fitForm label{font-size:14px}
+ #fitForm strong{font-size:20px}
+}
+@media(max-width:825px){
+ #floor #finder{grid-template-columns:minmax(0,1fr);margin:20px 0 18px;gap:16px}
+ #floor #finderTitle{font-size:clamp(27px,8.6vw,42px);margin:10px 0}
+ #floor .findIntro>p{margin:6px 0 13px}
+ #floor .findLabel{font-size:11px}
+ #goldSearchBox{max-width:none}
+ #fitForm .fitTop{margin-bottom:13px}
+ #fitForm #fitEstimate{font-size:14px;margin:10px 0}
+ #fitForm :is(input,select){height:43px;padding-inline:7px;font-size:16px}
+ #fitForm select{padding-inline:3px}
+ #fitForm .fitFields{grid-template-columns:1fr 1fr 1.13fr}
+ #floor #finder:not([hidden])+#marketTable{padding-top:16px}
+}
+@media(max-width:460px){
+ #fitForm{padding:13px}
+ #fitForm .fitFields{grid-template-columns:1fr 1fr;gap:11px 9px}
+ #fitForm label:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+ #fitForm select{width:calc(50% - 4.5px)}
+ #fitForm .fitTop span{font-size:13px}
+ #fitForm strong{font-size:18px}
+ #fitForm button{font-size:17px}
+}
 .gbAttribution{margin:8px 0 12px;border:1px solid #2e3b4e;background:#101722;padding:9px 13px;border-radius:10px;font:15px/1.35 Body;color:#c4cfe0}
 .gbAttribution summary{font-weight:bold;color:#b1dfe8}
 .gbAttribution p{margin:9px 0;max-width:84ch;color:#bac8dc}

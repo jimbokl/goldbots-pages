@@ -2,9 +2,9 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090c12"><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — Gold Trading Bots Dashboard &amp; XAUUSD Rankings</title>
-<meta name="description" content="Track XAUUSD, compare 30 tested presets across two strategy families, adjust settings and inspect simulated risk on $1,000 virtual accounts."><meta property="og:title" content="GoldBots — Gold Trading Bots Dashboard &amp; XAUUSD Rankings">
-<meta property="og:description" content="Track XAUUSD, compare 30 tested presets across two strategy families, adjust settings and inspect simulated risk on $1,000 virtual accounts."><meta property="og:type" content="website">
+<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — Find and Test Gold Trading Bots for Your Account</title>
+<meta name="description" content="Test 30 XAUUSD strategy presets against your virtual account size and risk limit. Compare filled and skipped trades, search EA listings and follow paper results."><meta property="og:title" content="GoldBots — Find and Test Gold Trading Bots for Your Account">
+<meta property="og:description" content="Test 30 XAUUSD strategy presets against your virtual account size and risk limit. Compare filled and skipped trades, search EA listings and follow paper results."><meta property="og:type" content="website">
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
@@ -73,8 +73,24 @@
 <a class="browseEA" href="/experts/">EA directory</a><a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a>
 <a id="goPlay" href="/?play">Play duel ↗</a></nav></header>
 <main>
-<div class="deskTitle">
-<div><h1>Gold Trading Bots <em>Dashboard</em></h1>
+<section id="finder" aria-labelledby="finderTitle">
+<div class="findIntro"><div class="findLabel">XAUUSD &nbsp; / &nbsp; Strategy research</div>
+<h1 id="finderTitle">Which gold trading bots <em>fit your account?</em></h1>
+<p>Find a bot by name or test which trades your account could take.</p>
+<div id="goldSearchBox"></div></div>
+<form id="fitForm" autocomplete="off">
+<div class="fitTop"><strong>Check account fit</strong><span>Historical simulation</span></div>
+<div class="fitFields">
+<label>Deposit · USD<input inputmode="decimal" id="fitCash" value="1000" required maxlength="12"></label>
+<label>Risk per trade · %<input inputmode="decimal" id="fitRisk" value="0.25" required maxlength="10"></label>
+<label>Period<select id="fitPeriod"><option value="mtd">This month</option><option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="ytd">This year</option><option value="1y">1 year</option></select></label>
+</div>
+<p id="fitEstimate" aria-live="polite"></p>
+<button type="submit">Check all 30 presets <span aria-hidden="true">→</span></button>
+</form>
+</section>
+<div class="deskTitle" id="marketTable" tabindex="-1">
+<div><h2>Gold bot <em>dashboard</em></h2>
 <p>2 strategy families · 30 tested presets <a class="moreEA" href="/experts/">3,258 external EA listings ↗</a></p></div>
 <div class="deskTools"><a class="tryLab" href="/lab/">Account lab ↗</a><a class="tryMidas" href="/bots/midas/#settings"><i class="botImage face0" aria-hidden="true"></i>Test Midas settings <span>↗</span></a></div>
 </div>

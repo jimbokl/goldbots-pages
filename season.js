@@ -671,8 +671,14 @@
    if(q.get('rev')!==GoldPeriods.revision)return problem(stale);
    if(!fields.every(k=>q.get(k))||!/^(\d{4}(-\d{2})?|all)$/.test(period)||!/^\d{4}-\d\d-\d\d$/.test(cutoff))return problem(invalid);
   }
-  const data=GoldPeriods.get(period,cutoff);
-  if(locked&&(data.through!==cutoff||stamp(data,period,slug,chosen)!==q.get('check')))return problem(stale);
+  let data=GoldPeriods.get(period,cutoff);
+  const matches=d=>d?.through===cutoff&&stamp(d,period,slug,chosen)===q.get('check');
+  if(locked&&!matches(data)){
+   if(!data.corrected)return problem(stale);
+   const archive=GoldPeriods.original(period,cutoff);
+   if(!matches(archive))return problem(stale);
+   data=archive;
+  }
   if(data.rows.length&&!data.rows.some(b=>b.slug===chosen))return problem(invalid);
   return {editing:true,locked,chosen,data};
  }
@@ -775,7 +781,11 @@
    if(months)GoldMonths.render($('monthPanel'),slug);
    $('experiments').hidden=!editing;
    $('lockedNote').hidden=!state.locked;
-   $('lockedNote').querySelector('span').textContent=state.locked?'Saved window · Prices through '+state.data.through:'';
+   $('lockedNote').querySelector('span').textContent=!state.locked?'':state.data.legacy?
+     'Original prices through '+state.data.through+' · Some sessions were sampled one hour late.':
+     'Saved window · Prices through '+state.data.through;
+   $('labLink').textContent=state.data.legacy?'Lab with corrected data ↗':'Account lab ↗';
+   $('latestData').textContent=state.data.legacy?'Use corrected data':'Use latest data';
    $('compareBox').hidden=editing;
    $('candidateTitle').hidden=true;
    $('baselineTitle').textContent=base?.name||'';
