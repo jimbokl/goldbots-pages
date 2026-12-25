@@ -45,6 +45,9 @@ jobs:
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'market.js': 131072, 'market.css': 49152,
+              'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
+              'stress/index.html': 98304, 'stress.css': 16384,
               'boot.js': 8192, 'play.js': 131072, 'play-legacy.js': 196608, 'guide.js': 65536,
               'art/OFL.txt': 8192, 'art/Barlow-Medium.ttf': 163840,
               'art/Barlow-SemiBold.ttf': 163840, 'art/BarlowSemiCondensed-BlackItalic.ttf': 163840,
@@ -57,8 +60,8 @@ jobs:
           require(len(profiles) == 30 and {'midas', 'onyx'} <= profiles and all(slug.fullmatch(s) for s in profiles),
                   'Expected 30 approved bot profiles including Midas and Onyx')
           limits.update({f'bots/{name}/index.html': 48 * 1024 for name in sorted(profiles)})
-          require(len(limits) == 54, 'Incorrect public file count')
-          expected = set(limits) | {'.github/workflows/pages.yml'}
+          require(len(limits) == 61, 'Incorrect public file count')
+          expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
               for path in folder.iterdir():
@@ -88,12 +91,15 @@ jobs:
                   if name != 'art/OFL.txt':
                       # The XML and SVG namespace identifiers are not network requests.
                       text = re.sub(r'xmlns="http://www\.(?:w3.org/2000/svg|sitemaps.org/schemas/sitemap/0.9)"', '', text)
+                      text = text.replace("createElementNS('http://www.w3.org/2000/svg',", '')
+                      for url in ('https://xaus.com/api/v1/spot?compact=1','https://xaus.com/api/v1/intraday?symbol=xau&hours=48','https://xaus.com/api/"'):
+                          text = text.replace(url, '')
                       require(not re.search(r'http:|file:/{2}|/(?:Users|Volumes|private|api|\.local)/', text, re.I),
                               f'Insecure or private reference in {name}')
           total = sum(map(len, assets.values()))
           require(total <= 5 * 1024**2, 'Release exceeds 5 MiB')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
-          for script in ('boot.js', 'play.js', 'play-legacy.js', 'guide.js', 'season.js'):
+          for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
 
           class Page(HTMLParser):
@@ -129,6 +135,7 @@ jobs:
           guide = '/gold-ea-mt5/'
           tier = '/tier-list/'
           pages = [('/', 'static'), ('/telegram/', 'telegram'), (guide, 'guide'), (tier, 'season')]
+          pages.extend([('/stress/', 'stress'), ('/studio/', 'studio')])
           pages.extend((f'/bots/{name}/', 'season') for name in sorted(profiles))
           for path, mode in pages:
               page = Page(path[1:] + 'index.html')
@@ -138,6 +145,16 @@ jobs:
               require(page.has('link', rel='stylesheet', href='/style.css'), f'Missing CSS at {path}')
               scripts = [a for t, a in page.tags if t == 'script']
               sources = [a.get('src', '') for a in scripts]
+              if mode in ('studio', 'stress'):
+                  require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('a', href=tier), 'Missing links')
+                  require(sources == (['/studio.js'] if mode == 'studio' else []), 'Unexpected scripts')
+                  if mode == 'studio':
+                      require('defer' in scripts[0] and page.has('textarea', id='transcript'), 'Broken studio')
+                  continue
+              if mode == 'static':
+                  require(page.has('div', id='goldChart') and page.has('tbody', id='deskRows'), 'Missing dashboard')
+                  require(page.has('link', rel='stylesheet', href='/market.css') and
+                          sources.pop() == '/market.js' and 'defer' in scripts.pop(), 'Missing market assets')
               if mode == 'season':
                   require(page.has('link', rel='stylesheet', href='/season.css'), f'Missing season CSS at {path}')
                   require(sources == ['/season.js'] and 'defer' in scripts[0] and 'async' not in scripts[0]

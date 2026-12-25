@@ -1,9 +1,16 @@
 // Deliberately ES5 so a missing or incompatible game script still leaves an exit.
 (function () {
+  var desk = document.getElementById('floor');
+  window.goldMarketHome = !!desk && !/[?&](?:b|c|r|daily|play)(?:=|&|$)/.test(location.search);
+  if (desk) {
+    desk.hidden = !window.goldMarketHome;
+    document.getElementById('gameShell').hidden = window.goldMarketHome;
+  }
   var recovery = document.getElementById('recovery');
   var reason = document.getElementById('waitReason');
   var retry = document.getElementById('retry');
   var web = document.getElementById('webFallback');
+  if (window.goldMarketHome) desk.querySelector('main').prepend(recovery);
   var waiting = setTimeout(function () { recovery.hidden = false; }, 3200);
   var stalled = setTimeout(function () {
     reason.textContent = 'The duel hasn’t loaded. Retry here or open the web edition.';

@@ -2,17 +2,17 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090c12"><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — XAU Battles &amp; Gold EA Arena</title>
-<meta name="description" content="Pick a champion, watch the last eight rounds and change one rule. Play a free fictional bot duel and learn how to compare MT5 gold trading bots."><meta property="og:title" content="GoldBots — XAU Battles &amp; Gold EA Arena">
-<meta property="og:description" content="Pick a champion, watch the last eight rounds and change one rule. Play a free fictional bot duel and learn how to compare MT5 gold trading bots."><meta property="og:type" content="website">
+<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — Live Gold Chart &amp; XAUUSD Bot Arena</title>
+<meta name="description" content="Track the gold price, compare 30 simulated XAUUSD strategies on $1,000 virtual accounts, or pick a champion in a blind practice duel."><meta property="og:title" content="GoldBots — Live Gold Chart &amp; XAUUSD Bot Arena">
+<meta property="og:description" content="Track the gold price, compare 30 simulated XAUUSD strategies on $1,000 virtual accounts, or pick a champion in a blind practice duel."><meta property="og:type" content="website">
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/style.css"><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script></head>
+<link rel="stylesheet" href="/style.css"><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script></head>
 <body data-mode="static">
-<header><nav>
+<div id="gameShell" hidden><header><nav>
 <a href="/" class="logo"><svg width="37" height="27" viewBox="0 0 58 40" aria-hidden="true"><path fill="#f3b12b" d="M1 1h16l16 16L55 39H39L25 25 12 39H0l19-20Z"/><path fill="#ffda67" d="m0 39 38-38h19L19 39H0Zm1-38h16l11 11-8 7Z"/></svg>GOLD<em>BOTS</em></a>
-<a id="arena" href="/">Arena</a><a class="tiers" href="/tier-list/">Tier list</a><a id="daily" href="/?daily">Daily battle</a>
+<a id="arena" href="/?play">Arena</a><a class="tiers" href="/tier-list/">Tier list</a><a id="daily" href="/?daily">Daily battle</a>
 <button id="how">How to play</button><button class="outline" id="mine"><span>◈</span> My bots</button>
 </nav></header>
 <main><section id="recovery" role="status" hidden><p id="waitReason">Still loading your duel…</p>
@@ -66,4 +66,53 @@
 <footer><a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a> · <button id="privacy">Privacy</button> · <a href="/art/OFL.txt">Type credits</a> · <a href="/?daily">Today's battle</a></footer>
 </main>
 <dialog id="dialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><section id="contents"></section></dialog>
-<div id="toast" role="status" hidden></div></body></html>
+<div id="toast" role="status" hidden></div></div><div id="floor" hidden>
+<header><nav>
+<a href="/" class="logo"><img alt="" src="/mark.svg" width="32" height="32">GOLD<em>BOTS</em></a>
+<a class="current" href="/">Market</a><a href="/tier-list/">Tier list</a>
+<a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a>
+<a id="goPlay" href="/?play">Play duel ↗</a></nav></header>
+<main>
+<div class="deskTitle">
+<h1>Gold <em>arena</em></h1>
+<div class="deskTabs"><button id="forward" aria-pressed="true">Live paper</button><button id="prior" aria-pressed="false">3-day replay</button></div>
+</div>
+<div class="deskTop">
+<section class="spotpanel">
+<div class="ticker">
+<div><span class="symbol">XAU / USD</span> <small id="fresh">Connecting</small>
+<p><strong id="spot">—</strong> <b id="spotChange"></b></p></div>
+<div class="marketAt"><span id="asof"></span><a href="https://xaus.com/api/" target="_blank" rel="noopener noreferrer">XAUS · USD/oz ↗</a></div>
+</div>
+<div id="goldChart"></div>
+</section>
+<section id="focusBot" aria-label="Selected strategy"></section>
+</div>
+<div class="tickerNote"><span id="deskStatus" role="status">Getting the latest indicative price…</span> <button id="moreDesk">How it works ↓</button></div>
+<section class="watch">
+<div class="watchTop">
+<div><h2>Bot <em>standings</em> <small id="totalBots">30</small></h2>
+<p id="watchCaption">$1,000 virtual capital each · $5 planned risk</p></div>
+<div class="deskFilters">
+<input type="search" id="findBot" placeholder="Find a bot" aria-label="Find a bot">
+<select id="deskFilter" aria-label="Filter strategies"><option value="">All bots</option><option value="open">In a trade</option><option value="fade">Reversal</option><option value="break">Breakout</option><option value="star">Watchlist</option></select>
+<select id="deskSort" aria-label="Sort bots"></select><button id="sortDir" class="sortDir" aria-label="Reverse order">↓</button>
+</div></div>
+<div class="tableShell">
+<table><thead><tr id="deskColumns"></tr></thead><tbody id="deskRows"></tbody></table>
+<p id="noRows" hidden>No matching bots. <button id="resetFind">Show all</button></p>
+</div>
+<p class="muted" id="sortNote">Choose a bot to see its trades on gold. Stars are saved on this browser.</p>
+</section>
+<details id="deskHelp">
+<summary>How the paper arena works</summary>
+<p>Each of the 30 bots has its own $1,000 simulation. No money changes hands. The live price is an indicative mid-market quote. Refreshes run while this tab is visible. The bots act only on five-minute observations. A spot update can change an open position’s value between decisions.</p>
+<p>The forward test starts December 26, 2026 UTC. The first run ends March 31, 2027, then new quarters reset the paper book. A gap can make a session ineligible. Weekends, December 25 and January 1 are excluded. History is collected separately while the page is closed.</p>
+<p>The replay uses the opening observations of December 21–23, 2026 five-minute gold bars from the XAUS chart endpoint. It starts with a separate $1,000 and never adds money or experience to the live table. These samples can differ from spot, tick or broker quotes. The historical March profiles use a separate $10,000 test.</p>
+<p id="deskModel"></p>
+<p>Return is the percentage change in marked equity from $1,000. Drawdown measures the largest decline from a sampled equity peak. Time in trades includes the current position. Win rate uses completed trades. A dash means there is no observation. Equal returns are ordered by lower drawdown, then name.</p>
+<p>Quote requests go to XAUS and the public sample archive on GitHub. No broker account, executable upload or order connection. <a href="/gold-ea-mt5/">Compare costs →</a></p>
+</details>
+<footer><a href="/?daily">Daily battle</a> · <a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a> · <a href="/tier-list/">All profiles</a> · <a href="/art/OFL.txt">Type credits</a></footer>
+</main></div>
+<noscript>Enable JavaScript for the market and duels or visit the <a href="/tier-list/">tier list</a>.</noscript></body></html>

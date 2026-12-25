@@ -1,0 +1,90 @@
+.stress .hero h1{font-size:clamp(28px,5.2vw,64px)}
+.stress .hero{background-image:linear-gradient(95deg,#110f10 8%,#100e0eeb 39%,#100c0a08 84%),url(/art/clash.jpg)}
+.stress .jump{display:flex;gap:12px;margin:17px 0 32px}
+.jump a{flex:auto;text-align:center;padding:11px 6px;border:1px solid #414a58;background:#151b25;color:#eff4ff;font-weight:bold;border-radius:10px}
+.jump a:hover{color:var(--gold);border-color:var(--gold)}
+.stress section:not(.hero){margin:0 0 38px;scroll-margin:20px}
+.stress section:not(.hero)>p:not(.label),.overview p,.source{max-width:785px;line-height:1.55;margin-bottom:16px;color:#c1cada}
+.stress h2{font-size:clamp(28px,4.6vw,50px);margin-bottom:16px}
+.stress .hint,.stress details p,.source{font-size:16px}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-bottom:20px}
+.overview a,.source a{color:var(--gold)}
+.overview b{white-space:nowrap}
+.fee-bars{list-style:none;padding:17px 21px;border-radius:15px;background:#111720;border:1px solid var(--line);margin:0}
+.fee-bars li{display:grid;grid-template-columns:44px 1fr 64px;gap:8px;align-items:center;padding:4px 0}
+.fee-bars li:first-child{color:var(--gold)}
+.fee-bars b{text-align:right}
+.fee-bars small{color:#a7b3c4;font-weight:normal}
+.fee-bars meter{display:block;width:100%;height:13px;border:0;border-radius:8px;appearance:none;background:#293344}
+.fee-bars meter::-webkit-meter-bar{background:#293344;border:0;border-radius:8px;height:13px}
+.fee-bars meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#eb9b21,#ffdc80);border-radius:8px}
+.fee-bars meter::-moz-meter-bar{background:#ffca53;border-radius:8px}
+.stress details{padding:0}
+.stress summary{list-style:none;padding:15px 3px;display:flex;gap:9px;align-items:center}
+.stress summary::-webkit-details-marker{display:none}
+.stress summary::before{content:'+';color:var(--gold);font-size:19px;width:17px;flex-shrink:0;text-align:center}
+.stress details[open] summary::before{content:'−'}
+.stress summary:hover{color:var(--gold)}
+.week summary b{min-width:110px}
+.week summary strong{margin-left:auto}
+.week summary span{color:#c3d0df;font-weight:normal}
+#week-5 summary strong{color:#b4bdce}
+.stress th,.stress td{padding:10px 12px;white-space:nowrap}
+.stress th{text-align:left}
+.stress thead th{color:#aebccd;background:#151b25}
+.stress thead th:not(:first-child):not(:nth-last-child(2)),
+#targets thead th:not(:first-child),#costs thead th:not(:first-child){text-align:right}
+.stress td{text-align:right}
+.week td:first-child,.week thead th:first-child{text-align:left;color:#a6b0bd;width:12%}
+.stress tbody tr:hover{background:#111821}
+.stress tbody tr:last-child>*{border-bottom:0}
+.stress tbody a{display:inline-block;padding-block:4px}
+.stress details p{margin:0 0 14px}
+.limits{padding-top:16px;border-top:1px solid var(--line)}
+.scroll{overflow:auto}
+@media(min-width:741px){
+ .stress .jump{max-width:495px}
+ .stress #targets table,.week table{max-width:760px;margin-bottom:15px}
+}
+@media(min-width:741px) and (max-width:840px){
+ #costs table{font-size:15px}
+ #costs td,#costs th{padding-inline:7px}
+}
+@media(max-width:740px){
+ .stress .hero{background-image:linear-gradient(80deg,#100d0ae8,#100d0a8c 76%,#100d0a47),url(/art/clash.jpg)}
+ .stress .hero h1{font-size:clamp(27px,8.35vw,45px)}
+ .stress .push-left{margin-left:auto}
+ .stress .jump{gap:7px;margin:12px 0 26px}
+ .jump a{font-size:15px}
+ .stress section:not(.hero){margin-bottom:28px}
+ .overview{display:block}
+ .fee-bars{padding:10px 14px}
+ .stress .hero small{font-size:12px}
+ .stress summary,.stress table{font-size:15px}
+ .stress td,.stress th{padding:8px 5px}
+ .week summary b{min-width:78px}
+ .week summary span{font-size:14px}
+ .stress summary{padding:12px 1px;gap:5px}
+ #targets table{font-size:14px}
+ #costs tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 0 10px}
+ #costs tr>*{border:0}
+ #costs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #costs th{grid-column:span 2}
+ #costs td{font-size:15px;text-align:left;padding-block:3px}
+ #costs td::before{display:block;color:#a5b2c5;font-size:12px}
+ #costs td:nth-child(2)::before{content:'Trades'}
+ #costs td:nth-child(3)::before{content:'Base'}
+ #costs td:nth-child(4)::before{content:'+$1'}
+ #costs td:nth-child(5)::before{content:'+$5'}
+ #costs td:nth-child(6)::before{content:'+$10'}
+ #costs td:nth-child(7)::before{content:'+$15'}
+ #costs td:nth-child(8)::before{content:'Cutoff'}
+}
+@media(max-width:395px){
+ #targets table{font-size:13px}
+ #targets td,#targets th{padding-inline:3px}
+ .week summary b{min-width:69px}
+ .week summary,.week summary span{font-size:13px}
+ .stress summary::before{width:12px}
+ .stress .hero{padding-inline:10px}
+}
