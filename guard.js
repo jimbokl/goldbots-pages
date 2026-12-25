@@ -1583,7 +1583,7 @@ window.GuardHeat={mount};
       flag.textContent=r.halt?'Halted':'';
       chart.setAttribute('aria-valuenow',r.bp);
       chart.setAttribute('aria-valuetext',['Position risk '+risk(r.bp),'Full-run net '+net(r.net),
-        'Drawdown '+r.dd.toFixed(2)+'%',trades(r.trades),r.skips+' minimum-lot skips',
+        r.trades?'Drawdown '+r.dd.toFixed(2)+'%':'Drawdown unavailable',trades(r.trades),r.skips+' minimum-lot skips',
         r.halt?'Halted':'',r.active?'Active':''].filter(Boolean).join(', '));
       paint();
     }

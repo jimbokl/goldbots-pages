@@ -76,7 +76,8 @@ jobs:
               'mt5-backtesting','trading-costs','choosing-a-gold-ea')]
           limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
           limits.update({'permalinks.css':24576, 'discovery.css':24576})
-          require(len(limits) == 118, 'Incorrect public file count')
+          limits.update({'trade-history/index.html':12288, 'history.js':73728, 'history.css':24576})
+          require(len(limits) == 121, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -162,6 +163,7 @@ jobs:
           pages.extend((p,'permalinks') for p in archive)
           pages.extend((p,'discovery') for p in guides)
           pages.append(('/optimizer/', 'optimizer'))
+          pages.append(('/trade-history/', 'history'))
           for path, mode in pages:
               page = Page(path[1:] + 'index.html')
               canonical = base if mode == 'telegram' else base + path[1:]
@@ -172,6 +174,11 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
+                  continue
+              if mode == 'history':
+                  require(sources==['/history.js'] and 'defer' in scripts[0] and page.has('input',id='hFile')
+                          and page.has('link',rel='stylesheet',href='/history.css')
+                          and b"connect-src 'none'" in assets['trade-history/index.html'], 'Invalid history viewer')
                   continue
               if mode == 'optimizer':
                   require(sources==['/guard.js'] and 'defer' in scripts[0] and page.has('div',id='gsky')

@@ -1,0 +1,290 @@
+#hist{width:min(1100px,100%);margin:auto;padding:clamp(12px,3vw,34px);font:16px/1.45 Body,system-ui;color:#ecf3ff;font-variant-numeric:tabular-nums}
+#hist *{box-sizing:border-box;min-width:0}
+#hist [hidden]{display:none}
+#hist :focus-visible{outline:2px solid #5ae6ff;outline-offset:3px}
+#hist :is(h1,h2,p){margin:0}
+#hist p{color:#bccde1}
+#hist h1{font-weight:900;font:900 clamp(42px,6.1vw,80px)/.98 Race,Impact,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin-block:14px}
+#hist h1 em{color:#ffcb54;display:block}
+#hist h2{font-size:clamp(20px,3vw,26px);line-height:1.2}
+.hHero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:clamp(22px,6vw,80px);margin:18px 0}
+.hHero>div>p{font-size:18px;max-width:39ch}
+.hTag,#hSource{font:bold 12px/1.4 Body,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#69e6fa}
+#hist :is(#hPick,#hResult,.hHelp){border-radius:18px;border:1px solid #33475e;padding:clamp(14px,2.4vw,27px);background:linear-gradient(125deg,#152235,#0c131f);margin-block:14px}
+#hPick label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+#hConfirm{width:20px;height:20px;flex-shrink:0;accent-color:#ffca53}
+#hist :is(#hPick,.hHelp,details) p{margin-block:12px}
+#hist :is(.hHero,.hHelp) button{font:700 16px Body,system-ui;min-height:46px;color:#dcf4ff;background:#17283b;border:1px solid #455e76;border-radius:10px;padding:8px 18px;cursor:pointer;margin:14px 6px 0 0}
+#hist #hOpen{background:#ffca53;color:#171c26;border-color:#ffca53}
+#hist #hOpen:disabled{opacity:.55;cursor:default}
+#hist :is(.hHero,.hHelp) button:enabled:hover{border-color:#68ecff;box-shadow:0 0 16px #309db844}
+#hist #hStatus:not(:empty){padding:12px 0;color:#7ce6ff}
+#hist #hStatus.bad{color:#ffa092}
+#hist #hResult{scroll-margin:20px}
+.hTop,.hStatement{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hStatement{margin:18px 0 24px;border-bottom:1px solid #375069;padding-bottom:18px}
+#hNet{font-size:clamp(27px,4.1vw,48px);overflow-wrap:anywhere}
+.hStatement p{max-width:47ch;font-size:18px}
+#hist [data-tone="up"]{color:#70edc0}
+#hist [data-tone="down"]{color:#ff988c}
+.hBar{display:grid;grid-template-columns:minmax(160px,1fr) 2fr minmax(124px,auto);align-items:center;gap:12px;min-height:38px}
+.hBar b{text-align:right;overflow-wrap:anywhere}
+.hBar canvas{display:block;width:100%;height:26px}
+#hist .hFine,#hist #hPair{font-size:14px;margin:12px 0}
+#hStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0}
+#hStats div{background:#0b1521;padding:13px;border:1px solid #2a3a50;border-radius:12px;color:#adc3da;font-size:14px}
+#hStats b{display:block;color:white;font-size:22px;overflow-wrap:anywhere}
+#hist details{border-top:1px solid #2a3a50;padding-block:4px}
+#hist summary{cursor:pointer;padding:12px 0;color:#ffcf69;font-weight:700}
+#hist code{display:block;overflow-wrap:anywhere;font-size:13px;padding:10px;color:#d1eeff;background:#08111c}
+#hist a{color:#7fe8ff}
+@media(max-width:780px){.hHero{grid-template-columns:1fr;gap:6px}.hHero>div>p{font-size:16px}#hStats{grid-template-columns:1fr 1fr}.hBar{grid-template-columns:1fr auto;gap:0;margin:6px 0}.hBar canvas{grid-row:2;grid-column:span 2}.hBar b{max-width:130px}#hStats div{padding:9px}}
+
+.gbTimeline {
+  --gt-line: #2b394c;
+  --gt-muted: #adbed4;
+  --gt-gold: #ffca53;
+  --gt-ice: #53e4fa;
+  --gt-pad: clamp(12px, 2vw, 22px);
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container: gt / inline-size;
+  background: radial-gradient(ellipse at 9% 0, #182836, transparent 48%), #0e141e;
+  color: #f3f7fd;
+  color-scheme: dark;
+  border: 1px solid #33425a;
+  border-radius: 17px;
+  font: 15px/1.35 Body, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+.gbTimeline *, .gbTimeline *::before { box-sizing: border-box; min-width: 0 }
+.gbTimeline .gtTop, .gbTimeline .gtHeadline, .gbTimeline .gtPosition,
+.gbTimeline .gtActions, .gbTimeline .gtIdentity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.gbTimeline .gtTop {
+  padding: 14px var(--gt-pad);
+  border-bottom: 1px solid var(--gt-line);
+}
+.gbTimeline .gtMarket, .gbTimeline .gtKicker {
+  color: var(--gt-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+}
+.gbTimeline .gtMarket {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--gt-gold);
+}
+.gbTimeline .gtMarket::before {
+  content: "";
+  width: 15px;
+  height: 12px;
+  transform: skewX(-19deg);
+  background: linear-gradient(90deg, #ffeab4 0 25%, transparent 25% 38%, #ffca53 38% 63%, transparent 63% 75%, #e8a82c 75%);
+}
+.gbTimeline .gtPairing {
+  padding: 4px 9px;
+  border: 1px solid #36465d;
+  background: #192434;
+  border-radius: 7px;
+  color: #d3deec;
+  font-size: 13px;
+}
+.gbTimeline .gtUnknown { color: #ffe0a2; border-color: #675331; background: #292319 }
+.gbTimeline .gtPlot { padding: var(--gt-pad) var(--gt-pad) 0 }
+.gbTimeline .gtHeadline { justify-content: flex-start; align-items: baseline; margin: 3px 0 10px }
+.gbTimeline .gtCash, .gbTimeline .gtPrice {
+  font-size: clamp(29px, 5cqi, 44px);
+  letter-spacing: -.035em;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.gbTimeline .gtCash { color: var(--gt-ice) }
+.gbTimeline .gtDelta, .gbTimeline .gtVolume { font-size: 14px; color: var(--gt-muted) }
+.gbTimeline .gtDelta span:first-child { font-weight: 700 }
+.gbTimeline [data-sign="loss"] { color: #ff9a94 }
+.gbTimeline [data-sign="gain"] { color: #66e8ba }
+.gbTimeline .gtPlot canvas {
+  display: block;
+  width: 100%;
+  height: clamp(235px, 42cqi, 312px);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.gbTimeline .gtView {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 6px 0 0;
+  color: var(--gt-muted);
+  font-size: 12px;
+}
+.gbTimeline .gtTransport { padding: var(--gt-pad) }
+.gbTimeline .gtPosition { font-weight: 700; font-size: 15px }
+.gbTimeline .gtPosition > span:last-child { color: #cdd9e8; font-weight: 500 }
+.gbTimeline .gtRange {
+  display: block;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 44px;
+  min-height: 44px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  accent-color: var(--gt-gold);
+  touch-action: pan-y;
+  --gt-track: linear-gradient(90deg, var(--gt-gold) var(--gt-progress), #384a60 var(--gt-progress));
+}
+.gbTimeline .gtRange::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 5px;
+  background: var(--gt-track);
+}
+.gbTimeline .gtRange::-moz-range-track { height: 5px; border-radius: 5px; background: var(--gt-track) }
+.gbTimeline .gtRange::-webkit-slider-thumb {
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  margin-top: -6.5px;
+  border: 3px solid #ffe4a0;
+  background: #fbaf24;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #ffca5320;
+}
+.gbTimeline .gtRange::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border: 3px solid #ffe4a0;
+  background: #fbaf24;
+  border-radius: 50%;
+}
+.gbTimeline .gtActions { display: grid; grid-template-columns: 44px minmax(78px, 1fr) 44px 77px; gap: 8px }
+.gbTimeline .gtActions :is(button, select) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 10px;
+  background: #1b2534;
+  border: 1px solid #37465b;
+  color: #eff5ff;
+  font: 700 15px/1.25 Body, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gbTimeline .gtActions .gtSpeed { display: block; font-size: 16px; text-align: center; padding-inline: 3px }
+.gbTimeline .gtActions svg { width: 19px; height: 19px; flex: none; fill: currentColor }
+.gbTimeline .gtActions .gtPlay {
+  background: linear-gradient(165deg, #ffdb7b, #ffba37);
+  color: #201905;
+  border-color: #ffda7c;
+}
+.gbTimeline .gtActions .gtDrop {
+  grid-column: 1 / -1;
+  background: #241e29;
+  border-color: #553945;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.gbTimeline .gtDrop svg { color: #ff9a94 }
+.gbTimeline .gtActions button:disabled { opacity: .53; cursor: default }
+.gbTimeline .gtActions button:enabled:hover, .gbTimeline .gtActions select:hover { border-color: #ffdb7b; filter: brightness(1.09) }
+.gbTimeline :is(input, button, select, summary):focus-visible { outline: 2px solid #9deffd; outline-offset: 3px }
+.gbTimeline .gtTicket {
+  margin: 0 var(--gt-pad) var(--gt-pad);
+  padding: 15px;
+  display: grid;
+  gap: 14px;
+  align-content: space-between;
+  background: linear-gradient(145deg, #1a2636, #121b28);
+  border: 1px solid #314156;
+  border-radius: 13px;
+}
+.gbTimeline .gtSelected { display: contents }
+.gbTimeline .gtAction { font-weight: 750; font-size: 18px }
+.gbTimeline .gtAction[data-direction="in"] { color: var(--gt-gold) }
+.gbTimeline .gtAction[data-direction="out"] { color: #c9b8ff }
+.gbTimeline .gtPrice { margin-top: 3px; font-size: clamp(23px, 3.2cqi, 33px) }
+.gbTimeline .gtFields { display: grid; padding: 0; margin: 0; gap: 10px; font-size: 15px }
+.gbTimeline .gtFields > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px }
+.gbTimeline .gtFields dt, .gbTimeline .gtFields dd { margin: 0; padding: 0 }
+.gbTimeline .gtFields dt, .gbTimeline .gtZone { color: var(--gt-muted) }
+.gbTimeline .gtFields dd { font-weight: 700 }
+.gbTimeline .gtTicket .gtFields > div:last-child { border-top: 1px solid #35465b; padding-top: 12px; font-size: 17px }
+.gbTimeline .gtEvidence { padding: 0 var(--gt-pad); margin: 0; border-top: 1px solid var(--gt-line) }
+.gbTimeline .gtEvidence summary { color: #d5e0ed; font-weight: 700; padding-block: 15px; cursor: pointer }
+.gbTimeline .gtEvidence summary::marker { color: var(--gt-gold) }
+.gbTimeline .gtEvidence .gtFields { gap: 8px 24px; padding: 8px 0 14px; border-bottom: 1px solid var(--gt-line) }
+.gbTimeline .gtEvidence p { margin: 12px 0; font-size: 14px; line-height: 1.45; color: #bdcbdd }
+.gbTimeline .gtLive { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+@container gt (min-width: 568px) {
+  .gbTimeline .gtActions { grid-template-columns: 44px 114px 44px 82px minmax(0, 1fr) }
+  .gbTimeline .gtActions .gtDrop { grid-column: auto; margin-left: auto; width: auto; padding-inline: 12px }
+  .gbTimeline .gtEvidence .gtFields { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@container gt (min-width: 760px) {
+  .gbTimeline .gtTop, .gbTimeline .gtTransport, .gbTimeline .gtEvidence { grid-column: 1 / 3 }
+  .gbTimeline .gtTicket { grid-column: 2; grid-row: 2; width: clamp(239px, 27cqi, 304px); margin: var(--gt-pad) var(--gt-pad) 0 0; padding: 20px; align-content: space-around }
+  .gbTimeline .gtTransport { margin-top: var(--gt-pad); border-top: 1px solid var(--gt-line) }
+  .gbTimeline .gtActions .gtDrop { padding-inline: 18px; font-size: 15px; gap: 10px }
+}
+@container gt (min-width: 460px) and (max-width: 759px) {
+  .gbTimeline .gtTicket { grid-template-columns: 1fr 1fr; gap: 6px 22px }
+  .gbTimeline .gtIdentity { justify-content: flex-start }
+  .gbTimeline .gtTicket .gtFields { grid-column: 2; grid-row: 1 / 3 }
+}
+@container gt (max-width: 459px) {
+  .gbTimeline .gtTop, .gbTimeline .gtPlot, .gbTimeline .gtTransport, .gbTimeline .gtEvidence { padding-inline: 12px }
+  .gbTimeline .gtTop { padding-block: 10px; gap: 5px }
+  .gbTimeline .gtMarket { letter-spacing: .5px; font-size: 11px; gap: 6px }
+  .gbTimeline .gtPairing { font-size: 12px; padding: 4px 6px }
+  .gbTimeline .gtPlot { padding-top: 12px }
+  .gbTimeline .gtHeadline { display: grid; gap: 3px; margin-bottom: 6px }
+  .gbTimeline .gtTransport { order: 2; padding-block: 10px }
+  .gbTimeline .gtPosition { font-size: 13px; gap: 3px 6px }
+  .gbTimeline .gtTicket { display: contents }
+  .gbTimeline .gtSelected, .gbTimeline .gtTicket .gtFields {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    margin: 0 12px;
+    background: linear-gradient(145deg, #1a2636, #121b28);
+    border: 1px solid #314156;
+    border-radius: 11px;
+  }
+  .gbTimeline .gtSelected { order: 1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); margin-top: 10px }
+  .gbTimeline .gtIdentity { display: grid; gap: 2px }
+  .gbTimeline .gtAction { font-size: 16px }
+  .gbTimeline .gtExecution { text-align: right }
+  .gbTimeline .gtPrice { font-size: 20px }
+  .gbTimeline .gtExecution .gtKicker { font-size: 11px; letter-spacing: .6px }
+  .gbTimeline .gtTicket .gtFields { order: 3; margin-bottom: 12px; font-size: 14px }
+  .gbTimeline .gtTicket .gtFields > div:last-child { padding-top: 8px; font-size: 15px }
+  .gbTimeline .gtEvidence { order: 4 }
+  .gbTimeline .gtActions { grid-template-columns: 44px minmax(0, 1fr) 44px 67px; gap: 6px }
+  .gbTimeline .gtActions button { padding: 4px; gap: 3px; font-size: 14px }
+  .gbTimeline .gtActions .gtPlay svg { width: 15px }
+}

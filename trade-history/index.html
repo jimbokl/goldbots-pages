@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XAUUSD Trade History Analyzer · MT5 Reports &amp; CSV | GoldBots</title>
+<meta name="description" content="Inspect a gold trading bot from its closed positions. Check overlapping trades, time between series, and net P&amp;L without the best day. Files stay on this device.">
+<link rel="canonical" href="https://goldbots.online/trade-history/">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/history.css"><link rel="icon" href="/mark.svg">
+<script defer src="/history.js"></script>
+</head><body>
+<header><nav><a href="/" class="logo"><img src="/mark.svg" width="32" height="32" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/experts/">EA directory</a><a href="/aurum-orb-guard/">Aurum Lab</a><a href="/research/">Research</a></nav></header>
+<main id="hist">
+<div class="hHero"><div>
+<span class="hTag">XAUUSD / USD &nbsp; · &nbsp; Private analysis</span>
+<h1>Take away the <em>best day.</em></h1>
+<p>Would your gold bot still be in profit? Inspect a closed trade history, even if the advisor isn’t in our catalog.</p>
+<button class="hGhost" id="example">Explore a sample</button>
+</div>
+<section id="hPick"><h2>Read a trading history</h2>
+<p>Closed positions CSV up to 16 MiB or a supported MT5 Strategy Tester HTML report up to 32 MiB.</p>
+<label><input id="hConfirm" type="checkbox" autocomplete="off">One strategy, USD amounts and one source clock</label>
+<button id="hOpen" class="hGold" disabled>Choose a file</button>
+<input hidden id="hFile" type="file" accept=".csv,.htm,.html">
+<button id="hClear" hidden>Clear</button>
+<p>Processed in this tab. No upload or saved copy.</p>
+</section></div>
+<noscript>Enable JavaScript to analyze a report on this device.</noscript>
+<p id="hStatus" role="status" tabindex="-1"></p>
+<section id="hResult" hidden aria-labelledby="hTitle"><div class="hTop"><h2 id="hTitle">Trade history</h2><span id="hSource"></span></div>
+<div id="hBody" hidden>
+<div class="hStatement"><strong id="hNet"></strong><p id="hAnswer"></p></div>
+<div id="hImpact"></div>
+<p class="hFine">Each removal starts with the entire history. Other position sizes stay fixed. A removal with no remaining positions has no estimate.</p>
+<div id="hStats"></div>
+<details><summary>How to read this profile</summary>
+<p>Dates use the clock in your file. Each position’s net result belongs to its closing day. A series joins positions that overlap or touch, including chains. Pauses measure the gap between series.</p>
+<p>An overlapping entry opens while a strictly earlier position is still open. Same-side additions share its direction. Peak open counts positions from entry up to, but excluding, exit. Simultaneous entries count toward the peak.</p>
+<p>Results include the costs supplied in the file. Unmarked stop-outs stay unknown. A closed history cannot show floating drawdown or explain signals that never filled. It cannot verify the advisor version, reproduce a change in risk or predict future returns.</p></details></div>
+<p id="hPair"></p><div id="hTimeline"></div>
+</section>
+<section class="hHelp"><h2>How can I check an unsupported MT5 advisor?</h2>
+<p>Run the advisor in your own Strategy Tester or use a closed position history you are authorized to inspect. This tool reads the results. It never runs advisor code.</p>
+<details id="hFormat"><summary>Prepare a CSV of closed positions</summary>
+<p>Use one XAUUSD position per row. Supply signed USD amounts for profit, commission, swap and fee. Enter 0 only for known zero costs. Leave stop_out blank if unknown. Remove identifiers and use one source clock.</p>
+<code>opened,closed,symbol,side,lots,profit,commission,swap,fee,stop_out</code>
+<code>2026-01-05 09:00:00,2026-01-05 09:15:00,XAUUSD,buy,0.01,4.00,-0.10,0,0,false</code>
+<button id="hDownload">Download sample CSV</button></details>
+<details><summary>Which MT5 reports can I replay?</summary>
+<p>Choose an English or Russian Strategy Tester HTML export with a 13-column Deals section, an opening deposit and fully closed, reconciling XAUUSD trades in USD. The player shows actual reported fills and realized balance.</p>
+<p>When positions overlap without identifiers, the player preserves each execution. To analyze durations and individual outcomes, supply the matching closed positions CSV.</p>
+<a href="/gold-ea-mt5/#compare">Compare reported totals and trading costs →</a></details>
+</section></main></body></html>
