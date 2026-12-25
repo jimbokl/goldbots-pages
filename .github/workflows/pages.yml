@@ -50,6 +50,7 @@ jobs:
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 131072, 'lab.css': 81920,
+              'aurum-orb-guard/index.html': 24576, 'guard.js': 384 * 1024, 'guard.css': 32768,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
               'stress/index.html': 98304, 'stress.css': 16384,
@@ -67,7 +68,7 @@ jobs:
           require(len(profiles) == 30 and {'midas', 'onyx'} <= profiles and all(slug.fullmatch(s) for s in profiles),
                   'Expected 30 approved bot profiles including Midas and Onyx')
           limits.update({f'bots/{name}/index.html': 48 * 1024 for name in sorted(profiles)})
-          require(len(limits) == 75, 'Incorrect public file count')
+          require(len(limits) == 78, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -148,7 +149,7 @@ jobs:
           guide = '/gold-ea-mt5/'
           tier = '/tier-list/'
           pages = [('/', 'static'), ('/telegram/', 'telegram'), (guide, 'guide'), (tier, 'season')]
-          pages.extend([('/lab/', 'lab'), ('/stress/', 'stress'), ('/studio/', 'studio'), ('/experts/', 'directory'), ('/seasons/', 'champions')])
+          pages.extend([('/aurum-orb-guard/', 'guard'), ('/lab/', 'lab'), ('/stress/', 'stress'), ('/studio/', 'studio'), ('/experts/', 'directory'), ('/seasons/', 'champions')])
           pages.extend((f'/bots/{name}/', 'season') for name in sorted(profiles))
           for path, mode in pages:
               page = Page(path[1:] + 'index.html')
@@ -163,9 +164,11 @@ jobs:
               if mode in ('static', 'season', 'lab'):
                   require(page.has('link', rel='stylesheet', href='/playback.css') and
                           sources.pop(0)=='/playback.js' and 'defer' in scripts.pop(0), 'Missing backtest player')
-              if mode in ('studio', 'stress', 'champions', 'directory', 'lab'):
+              if mode in ('studio', 'stress', 'champions', 'directory', 'lab', 'guard'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('a', href=tier), 'Missing links')
                   require(sources == ['/'+mode+'.js'] and 'defer' in scripts[0], 'Unexpected scripts')
+                  if mode == 'guard':
+                      require(page.has('select',id='runs') and page.has('canvas',id='curve'), 'Missing advisor replay')
                   if mode == 'lab':
                       require(page.has('form', id='termsForm') and page.has('div', id='plotRoot') and
                               page.has('div', id='ledger') and page.has('button', id='copyRun'), 'Broken account lab')

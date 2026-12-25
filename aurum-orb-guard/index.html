@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurum ORB Guard · Visual backtest · GoldBots</title>
+<meta name="description" content="Replay Aurum ORB Guard historical simulations. Explore realized balance, individual trades, cost stress and account constraints.">
+<link rel="canonical" href="https://goldbots.online/aurum-orb-guard/">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/guard.css">
+<script defer src="/guard.js"></script>
+</head><body>
+<header><nav><a href="/" class="logo"><img src="/mark.svg" width="32" height="32" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/tier-list/">Tier list</a><a href="/lab/">Account lab</a></nav></header>
+<main>
+<div class="hero"><div><div class="tag">XAUUSD · Historical simulation</div>
+<h1 id="title">Aurum ORB Guard</h1><p id="subtitle"></p><p class="dates">27 May 2025 – 2 Apr 2026 · Selected sessions</p></div>
+<label>Backtest run<select id="runs"></select></label></div>
+<div class="context"><b>Independent engine</b> · Historical simulation. MT5 parity and forced liquidations are unverified.</div>
+<p id="note"></p>
+<div class="metrics">
+<div><small>Net P&amp;L</small><b id="total"></b></div><div><small>Return</small><b id="return"></b></div>
+<div><small>Profit factor</small><b id="pf"></b></div><div><small>Wins / trades</small><b id="wins"></b></div>
+<div><small>Tick drawdown</small><b id="dd"></b></div></div>
+<div class="panes"><section>
+<div class="line"><h2>Realized balance</h2><span id="position"></span></div>
+<div class="line"><span id="balance"></span><span id="days"></span></div>
+<canvas id="curve" role="img"></canvas>
+<div id="hint">Select a close on the curve or move the slider. Each step is one closed trade.</div>
+<input id="seek" type="range" min="0" step="1" aria-label="Closed trade">
+<div class="controls">
+<button id="prev" aria-label="Previous trade">◀</button><button id="play">Play</button>
+<button id="next" aria-label="Next trade">▶</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="8">8×</option></select>
+<button id="best">Best trade</button><button id="worst">Worst trade</button>
+</div></section>
+<section id="ticket" aria-label="Selected trade">
+<div class="line"><span id="trade"></span><span id="net"></span></div>
+<div id="reason"></div><div id="clock"></div>
+<div id="details"><dl id="fields"></dl>
+<small>Floating net P&amp;L · USD</small>
+<canvas id="path" role="img"></canvas><div id="extent"></div></div>
+</section></div>
+
+<section class="block" id="ledger">
+<div class="line"><h2>Trade ledger</h2><span id="pages"></span></div>
+<p id="ledgerHint">Choose a trade to inspect its simulated path. Times use the file clock.</p>
+<div id="rows"></div>
+<div class="line" id="paging"><button id="older">Previous page</button><button id="newer">Next page</button></div>
+</section>
+<div class="analysis">
+<section><h2>Strategy rules</h2><p id="description"></p><h2>How the test works</h2><p id="method"></p>
+<small>Source coverage · file clock</small><p id="coverage"></p>
+<p>The balance changes at each close. The floating path shows sampled net P&amp;L and extrema. Tick drawdown uses the engine’s full run.</p></section>
+<section><h2>Validation &amp; cost stress</h2>
+<p>Switch runs to inspect changes in costs and account terms. Compare the fills as well as the net result. An account with no fills provides no evidence of trading performance.</p>
+<dl><div><dt>Net without best trade</dt><dd id="without"></dd></div><div><dt>5th percentile return</dt><dd id="p05"></dd></div></dl>
+<p>The percentile comes from resampling fixed trade cash outcomes. It leaves out sequencing and resizing effects. It cannot establish a future loss limit.</p>
+<h2>Skipped sessions</h2><div id="skips"></div></section>
+</div>
+<p class="foot">Historical research · USD · No broker quotes shown. Simulation results do not predict future returns.</p>
+</main></body></html>

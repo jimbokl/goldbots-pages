@@ -1253,6 +1253,8 @@
   .labFirst .lf-value {grid-column:1/-1}
 }
 
+.labFirst .lf-play {min-height:44px;margin:12px 0;max-width:100%;white-space:normal}.labFirst .lf-play[hidden]{display:none}
+
 .labReality {
   container-type:inline-size;
   min-width:0;
