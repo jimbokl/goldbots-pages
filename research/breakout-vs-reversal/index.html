@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD breakout vs reversal strategies · GoldBots</title>
+<meta name="description" content="Match the same 3-hour range and 3R target, then check all 15 presets in each family.">
+<link rel="canonical" href="https://goldbots.online/research/breakout-vs-reversal/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/breakout-vs-reversal/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a>
+<meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a>
+<meta itemprop="position" content="2"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/breakout-vs-reversal/" aria-current="page"><span itemprop="name">Breakout vs reversal</span></a>
+<meta itemprop="position" content="3"></li></ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>Testing guide · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">Breakout or reversal for XAUUSD?</h1>
+<p class="answer" itemprop="description">Reversal led in September 2025, when 14 of 15 reversal presets and 0 of 15 breakouts finished above zero. November 2026 went the other way. 13 breakouts and 0 reversals made a simulated gain after costs.</p></div>
+<section>
+<h2>What changes at the edge of the range?</h2>
+<p>Both rules measure the high and low over the first three hours from New York midnight. Breakout follows a move outside that range. Reversal waits for the price to move back inside and takes the opposite side. Entry uses the next observation after the signal.</p>
+<p>Keep the target at three times planned price risk (3R). The two rules can now disagree about direction, entry time, stop distance and whether there is a trade at all.</p>
+<table class="results"><caption><a itemprop="citation" href="/seasons/2025/09/">September 2025 results</a> · 20 sessions · <time>2025-09-02</time> to <time>2025-09-30</time></caption>
+<thead><tr><th scope="col">Preset</th><th scope="col">Net return</th><th scope="col">DD</th><th scope="col">Trades</th></tr></thead>
+<tbody><tr><th scope="row"><a href="/bots/breakout-3h-3r/#period=2025-09">Breakout 3h 3R</a></th>
+<td class="negative">−1.08%<small>−$10.81</small></td><td>5.34%</td><td>20</td></tr><tr><th scope="row"><a href="/bots/reversal-3h-3r/#period=2025-09">Reversal 3h 3R</a></th>
+<td class="positive">+7.04%<small>$70.44</small></td><td>1.48%</td><td>15</td></tr></tbody></table>
+<table class="results"><caption><a itemprop="citation" href="/seasons/2026/11/">November 2026 results</a> · 19 sessions · <time>2026-11-02</time> to <time>2026-11-30</time></caption>
+<thead><tr><th scope="col">Preset</th><th scope="col">Net return</th><th scope="col">DD</th><th scope="col">Trades</th></tr></thead>
+<tbody><tr><th scope="row"><a href="/bots/breakout-3h-3r/#period=2026-11">Breakout 3h 3R</a></th>
+<td class="positive">+2.99%<small>$29.93</small></td><td>3.22%</td><td>19</td></tr><tr><th scope="row"><a href="/bots/reversal-3h-3r/#period=2026-11">Reversal 3h 3R</a></th>
+<td class="negative">−10.36%<small>−$103.63</small></td><td>14.78%</td><td>15</td></tr></tbody></table>
+</section>
+<section><h2>Does the advantage last?</h2>
+<p>Both matched presets lost money from January 2025 through December 23, 2026. Breakout lost $242.75 across 481 trades. Reversal lost $886.21 across 343. The less negative return still represents a loss.</p>
+<table class="results"><caption><a itemprop="citation" href="/seasons/all-time/">All time results</a> · 489 sessions · <time>2025-01-02</time> to <time>2026-12-23</time> · provisional</caption>
+<thead><tr><th scope="col">Preset</th><th scope="col">Net return</th><th scope="col">DD</th><th scope="col">Trades</th></tr></thead>
+<tbody><tr><th scope="row"><a href="/bots/breakout-3h-3r/#period=all">Breakout 3h 3R</a></th>
+<td class="negative">−24.27%<small>−$242.75</small></td><td>33.50%</td><td>481</td></tr><tr><th scope="row"><a href="/bots/reversal-3h-3r/#period=all">Reversal 3h 3R</a></th>
+<td class="negative">−88.62%<small>−$886.21</small></td><td>88.62%</td><td>343</td></tr></tbody></table>
+<p>The two months illustrate opposite outcomes chosen after seeing the results. The 15 settings per family share price observations and rules, so they are not 15 independent tests.</p>
+</section>
+<section class="exercise"><h2>Inspect the first disagreement</h2>
+<p><a href="/bots/breakout-3h-3r/#period=2025-09&amp;vs=reversal-3h-3r">Open both September curves</a>. Move the chart cursor from the start until the daily balances diverge. Check whether only one balance changed. A flat day alone cannot tell you whether there was a signal.</p>
+<p>Repeat with <a href="/bots/breakout-3h-3r/#period=2026-11&amp;vs=reversal-3h-3r">the November comparison</a>. Keep the target and range unchanged.</p></section><section class="method"><h2>What the numbers cover</h2>
+<p>GoldBots clock v2 uses complete New York sessions and 30-minute observations. Each month starts at $1,000 with fractional sizing, $5 of planned stop risk and a $0.20 round-trip charge. Longer periods add net dollars against one $1,000 reference without compounding.</p>
+<p>DD is maximum drawdown at daily closes. Larger intraday losses can go unseen. These are historical simulations of in-house presets. They establish neither MT5 execution nor future returns. Each table links to the full results and session dates.</p></section>
+</article>
+<aside>
+<section><h2>Check the evidence</h2>
+<p><a href="/methodology/">GoldBots methodology</a><br>Session coverage, costs and the limits of historical simulations.</p>
+<p><a href="/aurum-orb-guard/">Aurum ORB Guard</a><br>Inspect the worst trade in a separate simulation. Its engine and dates differ from the season rankings. MT5 parity is unverified.</p>
+</section>
+<section><h2>More guides</h2><ul><li><a href="/research/opening-range/">Opening range →</a></li><li><a href="/research/profit-targets/">Profit targets →</a></li><li><a href="/research/mt5-backtesting/">MT5 backtesting →</a></li><li><a href="/research/account-risk/">Account risk →</a></li><li><a href="/research/trading-costs/">Trading costs →</a></li><li><a href="/research/choosing-a-gold-ea/">Choosing a gold EA →</a></li></ul></section>
+</aside></div>
+<footer>GoldBots · Historical research and educational examples · No live trading</footer>
+</main></body></html>

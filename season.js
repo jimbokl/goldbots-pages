@@ -821,6 +821,24 @@
  const labels={mtd:'Month to date',ytd:'Year to date',all:'All time'};
  const stamp=()=>period==='mtd'?'':'#period='+period;
  const methodology=$('methodology');
+ // Include copies in navigation menus, but never retarget a dated archive link.
+ const reports=document.querySelectorAll('a[href="/tier-list/"]:not([data-keep]),a[href="/seasons/"],a[href="/stress/"]');
+ const weeks=document.querySelectorAll('a[href="/stress/#weeks"]');
+ const method=document.querySelector('#tiers a[href="#methodology"]');
+ function reportLinks(){
+  for(const a of reports)a.href=a.pathname+stamp();
+  for(const a of weeks)a.href='/stress/?period='+period+'#weeks';
+  if(method){
+   const query=new URLSearchParams(location.search);
+   query.set('period',period);
+   method.href='?'+query+'#methodology';
+  }
+ }
+ // Keep filters and sorting in this document when the fragment becomes an anchor.
+ method?.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  if(location.search!==method.search)history.replaceState(history.state,'',method.search);
+ });
  const bySlug=new Map();
  const slug=document.querySelector('[data-profile]')?.dataset.profile;
  const editor=slug?GoldSettings.mount(slug,{load,draw,chartMode:()=>mode}):null;
@@ -985,6 +1003,7 @@
   if(!labels[period])labels[period]=(period.length===4?'Year ':'Season ')+period;
   group('[data-period]','period',period);
   for(const a of document.querySelectorAll('[data-keep]'))a.href=a.pathname+stamp();
+  reportLinks();
   bySlug.clear();
   active=null;
   days=[];
@@ -1049,7 +1068,10 @@
    state.set('metric',mode);
    if(editor.choice)state.set('vs',editor.choice);
   }else if(graph){state.set('metric',mode);state.set('vs',select.value)}
-  history.replaceState(null,'','#'+state);
+  const url=new URL(location.href);
+  url.searchParams.delete('period');
+  url.hash=state;
+  history.replaceState(null,'',url);
   load();
  };
  $('periods').hidden=false;
@@ -1084,7 +1106,12 @@
   };
  }
  window.addEventListener('goldcalendar',load);
- window.addEventListener('hashchange',()=>{if(location.hash==='#methodology')methodology.open=true;else load()});
+ window.addEventListener('hashchange',()=>{
+  if(location.hash==='#methodology')methodology.open=true;
+  load();
+ });
  if(location.hash==='#methodology')methodology.open=true;
  load();
 })();
+
+;(()=>{const s=document.querySelector(".studyLinks.snapshot");if(s&&!document.getElementById("listing").hidden)s.hidden=true;})();

@@ -111,3 +111,75 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 #pair article input[type=number]{font:inherit;font-variant-numeric:tabular-nums}
 #pair article output{font-size:clamp(28px,6.6vw,36px)}
 .mt5-difference:not(:empty){border-left:3px solid var(--gold);padding:7px 12px;color:#ffe3a2;font-size:15px;margin-bottom:20px}
+/* Keep the clickable area around text links inside its own row. */
+#leaders .podFoot { padding-block: 0; }
+#leaders .podFoot a, #annualRanks, .hall .hallLinks a,
+#detail .backbar > a, #detail .related > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#leaders .podFoot a { white-space: nowrap; }
+#calendar .tileHead button { flex: 1; }
+#detail .backbar, #detail .related { margin-block: 8px; }
+#detail #copy, #toolbar #clear, .studio-grid #clear, #help summary,
+#fees #resetFee, #feeBars button { min-height: 44px; }
+#directory .platforms, .stress .periods .selects { height: 52px; }
+#directory .platforms button { min-width: 44px; }
+.learn #cost, .stress #fee, #controls #seek { min-height: 44px; margin-block: 0; }
+
+/* Preserve the header's existing responsive visibility and current-page underline. */
+body:has(.studio-grid, main.learn, #directory, #leaders, #stressReport) > header nav a:not(.current),
+#gameShell header nav a:not(.current), body[data-mode="telegram"] header nav a:not(.current),
+#how, #mine, #method, #controls button { min-height: 44px; align-content: center; }
+#controls #speed, #dialog .close { min-width: 44px; }
+#workshop .label b, #intro .label b { color: #a1afc2; }
+
+@media (max-width: 740px) {
+  #intro .label { min-height: 27px; padding-right: 40px; }
+  #invite { width: 44px; height: 44px; top: -10px; right: -4px; }
+  #method { margin-top: -12px; }
+  .hall .hallLinks { row-gap: 4px; }
+}
+@media (max-width: 740px) and (max-height: 670px) {
+  #ring { max-height: 150px; }
+}
+@media (max-width: 385px) {
+  #leaders .podFoot { font-size: 12px; gap: 3px; }
+}
+
+/* Fit the editor action on 320 × 640 without reducing the rule buttons. */
+@media (max-width: 360px) and (max-height: 710px) {
+  #workshop h2 { font-size: 26px; margin-block: 5px; }
+  #workshop .creator { margin-top: 8px; }
+  #workshop aside { padding-inline: 12px; }
+  #workshop #change { font-size: 19px; }
+  #workshop #explain { font-size: 16px; }
+}
+/* Keep the existing breakpoints for which links are visible. */
+#floor header nav a {
+  min-height: 44px;
+  align-content: center;
+}
+
+#roster .botTileHead button {
+  min-width: 32px;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+#roster .botTotals button, #screenTable button, #screenEmpty button {
+  min-height: 36px;
+}
+#screenTable button { padding-inline: 8px; }
+
+.studyLinks{margin:24px auto 16px;padding:18px;border:1px solid #2c3949;border-radius:14px;background:#101721;color:#ebf3fc}
+.studyLinks p{font:16px/1.5 Body,system-ui;color:#b9c9de;max-width:81ch;margin:9px 0}
+.studyLinks h2{font-size:27px}
+.studyLinks>div{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0}
+.studyLinks a,.studyLinks>a{display:inline-flex;align-items:center;min-height:44px;padding:5px 8px;font:16px/1.24 Body,system-ui;color:#8ce9fc}
+.studyLinks a:hover{color:#fff;text-decoration:underline}
+.studyLinks.snapshot>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.studyLinks.snapshot[hidden]{display:none}
+#listing-extra:empty{display:none}
+#listing-extra{margin:12px auto;font:16px/1.5 Body,system-ui;color:#bdcfe4}
+#listing-extra a{color:#80dff3;display:inline-flex;align-items:center;min-height:44px}

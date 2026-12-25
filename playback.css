@@ -277,6 +277,22 @@ dialog.playbackDialog{color:#f3f6fa;background:#0b111a;padding:14px 18px 12px;wi
 @media (max-width:520px) {
   .gbTheater {padding:10px;border-radius:11px}
 }
+/* Keep the controls in flow so long names can never push data underneath them.
+   On short screens put the terms beside the dates below the player. */
+@media (max-height:620px) {
+  .playbackDialog .gbTheater .gbTControls {position:static}
+  dialog.playbackDialog[open]:has(.gbTheater) {display:flex;flex-direction:column}
+  .playbackDialog:has(.gbTheater) > * {flex:none}
+  .playbackDialog:has(.gbTheater) .playbackTerms {order:1;margin:8px 0 0}
+  .playbackDialog:has(.gbTheater) .playbackDates {order:2}
+  .playbackDialog .gbTheater .gbTNumbers {row-gap:5px}
+}
+@media (max-width:640px) and (max-height:620px) {
+  .playbackDialog .gbTheater {padding:8px 10px}
+  .playbackDialog .gbTheater .gbTTop {gap:3px 6px}
+  .playbackDialog .gbTheater .gbTTop strong {font-size:19px}
+  .playbackDialog .gbTheater .gbTTop svg {display:none}
+}
 @media (prefers-reduced-motion:reduce) {
   .gbTheater [data-field="pulse"] {display:none}
 }
@@ -315,6 +331,16 @@ dialog.playbackDialog{color:#f3f6fa;background:#0b111a;padding:14px 18px 12px;wi
 .gbDuel button:disabled {opacity:.55;cursor:default}
 .gbDuel :is(button,select,input):focus-visible {outline:2px solid #aaf0ff;outline-offset:2px}
 .gbDuel .gdCount {text-align:right;color:var(--mutedD)}
+.gbDuel .gdSnapshot {display:none}
+@media (max-height:740px) {
+  .gbDuel .gdSnapshot {
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;
+    margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums;
+  }
+  .gbDuel .gdSnapshot span {flex-basis:100%}
+  .gbDuel .gdSnapshot b {color:var(--aD)}
+  .gbDuel .gdSnapshot b+b {color:var(--bD)}
+}
 .gbDuel .gdEvidence {background:#0b111c;border:1px solid #2e4056;border-radius:12px;padding:12px;gap:14px;margin-top:14px}
 .gbDuel .gdJump {border-color:#736031;color:#ffda84;background:#2c251a;padding-inline:14px}
 .gbDuel .gdDetail {font-size:14px;line-height:1.55;flex:1}

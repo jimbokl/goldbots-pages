@@ -1,0 +1,170 @@
+/* GoldBots season snapshots. Typography and palette come from /style.css. */
+.archive { font-variant-numeric: tabular-nums }
+.archive .logo { margin-right: auto }
+.archive .logo em { margin: 0 }
+.archive main { color: #c4cfde }
+.archive main a { color: var(--gold) }
+.archive main a:hover { text-decoration: underline; text-underline-offset: 3px }
+.archive main nav {
+  height: auto; padding: 14px 0; gap: 5px 10px; flex-wrap: wrap;
+  font-size: 15px; color: var(--muted)
+}
+.archive .summary {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 26px; align-items: center;
+  padding: clamp(16px, 2.4vw, 28px); border: 1px solid #494034; border-radius: 16px;
+  background: linear-gradient(115deg, #211d18, #10151d 63%)
+}
+.archive h1, .archive h2, .archive strong, .archive figcaption { color: var(--ink) }
+.archive h1 { font-size: clamp(33px, 4vw, 48px); text-wrap: balance; margin: 11px 0 7px }
+.archive h2 { font-size: clamp(25px, 3vw, 34px); margin-bottom: 8px }
+.archive .dates, .archive small, .archive figure { color: #afbdce; font-size: 15px }
+.archive .summary p + p, .archive section p + p { margin-top: 10px }
+.archive .answer { font-size: clamp(18px, 1.65vw, 21px); color: #ebeff6 }
+.archive figure { margin: 0; padding: 16px; background: #090d14; border-radius: 10px }
+.archive figcaption { font-size: 17px; font-weight: bold }
+.archive figure svg { display: block; width: 100%; height: 128px; margin: 14px 0 4px }
+.archive figure line { stroke: #647082; vector-effect: non-scaling-stroke; stroke-dasharray: 4 4 }
+.archive figure polyline {
+  stroke: var(--gold); stroke-width: 2; fill: none; vector-effect: non-scaling-stroke;
+  stroke-linejoin: round
+}
+.archive .endpoints { display: flex; justify-content: space-between; gap: 5px; flex-wrap: wrap }
+.archive .endpoints + p { padding-top: 10px; border-top: 1px solid var(--line); color: var(--ink) }
+.archive figure p:last-child { margin-top: 2px }
+.archive .actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 24px;
+  padding: 14px 0; border-bottom: 1px solid var(--line); font-weight: bold
+}
+.archive .actions a, .archive .period-links a { padding-block: 10px }
+.archive .actions a:first-child {
+  border-radius: 8px; padding-inline: 16px; color: #111317; background: var(--gold)
+}
+.archive .period-links { padding-block: 4px; column-gap: 22px }
+.archive .period-links a { color: #c0cede }
+.archive section { border-top: 1px solid var(--line); padding: 20px 0 }
+.archive section p { max-width: 78ch }
+.archive table { border-collapse: collapse; width: 100%; margin-top: 14px }
+.archive th, .archive td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--line) }
+.archive th { font-weight: normal }
+.archive thead { color: #b7c3d4; background: var(--panel); font-size: 15px }
+.archive tbody tr:first-child { background: #261f134d }
+.archive tbody tr:hover { background: #171d26 }
+.archive tr > :first-child { width: 6%; color: var(--muted); text-align: center }
+.archive tr > :nth-child(2) { width: 40%; text-align: left }
+.archive tbody th { padding-block: 0 }
+.archive tbody a { display: block; padding-block: 12px; font-weight: bold; color: var(--ink) }
+.archive tbody tr:first-child a, .archive tbody tr:first-child td:first-child { color: var(--gold) }
+.archive small { display: inline-block; font-weight: normal; margin-left: 12px }
+.archive td small { min-width: 74px }
+.archive .up { color: #57e4b7 }
+.archive .down { color: #ff8994 }
+.archive dl { margin: 12px 0 }
+.archive dl div { display: grid; grid-template-columns: 152px auto; border-top: 1px solid var(--line); padding: 8px 0 }
+.archive dt { font-weight: bold }
+.archive dd { margin: 0 }
+@media (max-width: 850px) {
+  .archive .summary { grid-template-columns: minmax(0, 1fr); gap: 16px }
+  .archive figure svg { height: 95px }
+  .archive tr > :nth-child(2) { width: auto }
+  .archive small { display: block; margin: 0 }
+  .archive td small { min-width: 0 }
+}
+@media (max-width: 560px) {
+  .archive main { font-size: 16px }
+  .archive main nav { gap: 2px 7px; font-size: 14px }
+  .archive .label { letter-spacing: 1px }
+  .archive .summary { padding: 14px }
+  .archive figure { padding: 11px; font-size: 14px }
+  .archive .actions { justify-content: space-between; column-gap: 8px; padding-bottom: 4px }
+  .archive .actions a:first-child { width: 100%; text-align: center }
+  .archive .period-links { column-gap: 16px }
+  .archive table, .archive thead { font-size: 14px }
+  .archive th, .archive td { padding: 6px 3px }
+  .archive tbody td { white-space: nowrap }
+  .archive small { font-size: 13px }
+  .archive dl div { grid-template-columns: 1fr; gap: 4px }
+}
+
+/* The guide shares the archive typography and navigation. */
+.gb-method main { max-width: 1032px; padding-bottom: 40px; }
+.gb-method article { line-height: 1.52; overflow-wrap: anywhere; }
+.gb-method article p { text-wrap: pretty; }
+.gb-method article a:not(.actions a) {
+  text-decoration: underline;
+  text-decoration-color: #ffca5370;
+  text-underline-offset: .2em;
+}
+.gb-method article a:hover, .gb-method article a:focus-visible { text-decoration-color: currentColor; }
+.gb-method article a:focus-visible { outline: 2px solid #53e4fa; outline-offset: 3px; }
+.gb-method .summary { gap: clamp(14px, 3vw, 36px); }
+.gb-method .summary .label { font-size: 12px; letter-spacing: 1.3px; }
+.gb-method .summary .label i { flex: none; }
+.gb-method figure { padding: clamp(14px, 2vw, 22px); }
+.gb-method figure p { font-size: 15px; }
+.gb-method .method-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border-block: 1px solid #2e3846;
+  margin: 14px 0;
+  padding: 14px 0;
+}
+.gb-method .method-pair div { color: #b6c4d6; font-size: 14px; }
+.gb-method .method-pair strong {
+  display: block;
+  font-size: clamp(21px, 2.45vw, 28px);
+  letter-spacing: -.03em;
+  color: #ffa799;
+  white-space: nowrap;
+}
+.gb-method .method-pair div:last-child { color: #8be8ff; }
+.gb-method article .method-jumps {
+  gap: 0 24px;
+  padding: 6px 0;
+  font-size: 16px;
+}
+.gb-method .method-jumps a { display: flex; align-items: center; min-height: 44px; }
+.gb-method section { padding-block: clamp(20px, 3vw, 30px); scroll-margin-top: 12px; }
+.gb-method section:target h2 { color: #ffca53; }
+.gb-method section p { max-width: 80ch; }
+.gb-method h3 {
+  margin: 20px 0 6px;
+  font: bold 20px/1.28 Body, system-ui;
+  text-transform: none;
+  color: var(--ink);
+}
+.gb-method dl { margin-block: 18px; }
+.gb-method dl div { grid-template-columns: 190px minmax(0, 1fr); gap: 14px; padding-block: 14px; }
+.gb-method dl div:last-child { border-bottom: 1px solid var(--line); }
+.gb-method dt { color: #f0f3f8; }
+.gb-method cite { font-style: normal; color: var(--ink); }
+.gb-method .method-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 12px 16px;
+  gap: 14px;
+}
+.gb-method .method-examples > div, .gb-method .method-math {
+  border-radius: 12px;
+  border: 1px solid #303d50;
+  background: #101721;
+  padding: clamp(14px, 2vw, 20px);
+}
+.gb-method .method-examples > div { font-size: 15px; }
+.gb-method .method-examples a { font-size: 17px; font-weight: bold; }
+.gb-method .method-examples p { margin-top: 10px; }
+.gb-method .method-examples p:last-child { color: #92e7fb; border-top: 1px solid #303d50; padding-top: 10px; }
+.gb-method .method-examples strong { font-size: 17px; }
+.gb-method .method-math { margin-block: 16px; border-left: 3px solid #ffca53; }
+.gb-method .method-math h3 { margin-top: 0; }
+.gb-method .method-math strong { white-space: nowrap; }
+@media (max-width: 680px) {
+  .gb-method dl div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .gb-method .method-examples { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .gb-method article .method-jumps { gap: 0 16px; font-size: 15px; }
+}
+@media (max-width: 395px) {
+  .gb-method .summary h1 { font-size: 30px; }
+  .gb-method .summary .label { font-size: 11px; letter-spacing: .8px; }
+}

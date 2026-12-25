@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How GoldBots ranks XAUUSD presets · Backtest methodology</title>
+<meta name="description" content="Check the prices, 40 corrected dates, costs, monthly resets and daily drawdown behind GoldBots gold strategy rankings. Compare the paper book, Account Lab and tick replay.">
+<link rel="canonical" href="https://goldbots.online/methodology/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://goldbots.online/methodology/">
+<meta property="og:title" content="How GoldBots ranks XAUUSD presets">
+<meta property="og:description" content="Why the clock correction changed two monthly leaders, how costs enter the rankings and what the results can tell you.">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/permalinks.css">
+</head>
+<body class="archive gb-method">
+<header><nav aria-label="Main">
+<a href="/" class="logo"><img alt="" width="30" height="30" src="/mark.svg"><span>Gold<em>Bots</em></span></a>
+<a href="/tier-list/">Tier list</a><a href="/seasons/">Seasons</a>
+</nav></header>
+<main>
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Methodology</span></nav>
+<article itemscope itemtype="https://schema.org/Article">
+<link itemprop="mainEntityOfPage" href="https://goldbots.online/methodology/">
+<div class="summary">
+<div>
+<p class="label"><i></i>Historical simulation · Clock v2</p>
+<h1 itemprop="headline">How GoldBots ranks <em>XAUUSD</em> presets</h1>
+<p class="answer" itemprop="description">We rank 30 presets by return after costs using the same 30-minute gold prices. Across 489 sessions, even the highest-ranked preset lost money.</p>
+<p class="dates">By <span itemprop="author publisher" itemscope itemtype="https://schema.org/Organization"><a itemprop="url" href="/"><span itemprop="name">GoldBots</span></a></span> · <time itemprop="datePublished dateModified" datetime="2026-12-25">25 December 2026</time></p>
+</div>
+<figure>
+<figcaption>Same rule, different clock</figcaption>
+<p><a href="/bots/breakout-4h-3r/#period=all">Breakout 4h 3R</a> · All-time leader</p>
+<div class="method-pair">
+<div>Original<strong>−$5.62</strong>481 trades</div>
+<div>Corrected<strong>−$44.94</strong>483 trades</div>
+</div>
+<p>Moving 40 sessions one hour earlier changed the simulated net by <strong>−$39.32</strong>.</p>
+</figure>
+</div>
+<nav class="method-jumps" aria-label="In this article">
+<a href="#coverage">Price sources</a><a href="#clock">Clock v2</a><a href="#costs">Trading costs</a><a href="#returns">Returns and drawdown</a><a href="#ties">Ties</a><a href="#evidence">Other simulations</a>
+</nav>
+<div itemprop="articleBody">
+<section id="coverage">
+<h2>Which gold prices count?</h2>
+<p>The archive covers <strong>2 January 2025 to 23 December 2026</strong>. It includes 246 complete New York sessions in <a href="/seasons/2025/">2025</a> and 243 in <a href="/seasons/2026/">2026</a>. A missing day tells us nothing about returns or trade counts.</p>
+<dl>
+<div><dt>Jan 2025 – Nov 2026</dt><dd>472 sessions from <a itemprop="citation" href="https://www.kaggle.com/datasets/anumandlarakesh/aurum-mt5-xauusd">Aurum MT5 XAUUSD v3</a>, published by anumandlarakesh on Kaggle. We take bid opens exactly on the hour and half hour and discard intermediate rows.</dd></div>
+<div><dt>Dec 2026 · partial</dt><dd>17 sessions from the <cite>XAUS gold chart</cite>, one-month series saved on 25 December. These 30-minute opens are indicative and can differ from a broker’s bid. <a href="/seasons/2026/12/#sessions">December coverage</a> ends on the 23rd because the 24th lacked the opening range.</dd></div>
+<div><dt>From 28 Dec 2026</dt><dd>Later updates can use the first observation in the opening five-minute slot of each half hour from the <a itemprop="citation" href="https://raw.githubusercontent.com/jimbokl/goldbots-pages/paper-v1/data.json">shared XAUS spot archive</a>. The snapshot above contains none of those later observations.</dd></div>
+</dl>
+<p>A normal session needs 32 observations from midnight through 15:30 New York time. The model ends early at 12:30 on 24 December and excludes weekends, 25 December and 1 January. It skips incomplete sessions and never fills in a missing price.</p>
+</section>
+<section id="clock">
+<h2>Why did Clock v2 change 40 dates?</h2>
+<p>The original import assumed that the Aurum file clock was seven hours ahead of New York. Comparisons with independent hourly UTC bid prices showed that the selected prices were <strong>one hour late</strong> on 40 weekdays.</p>
+<p>On <a href="/seasons/all-time/#sessions">the 40 marked dates</a>, we moved the file window from 07:00–22:30 to <strong>06:00–21:30</strong>. The change covers weekdays on 10–28 March and 27–31 October 2025, then 9–27 March and 26–30 October 2026.</p>
+<p>This restored 80 opening observations and removed 80 late ones. The other 449 sessions stayed unchanged. The seven-hour offset for the remaining Aurum dates is still an assumption.</p>
+<h3>Two monthly leaders changed</h3>
+<div class="method-examples">
+<div>
+<a href="/seasons/2026/03/">March 2026</a> · 15 of 22 dates corrected
+<p>Original leader<br><strong>Breakout 3h 1R</strong> · −$7.99</p>
+<p>Corrected leader<br><strong>Breakout 4h 1.5R</strong> · −$10.39</p>
+</div>
+<div>
+<a href="/seasons/2026/10/">October 2026</a> · 5 of 22 dates corrected
+<p>Original leader<br><strong>Breakout 2h 1R</strong> · +$5.66</p>
+<p>Corrected leader<br><strong>Breakout 4h 2.5R</strong> · −$10.00</p>
+</div>
+</div>
+<p>Nine of 30 all-time ranks changed. Current rankings use Clock v2. An older saved comparison can still show the original clock when its model and price checks match. Check that label before comparing results.</p>
+</section>
+<section id="costs">
+<h2>What does a $5 stop cost?</h2>
+<p>Each preset measures the first two, three or four hours after New York midnight. A breakout follows the first move outside the range and sets its stop at the opposite edge. A reversal waits for price to return inside, trades against the break and sets its stop at the excursion extreme. Entry comes on the next sample, with at most one attempt per session.</p>
+<p>The rankings divide $5 by the stop distance in dollars per ounce. Fractional ounces are allowed. The five profit targets range from 1R to 3R in half-R steps, where 1R is the planned risk. Each trade pays an illustrative <strong>$0.20 round trip</strong> including a spread allowance.</p>
+<div class="method-math">
+<h3>Example with a $2.50 stop distance</h3>
+<p>Dividing $5 by $2.50 gives a two-ounce position. An exact stop leaves <strong>−$5.20</strong> after costs. If the next price is $3 against the trade, the result is <strong>−$6.20</strong>. A 2R target pays at most <strong>+$9.80</strong> net.</p>
+</div>
+<p>The model caps target fills and uses the observed price for adverse gaps. It can miss moves between observations. It omits financing, margin checks, broker lot limits and separate commission schedules. The <a href="/stress/">cost stress test</a> changes fees on the same fills.</p>
+</section>
+<section id="returns">
+<h2>How do monthly resets affect annual returns?</h2>
+<p>Every calendar month starts with a fresh virtual $1,000. For annual and all-time returns, add the monthly net dollars and divide by a single $1,000 reference. Profits do not compound. Repeated monthly losses can exceed 100% of that reference.</p>
+<p>For <a href="/seasons/all-time/">Breakout 4h 3R</a>, the 2025 net was <strong>−$132.66</strong>. The partial 2026 net was <strong>+$87.72</strong>. Together they give <strong>−$44.94</strong>, or −4.494% before rounding.</p>
+<h3>What does maximum daily drawdown measure?</h3>
+<p>Start the daily equity line at $1,000 and add each day’s net result. At each close, divide the drop from the highest equity so far by that peak. Keep the largest percentage drop. The all-time line carries those changes across months even though each monthly test gets a fresh budget.</p>
+<p>Breakout 4h 3R fell from a peak of $1,059.74 on 4 February 2025 to $827.00 on 27 January 2026. Its maximum daily drawdown was <strong>21.96%</strong>. Losses within a day can be greater.</p>
+</section>
+<section id="ties">
+<h2>What breaks a tie?</h2>
+<p>The <a href="/tier-list/">tier list</a> sorts by unrounded return, then lower daily drawdown, more completed trades and finally name in alphabetical order. Identical displayed percentages can hide different results.</p>
+<p>In <a href="/seasons/2026/03/">March 2026</a>, Aurum, Reversal 4h 2.5R and Reversal 4h 3R each lost $87.74 in 16 trades with the same drawdown. Their names decided places 28 to 30.</p>
+<p>Tier A starts at +1%. Tier B covers positive returns below +1%. Tier C runs from above −1% through zero. Tier D covers −1% or worse. A preset with no completed trade stays unranked. Only finished months with observations receive titles.</p>
+</section>
+<section id="evidence">
+<h2>Why do other GoldBots results differ?</h2>
+<p>The rankings use a 30-minute historical simulation. The same preset name can appear in another test with a different clock, budget or execution model.</p>
+<dl>
+<div><dt><a href="/#book=live&amp;bot=midas">Paper book</a></dt><dd>The forward book uses five-minute XAUS spot samples, its own monthly budget and a normal 16:00 New York cutoff. Its first eligible session is 28 December 2026. The separate <a href="/#book=replay&amp;bot=midas">21–23 December replay</a> uses historical five-minute chart opens. It provides no forward observations.</dd></div>
+<div><dt><a href="/lab/#bots=midas&amp;from=2026-12-01&amp;to=2026-12-23">Account Lab</a></dt><dd>Lab reuses half-hour signals with a continuous balance. Lot limits and commission can resize or block trades. From 1 to 23 December 2026, <a href="/bots/midas/#period=2026-12">Midas</a> lost $34.02 in the rankings. The $1,000 Lab example lost $23.57 on the same 11 trades. It budgeted 0.5% of the deposit per trade with 10 ounces per lot, a 0.01 lot minimum and step, a two-lot cap and $3.50 commission per lot per side.</dd></div>
+<div><dt><a href="/aurum-orb-guard/">Aurum ORB Guard</a></dt><dd>This original GoldBots breakout strategy is distinct from the <a href="/bots/aurum/">Aurum reversal preset</a>. Its simulation used 77,229,480 recorded bid and ask ticks, dated 27 May 2025 to 2 April 2026 on the source file clock. The provider is uncertain and coverage is incomplete. Across 153 retained sessions, the minimum trade on a 100-ounce contract exceeded the $1,000 account’s risk budget on every eligible setup. At 10 ounces per lot, 58 simulated trades left $963.95 with 5.20% peak tick drawdown.</dd></div>
+</dl>
+<p><strong>All these results are simulations.</strong> They cannot verify a broker fill, a live account return or the performance of a third-party advisor.</p>
+</section>
+</div>
+<div class="actions"><a href="/tier-list/">Compare all 30 presets</a><a href="/seasons/all-time/">Inspect the all-time record</a><a href="/lab/">Open Account Lab</a></div>
+</article>
+</main>
+</body>
+</html>

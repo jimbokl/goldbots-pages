@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check a gold EA set file · Two MT5 examples | GoldBots</title>
+<meta name="description" content="Check version, lot sizing, averaging and drawdown claims in an MT5 gold EA preset. See what two marketplace listings actually tell you.">
+<link rel="canonical" href="https://goldbots.online/research/gold-ea-settings/">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/permalinks.css"><link rel="icon" href="/mark.svg">
+</head><body class="archive">
+<header><nav><a class="logo" href="/">Gold<em>Bots</em></a><a href="/experts/">EA directory</a><a href="/research/">Research</a></nav></header>
+<main><nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/research/">Research</a> / Gold EA settings</nav>
+<article itemscope itemtype="https://schema.org/Article"><p class="dates">Evidence checked <time itemprop="dateModified" datetime="2026-12-25">December 25, 2026</time></p>
+<h1 itemprop="headline">What does an MT5 gold EA <em>set file</em> prove?</h1>
+<p class="answer">A preset records inputs. It cannot tell you whether the Expert Advisor will respect an account’s loss limits. Start with the exact bot version, the source of the settings and the way floating losses are counted.</p>
+<section><h2>Case 01 · A prop firm preset in a discussion</h2>
+<p>Comment #1 on <a href="https://www.mql5.com/en/market/product/111357/comments" rel="noreferrer">The Gold Reaper MT5</a>, dated January 29, 2024, lists <strong>propfirm.set</strong> at 2 KB. The post describes moderate frequency, a historical drawdown figure of 9% and a 4% daily figure. Those are the poster’s figures. We have not inspected the attachment, verified the inputs or run the EA.</p>
+<p>Check whether the limits refer to initial balance, start-of-day balance or peak equity. For example, on a simulated $10,000 account, 4% of initial balance is $400. A $310 closed loss plus $125 in floating losses is $435 before fees. A report that shows only closed trades would miss that difference.</p>
+<p>Record the reset time, time zone and account rules before testing. A file name cannot establish compliance. <a href="/experts/#id=2128">View directory evidence →</a></p></section>
+<section><h2>Case 02 · A moving average bot with extra layers</h2>
+<p>The publisher of <a href="https://www.mql5.com/en/market/product/197153" rel="noreferrer">Gold Scalper MA Trend Averaging EA</a> describes a moving-average crossover with trend and ADX filters. The version 2.8 overview also describes adding positions against adverse price movement and optional size escalation.</p>
+<p>Read the maximum number of entries, spacing and lot multiplier together. As a sizing illustration, three equal entries of 0.01 lots total 0.03. Doubling each layer gives 0.01, 0.02 and 0.04 lots, or 0.07 in total. These are illustrative inputs. They do not describe the product defaults.</p>
+<p>Compare the worst open basket and total fees for the two settings. A high individual win rate can hide the cost of a single basket. <a href="/experts/#id=905">View directory evidence →</a></p></section>
+<section><h2>How to make a repeatable comparison</h2>
+<p>Save the precise product version and original inputs. Record account currency, symbol suffix, ounces per lot, minimum lot and step. Use the same dates, tick history and costs. Change one input and locate the first entry, exit or size that changes.</p>
+<p><a href="/gold-ea-mt5/#compare">Compare two MT5 reports locally</a> or <a href="/optimizer/">explore our separate Aurum experiment</a>. The two marketplace examples above have no verified GoldBots results.</p></section>
+</article><footer>GoldBots research · <a href="/methodology/">Methodology</a> · <a href="/tier-list/">Preset rankings</a></footer></main>
+</body></html>

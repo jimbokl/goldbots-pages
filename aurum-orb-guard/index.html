@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aurum ORB Guard · Visual backtest · GoldBots</title>
-<meta name="description" content="Replay Aurum ORB Guard historical simulations. Explore realized balance, individual trades, cost stress and account constraints.">
+<title>Aurum ORB Guard | XAUUSD Backtest &amp; Optimizer · GoldBots</title>
+<meta name="description" content="Replay 144 gold breakout tests. Compare tick drawdown, change stops and run Monte Carlo on the Aurum ORB Guard trade history.">
 <link rel="canonical" href="https://goldbots.online/aurum-orb-guard/">
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/style.css">
@@ -12,18 +12,66 @@
 <script defer src="/guard.js"></script>
 </head><body>
 <header><nav><a href="/" class="logo"><img src="/mark.svg" width="32" height="32" alt=""><span>Gold<em>Bots</em></span></a>
-<a href="/tier-list/">Tier list</a><a href="/lab/">Account lab</a></nav></header>
+<a class="toResearch" href="/optimizer/">Optimizer</a><a href="/tier-list/">Tier list</a><a href="/lab/">Account lab</a></nav></header>
 <main>
 <div class="hero"><div><div class="tag">XAUUSD · Historical simulation</div>
 <h1 id="title">Aurum ORB Guard</h1><p id="subtitle"></p><p class="dates">27 May 2025 – 2 Apr 2026 · Selected sessions</p></div>
-<label>Backtest run<select id="runs"></select></label></div>
-<div class="context"><b>Independent engine</b> · Historical simulation. MT5 parity and forced liquidations are unverified.</div>
+<label>Recorded scenario<select id="runs"></select></label></div>
+<div id="gdesk" hidden>
+<div class="guardTabs" aria-label="Aurum navigation" role="group">
+<button data-jump="showtime">▶ Visual replay</button>
+<button data-jump="gparams">Settings</button>
+<button data-jump="optimizer">Optimizer</button>
+<button data-jump="monte">Monte Carlo</button>
+<button data-jump="diagnostics">Trade inspector</button>
+<button data-jump="proof">Evidence</button>
+</div>
+<form id="gparams" tabindex="-1">
+<div class="gsummary"><strong>Backtest settings</strong><span>10 oz per lot · $1,000 · 144 historical runs</span></div>
+<div class="gedits">
+<label>Risk per trade<select id="grisk"><option value="25">0.25%</option><option value="50" selected>0.50%</option><option value="75">0.75%</option></select></label>
+<label>Stop · ATR<select id="gstop"><option value="8">0.8×</option><option value="11" selected>1.1×</option><option value="14">1.4×</option></select></label>
+<label>Target<select id="gtake"><option value="2">1R</option><option value="3">1.5R</option><option value="4" selected>2R</option><option value="5">2.5R</option></select></label>
+<label>Time exit<select id="ghours"><option value="2">2 hours</option><option value="4" selected>4 hours</option></select></label>
+<label>Break-even<select id="gbe"><option value="1">At +1R</option><option value="0">Off</option></select></label>
+<button id="gload" class="sun" type="submit">Run backtest →</button>
+</div>
+<div class="gstate"><span id="gstatus" role="status"></span>
+<button type="button" id="greset">Original v1.0</button><button type="button" id="glink">Copy run link</button></div>
+</form>
+</div>
+
 <p id="note"></p>
 <div class="metrics">
 <div><small>Net P&amp;L</small><b id="total"></b></div><div><small>Return</small><b id="return"></b></div>
 <div><small>Profit factor</small><b id="pf"></b></div><div><small>Wins / trades</small><b id="wins"></b></div>
 <div><small>Tick drawdown</small><b id="dd"></b></div></div>
-<div class="panes"><section>
+<div id="showtime" tabindex="-1">
+<p>Net P&amp;L and equity · sampled paths from real historical ticks</p>
+<div id="gcplay"></div>
+</div>
+<section id="optimizer" tabindex="-1">
+<div class="gsummary"><h2>Parameter optimizer</h2><span>2025 selection → 2026 check</span></div>
+<p>Choose a rule on May–December 2025 only. Every January–April 2026 check starts again at $1,000. Full replays carry the balance across January. All three are retrospective tests. These dates have already been studied.</p>
+<form id="gsearch"><label>Rank by<select id="gobjective"><option value="net">Net profit</option><option value="ratio">Profit / drawdown</option><option value="dd">Lowest drawdown</option></select></label>
+<label>Max tick drawdown<select id="gcap"><option value="10">10%</option><option value="5">5%</option><option value="3">3%</option><option value="2">2%</option><option value="1">1%</option></select></label>
+<label>Min trades<select id="gmin"><option>20</option><option>25</option><option>30</option><option>33</option></select></label>
+<label>Strategy risk<select id="gkeep"><option value="">All risks</option><option value="25">0.25%</option><option value="50">0.50%</option><option value="75">0.75%</option></select></label>
+<button type="submit" class="sun">Optimize →</button></form>
+<p id="granking" role="status">Search the complete set of 144 recorded tick tests. Only profitable training runs that pass your limits can qualify.</p>
+<div id="gsky"></div>
+
+<div id="gtray"></div>
+
+<div id="gboard"></div><div id="gheat"></div>
+<details class="gexplain"><summary>How are configurations chosen?</summary>
+<p>We varied three risks, three ATR stops, four targets, two holding limits and the break-even rule. Each combination ran through the bid/ask engine separately. The browser searches those checked outcomes and rebuilds the selected cash ledger. It cannot run arbitrary trading code.</p>
+<p>The drawdown score divides percentage return by peak-to-trough tick drawdown. A zero denominator has no score. Ties use lower drawdown, then higher net, then the numerical configuration key. A halted or losing training run cannot win. Results to the right of training never enter the ranking.</p>
+<p>These 144 settings produced 126 distinct full trade histories. Training samples contain 23–33 trades. Repeated comparisons can select noise. Fees are $3.50 per lot per side and risk excludes gaps and commissions. No margin or forced liquidation model. No trading account is connected.</p></details>
+</section>
+<div id="monte" tabindex="-1"></div>
+
+<div class="panes" id="diagnostics" tabindex="-1"><section>
 <div class="line"><h2>Realized balance</h2><span id="position"></span></div>
 <div class="line"><span id="balance"></span><span id="days"></span></div>
 <canvas id="curve" role="img"></canvas>
@@ -49,15 +97,23 @@
 <div id="rows"></div>
 <div class="line" id="paging"><button id="older">Previous page</button><button id="newer">Next page</button></div>
 </section>
-<div class="analysis">
-<section><h2>Strategy rules</h2><p id="description"></p><h2>How the test works</h2><p id="method"></p>
+<div id="proof" class="analysis" tabindex="-1">
+<section><h2>Original v1.0 rules</h2><p id="description"></p><h2>Original test method</h2><p id="method"></p>
 <small>Source coverage · file clock</small><p id="coverage"></p>
 <p>The balance changes at each close. The floating path shows sampled net P&amp;L and extrema. Tick drawdown uses the engine’s full run.</p></section>
 <section><h2>Validation &amp; cost stress</h2>
 <p>Switch runs to inspect changes in costs and account terms. Compare the fills as well as the net result. An account with no fills provides no evidence of trading performance.</p>
-<dl><div><dt>Net without best trade</dt><dd id="without"></dd></div><div><dt>5th percentile return</dt><dd id="p05"></dd></div></dl>
-<p>The percentile comes from resampling fixed trade cash outcomes. It leaves out sequencing and resizing effects. It cannot establish a future loss limit.</p>
+<dl><div><dt>Net without best trade</dt><dd id="without"></dd></div><div><dt>Original resample P05</dt><dd id="p05"></dd></div></dl>
+<p>Where available, the percentile comes from resampling fixed trade cash outcomes. It leaves out sequencing and resizing effects. It cannot establish a future loss limit.</p>
 <h2>Skipped sessions</h2><div id="skips"></div></section>
 </div>
+<section id="reviewEvidence"><h2>Did the original gold breakout pass?</h2>
+<p>No. The original 10 oz simulation lost $36.05 across 58 trades from May 27, 2025 through April 2, 2026. Its profit factor was 0.63 and peak tick drawdown was 5.20%. The engine read 77,229,480 historical bid/ask ticks. Of 221 observed weekdays, 153 passed the continuity screen. The test uses the file clock. Native MT5 parity and forced liquidation remain unverified.</p>
+<p>The highest 2025 training profit was $43.24. That configuration lost $23.93 in the separate 2026 check. Of 144 settings, 55 were profitable on the full run and 31 were positive on both separately funded periods. The split results use fresh $1,000 deposits and may differ from the continuous run.</p>
+<h2>Did the gain survive a change of feed?</h2>
+<p>The highest full-sample result was +$69.66. A separate simulation with that setting lost $89.94. We ran 231,220,133 ticks from the <a href="https://www.exness.global/tick-history/" rel="noreferrer">Exness Raw Spread archive</a> from January 2023 through November 2026. Of 1,017 observed weekdays, 788 passed the data screen. The original lost $93.91 over 107 trades and hit the 10% drawdown lock on May 12, 2026. The training leader lost $93.71 over 55 trades and halted on December 4, 2025.</p>
+<p>The UTC run used different dates, clock, quote precision and account history. The samples overlap. This check cannot isolate a single cause or establish future profitability.</p>
+<p><a href="/aurum-orb-guard/#v1=75-8-2-2-0">Inspect the retrospective high</a> · <a href="/aurum-orb-guard/#v1=75-8-3-4-0">Replay the training leader</a> · <a href="/gold-ea-mt5/">Check MT5 test assumptions</a></p></section>
+
 <p class="foot">Historical research · USD · No broker quotes shown. Simulation results do not predict future returns.</p>
 </main></body></html>

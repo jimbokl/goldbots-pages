@@ -85,6 +85,48 @@
 <details class="gbAttribution" id="whyRanking" hidden></details>
 <details id="history" hidden><summary id="historyTitle">Daily equity</summary>
 <table><thead><tr><th>Session</th><th>Daily change</th><th>Equity</th></tr></thead><tbody id="historyRows"></tbody></table></details>
+<section class="gb-record" aria-labelledby="record-heading">
+<div class="rec-label">Historical simulation <span>25 Dec 2026 snapshot</span></div>
+<h2 id="record-heading">Reversal 4h 3R research record</h2>
+<p>Reversal 4h 3R sets a 4-hour XAUUSD range from half-hour prices starting at New York midnight. It trades against a break when price moves back inside, with a stop at the extreme of the break. Entry is on the next sample. The 3R target means $15.00 before costs for $5 of planned risk.</p>
+<div class="rec-periods"><div class="rec-period">
+<span class="rec-label">Last complete month</span>
+<div class="rec-name"><a href="/seasons/2026/11/">November 2026</a> <span>Rank 16/30</span></div>
+<div class="rec-return"><strong class="rec-loss">−4.03%</strong> <b>−$40.33 net</b></div>
+<span>8.05% max daily drawdown</span>
+<span>13 trades · 19 sessions</span>
+<span><time datetime="2026-11-02">2 Nov 2026</time> – <time datetime="2026-11-30">30 Nov 2026</time></span>
+</div><div class="rec-period">
+<span class="rec-label">Partial month</span>
+<div class="rec-name"><a href="/seasons/2026/12/">December 2026</a> <span>Rank 14/30</span></div>
+<div class="rec-return"><strong class="rec-loss">−1.73%</strong> <b>−$17.34 net</b></div>
+<span>2.59% max daily drawdown</span>
+<span>11 trades · 17 sessions</span>
+<span><time datetime="2026-12-01">1 Dec 2026</time> – <time datetime="2026-12-23">23 Dec 2026</time></span>
+</div><div class="rec-period">
+<span class="rec-label">Includes partial month</span>
+<div class="rec-name"><a href="/seasons/all-time/">All-time results</a> <span>Rank 15/30</span></div>
+<div class="rec-return"><strong class="rec-loss">−75.58%</strong> <b>−$755.81 net</b></div>
+<span>76.43% max daily drawdown</span>
+<span>328 trades · 489 sessions</span>
+<span><time datetime="2025-01-02">2 Jan 2025</time> – <time datetime="2026-12-23">23 Dec 2026</time></span>
+</div></div>
+<div class="rec-range">
+<b>Positive in 3 of 23 complete months</b>
+<span>Best · <a href="/seasons/2025/09/">September 2025</a> <strong class="rec-gain">+4.39%</strong></span>
+<span>Worst · <a href="/seasons/2026/05/">May 2026</a> <strong class="rec-loss">−12.67%</strong></span>
+</div>
+<div class="rec-compare">
+<h3>What changed at 2.5R?</h3>
+<p><a href="/bots/reversal-4h-2-5r/">Reversal 4h 2.5R</a> keeps the 4-hour reversal and changes only the target from 3R to 2.5R.
+On the same dates, all-time net moved from <span>−$755.81</span> to <span>−$859.35</span> <span>(−$103.54).</span>
+Maximum daily drawdown went from 76.43% to 86.79%.
+The variant finished ahead in 2 complete months, behind in 19 and tied in 2.</p>
+</div>
+<p class="rec-note">Fixed preset simulation on available sessions only. Chart settings do not affect it.
+Each month resets to $1,000 with $0.20 per round trip. All-time net adds monthly results without compounding, so losses can exceed 100%.</p>
+<div class="rec-links"><a href="/methodology/">Simulation methodology</a><a href="/research/">Research library</a></div>
+</section>
 <div class="related"><a href="/tier-list/" data-keep>‹ Tier list</a><a id="next"></a></div>
 <details id="methodology"><summary>Simulation method &amp; limits</summary>
 <p>Each monthly season starts with $1,000 of virtual capital and $5 of planned risk per trade. Longer windows add monthly dollar results to a single $1,000 starting amount without compounding. Each reset restores the monthly budget, so cumulative losses can exceed 100% of one budget. The model uses fractional size and charges $0.20 of illustrative round-trip costs. It omits funding, margin and broker lot limits. Stops can slip. A profit target caps favorable exits.</p>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How trading costs change XAUUSD EA results · GoldBots</title>
+<meta name="description" content="Calculate the extra cost per trade that wipes out a backtest gain.">
+<link rel="canonical" href="https://goldbots.online/research/trading-costs/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/trading-costs/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a>
+<meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a>
+<meta itemprop="position" content="2"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/trading-costs/" aria-current="page"><span itemprop="name">Trading costs</span></a>
+<meta itemprop="position" content="3"></li></ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>Testing guide · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">How much extra cost erases a gold EA gain?</h1>
+<p class="answer" itemprop="description">For Breakout 4h 3R, an extra $0.37 per completed trade would erase the $87.72 simulated gain over 240 trades in 2026 through December 23. That is the first whole-cent charge to do so if every fill stays fixed.</p></div>
+
+<section><h2>Find the first losing cent</h2>
+<p>Start with net profit after the costs already included. Divide it by completed trades to find the extra charge per round trip that brings the result to zero. A zero trade count leaves this calculation undefined.</p>
+<p class="calculation">$87.72 ÷ 240 trades ≈ <strong>$0.3655 per trade</strong></p>
+<p>At $0.36 extra, the preset keeps $1.32. At $0.37, its adjusted result is −$1.08. The <a itemprop="citation" href="/seasons/2026/">provisional 2026 ranking</a> already deducts $0.20 per completed trade. This calculation adds only the missing charge.</p></section>
+<section class="exercise"><h2>Test the trade count yourself</h2>
+<p>Open the <a itemprop="citation" href="/gold-ea-mt5/#compare">fixed-cost calculator</a> and choose <strong>Reset example</strong>. These two fictional reports each start with $100 net profit. Move the extra charge from $0.50 to $0.75.</p>
+<table><caption>Net after one extra charge per completed trade</caption>
+<thead><tr><th scope="col">Example</th><th scope="col">Trades</th><th scope="col">+$0.50</th><th scope="col">+$0.75</th></tr></thead>
+<tbody><tr><th scope="row">Bot A</th><td>20</td><td>$90</td><td>$85</td></tr>
+<tr><th scope="row">Bot B</th><td>200</td><td>$0</td><td>−$50</td></tr></tbody></table>
+<p>Bot B loses $50 because the extra quarter is applied 200 times. To reproduce the historical example with the calculator’s five-cent steps, enter $87.72 and 240. Compare $0.35 with $0.40. The outputs should be $3.72 and −$8.28.</p></section>
+<section><h2>When does this shortcut fail?</h2>
+<p>A per-lot fee needs actual volume on each side. Missing volume leaves that fee unknown. Wider spreads can change entries or stops, so subtracting a fixed amount cannot reconstruct those trades. The adjusted net also gives no revised drawdown. For that you need the timing of each charge and the equity path.</p></section>
+</article>
+<aside>
+<section><h2>Check the evidence</h2>
+<p><a href="/methodology/">GoldBots methodology</a><br>Session coverage, costs and the limits of historical simulations.</p>
+<p><a href="/aurum-orb-guard/">Aurum ORB Guard</a><br>Inspect the worst trade in a separate simulation. Its engine and dates differ from the season rankings. MT5 parity is unverified.</p>
+</section>
+<section><h2>More guides</h2><ul><li><a href="/research/breakout-vs-reversal/">Breakout vs reversal →</a></li><li><a href="/research/opening-range/">Opening range →</a></li><li><a href="/research/profit-targets/">Profit targets →</a></li><li><a href="/research/mt5-backtesting/">MT5 backtesting →</a></li><li><a href="/research/account-risk/">Account risk →</a></li><li><a href="/research/choosing-a-gold-ea/">Choosing a gold EA →</a></li></ul></section>
+</aside></div>
+<footer>GoldBots · Historical research and educational examples · No live trading</footer>
+</main></body></html>

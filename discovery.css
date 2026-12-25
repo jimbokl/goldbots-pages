@@ -1,0 +1,87 @@
+/* Research pages inherit the GoldBots fonts, navigation and color tokens. */
+.research { font-variant-numeric: tabular-nums }
+.research .logo { margin-right: auto }
+.research .logo em { margin: 0 }
+.research main { line-height: 1.53; color: #c5ceda }
+.research main a { color: var(--gold); text-underline-offset: 3px }
+.research main a:hover, .research p a, .research td a { text-decoration: underline }
+.research main nav { padding: 18px 0; height: auto; font-size: 15px }
+.research nav ol, .research aside ul, .research .guide-list { margin: 0; padding: 0; list-style: none }
+.research nav ol { display: flex; flex-wrap: wrap; gap: 5px 10px }
+.research nav li + li::before { content: "/"; margin-right: 10px; color: #78889d }
+.research nav [aria-current] { color: #b6c1d1 }
+.research .reading {
+  display: grid; grid-template-columns: minmax(0, 1fr) 265px;
+  align-items: start; gap: clamp(24px, 4vw, 52px)
+}
+.research .opening {
+  padding: clamp(16px, 2.8vw, 30px); border-radius: 15px; border: 1px solid #494034;
+  background: linear-gradient(120deg, #261f15, #111720 80%)
+}
+.research .label { color: var(--gold); flex-wrap: wrap; gap: 4px 8px }
+.research time { white-space: nowrap }
+.research h1 {
+  font-size: clamp(35px, 4.7vw, 56px); letter-spacing: -.5px;
+  text-wrap: balance; margin: 14px 0; color: var(--ink)
+}
+.research .answer { font-size: clamp(18px, 1.58vw, 21px); color: #eef1f7; line-height: 1.42 }
+.research .reading section { margin-top: 30px; min-width: 0 }
+.research h2 { font-size: clamp(26px, 2.65vw, 34px); color: var(--ink); margin-bottom: 12px }
+.research strong { color: var(--ink) }
+.research section p + p, .research section li + li, .research details p { margin-top: 12px }
+.research section ol, .research section ul { padding-left: 1.3em }
+.research li::marker { color: var(--gold); font-weight: bold }
+.research .reading aside {
+  border-top: 2px solid var(--gold); background: #10161f; padding: 20px;
+  border-radius: 0 0 12px 12px; font-size: 16px
+}
+.research aside section:first-child { margin-top: 0 }
+.research aside h2 { font-size: 23px }
+.research aside ul { padding: 0 }
+.research aside li + li { margin: 0 }
+.research aside li a { display: block; padding: 9px 0; border-top: 1px solid var(--line) }
+.research aside a { font-weight: bold }
+.research aside p a { text-decoration: none }
+.research .reading .guide-list { padding: 0 }
+.research .guide-list li { margin: 0; border-bottom: 1px solid var(--line) }
+.research .guide-list a { display: flex; align-items: baseline; gap: 18px; padding: 15px 4px }
+.research .guide-list a:hover { background: var(--panel); text-decoration: none }
+.research .guide-list .num { flex: 0 0 35px; font: 28px/1 Race, sans-serif }
+.research .guide-list strong { display: block; font-size: 21px; margin-bottom: 3px }
+.research .guide-list [itemprop="description"] { color: #bfcbdb }
+.research .guide-list a:hover strong { color: var(--gold) }
+.research table { border-collapse: collapse; width: 100%; margin: 18px 0 }
+.research caption { text-align: left; padding-bottom: 8px; color: #b6c1d1; font-size: 15px }
+.research th, .research td { border-bottom: 1px solid var(--line); text-align: right; padding: 11px 9px }
+.research th { font-weight: normal; color: var(--ink) }
+.research thead { background: #151d29; font-size: 15px }
+.research tr > :first-child, .research table:has(th:nth-child(2):last-child) td { text-align: left }
+.research small { display: block; font-size: 14px; color: #b8c5d5 }
+.research .positive { color: #61dfbd }
+.research .negative { color: #ff909e }
+.research details { border-bottom: 1px solid var(--line); margin-top: 15px }
+.research summary { color: var(--gold); font-weight: bold }
+.research .calculation, .research .exercise {
+  padding: 16px 20px; background: var(--panel); border-left: 3px solid var(--cyan)
+}
+.research .calculation { color: var(--cyan); font-size: 19px }
+.research .exercise > :last-child { margin-bottom: 0 }
+.research .method { border-top: 1px solid var(--line); padding-top: 20px; font-size: 16px }
+.research footer { margin-top: 32px; border-top: 1px solid var(--line) }
+@media (max-width: 860px) {
+  .research .reading { grid-template-columns: minmax(0, 1fr); gap: 28px }
+}
+@media (max-width: 540px) {
+  .research main { font-size: 16px }
+  .research header nav { gap: 11px }
+  .research main nav { padding: 14px 0; font-size: 14px }
+  .research .label { letter-spacing: .9px }
+  .research .guide-list a { gap: 8px }
+  .research .guide-list strong { font-size: 19px }
+  .research .reading section { margin-top: 22px }
+  .research table, .research thead { font-size: 14px }
+  .research th, .research td { padding: 9px 4px }
+  .research .results td { white-space: nowrap }
+  .research .calculation, .research .exercise { padding: 14px }
+  .research .calculation { font-size: 17px }
+}

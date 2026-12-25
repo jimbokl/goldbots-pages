@@ -15,17 +15,18 @@
 <a href="/gold-ea-mt5/#compare" class="wide labLink">Cost lab ↗</a>
 </nav></header>
 <main>
-<div id="status" role="status"><p>Loading public listings…</p>
-<button type="button" class="outline" id="retry" hidden>Retry</button>
-<noscript>Enable JavaScript to search this directory.</noscript></div>
-<section id="directory" hidden>
+<p id="localNotice" role="status" hidden>Browser storage is unavailable. Changes to favorites and layout may be lost on reload.</p>
+<section id="directory">
 <div class="hero">
 <p class="label"><i></i>XAUUSD &nbsp; / &nbsp; MetaTrader 4 &amp; 5</p>
 <h1>Gold EA <em>directory</em></h1>
-<p><strong id="total"></strong> public listings and source files</p>
+<p><strong id="total">3,258</strong> public URLs · 2,548 MT5 · 710 MT4</p>
 </div>
-<p class="note">Each row represents one public URL. Versions and ports can share a strategy. For simulated performance, see the <a href="/tier-list/">30 GoldBots models ↗</a></p>
-<div id="filters" role="search" aria-label="Filter expert advisors">
+<p class="note">Of 1,863 paid Market listings, 127 listed a demo when indexed. Each URL counts once. Multiple listings can describe the same Expert Advisor. A listing alone cannot verify trading results.</p>
+<div id="status" role="status"><p></p>
+<button type="button" class="outline" id="retry" hidden>Retry</button>
+<noscript>Enable JavaScript to search or open listing details. The evidence guide is available below.</noscript></div>
+<div id="directory-search"><div id="filters" role="search" aria-label="Filter expert advisors">
 <label class="query"><span>Search the directory</span><input id="search" type="search" placeholder="Name, source or listing ID" maxlength="120" autocomplete="off"></label>
 <label>Source<select id="kind"><option value="">All sources</option></select></label>
 <label>Evidence<select id="evidence"><option value="">All evidence</option></select></label>
@@ -35,9 +36,19 @@
 <button type="button" data-platform="" aria-pressed="true">All</button>
 <button type="button" data-platform="MT5" aria-pressed="false">MT5 <span id="mt5"></span></button>
 <button type="button" data-platform="MT4" aria-pressed="false">MT4 <span id="mt4"></span></button>
-</div><button id="clear" type="button">Reset</button><span id="count" role="status"></span>
 </div>
-<div class="board"><div class="columns"><span>Expert advisor</span><span>Platform</span><span>Source</span><span>Evidence</span></div>
+<button id="favoritesOnly" type="button" aria-pressed="false" aria-controls="results" title="Show only favorites saved in this browser">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.6 5.6 0 0 1 12 5.3 5.6 5.6 0 0 1 20.2 13Z"/></svg>
+Favorites <span id="favoriteCount">0</span></button>
+<button id="clear" type="button">Reset</button><span id="count" role="status"></span>
+<div class="views" role="group" aria-label="Listing layout">
+<button type="button" data-view="grid" aria-label="Grid view" title="Grid view" aria-pressed="true" aria-controls="results">
+<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg></button>
+<button type="button" data-view="list" aria-label="List view" title="List view" aria-pressed="false" aria-controls="results">
+<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 2h3v3H1zM6 2h13v3H6zM1 8.5h3v3H1zM6 8.5h13v3H6zM1 15h3v3H1zM6 15h13v3H6z"/></svg></button>
+</div>
+</div>
+<div class="board" id="listingBoard" data-layout="grid"><div class="columns"><span>Expert advisor</span><span>Platform</span><span>Source</span><span>Evidence</span></div>
 <div id="results"></div>
 <div id="empty" hidden><h2>No matches</h2><p>Try a shorter name or remove a filter.</p><button class="outline" id="resetEmpty">Show all listings</button></div>
 </div>
@@ -46,18 +57,53 @@
 <label>Page <input id="page" type="number" step="1" min="1" inputmode="numeric" aria-label="Page number"> of <span id="pages"></span></label>
 <button id="next" class="outline">Next ›</button>
 </div>
+</div>
+<section id="listing-evidence" aria-labelledby="evidence-heading">
+<h2 id="evidence-heading">What does each listing show?</h2>
+<p>These counts cover the full XAUUSD directory. Source tells you where the record came from. Evidence tells you what was available to check. Each category includes one example per platform.</p>
+<p class="source-totals">By source · Paid Market 1,863 · Free Market 799 · Publisher 46 · CodeBase 56 · Source code 494</p>
+<div class="evidence-row">
+<div><h3>Card only <span>2,507</span></h3>
+<p>1,893 MT5 · 614 MT4</p></div>
+<p>A Market card identifies a listing. Check the current publisher, version and terms.</p>
+<div><a id="id=27" href="#id=27"><span>Adaptive Gold Breakout EA</span><small>#27 · MT5 · Free Market</small></a><a id="id=2554" href="#id=2554"><span>Adaptive Gold Scalper MT4</span><small>#2554 · MT4 · Paid Market</small></a></div>
+</div><div class="evidence-row">
+<div><h3>Product page <span>74</span></h3>
+<p>42 MT5 · 32 MT4</p></div>
+<p>Read the publisher’s description. Match any report to the exact build and settings.</p>
+<div><a id="id=912" href="#id=912"><span>GOLD Scalper PRO MT5</span><small>#912 · MT5 · Publisher</small></a><a id="id=2717" href="#id=2717"><span>EdgeScalping-GOLD</span><small>#2717 · MT4 · Publisher</small></a></div>
+</div><div class="evidence-row">
+<div><h3>Demo listed <span>127</span></h3>
+<p>118 MT5 · 9 MT4</p></div>
+<p>A demo appeared on the product page when indexed. Check current access and tester limits.</p>
+<div><a id="id=913" href="#id=913"><span>GOLD Scalper PRO MT5</span><small>#913 · MT5 · Paid Market</small></a><a id="id=2870" href="#id=2870"><span>GOLD Scalper PRO</span><small>#2870 · MT4 · Paid Market</small></a></div>
+</div><div class="evidence-row">
+<div><h3>Attachment listed <span>56</span></h3>
+<p>49 MT5 · 7 MT4</p></div>
+<p>A CodeBase entry listed a file. Check its version, dependencies and license.</p>
+<div><a id="id=26" href="#id=26"><span>Adaptive gold breakout EA</span><small>#26 · MT5 · CodeBase</small></a><a id="id=2876" href="#id=2876"><span>Gold Session Range Breakout EA MT4</span><small>#2876 · MT4 · CodeBase</small></a></div>
+</div><div class="evidence-row">
+<div><h3>Pinned source <span>494</span></h3>
+<p>446 MT5 · 48 MT4</p></div>
+<p>The link identifies a code revision. Check which source and inputs produced a reported run.</p>
+<div><a id="id=11" href="#id=11"><span>XAUUSD Adaptive MeanReversion EA</span><small>#11 · MT5 · Source code</small></a><a id="id=2667" href="#id=2667"><span>EA Breakout Gold PRO</span><small>#2667 · MT4 · Source code</small></a></div>
+</div>
+<p><strong>Same name, different evidence.</strong> Records #912 and #913 share an MT5 title. One links to a publisher page and the other lists a demo. Check the build and settings before applying a test result to either record.</p>
+<p><a href="/research/choosing-a-gold-ea/">How to check a gold EA</a> · <a href="/gold-ea-mt5/#compare">Compare MT5 reports</a> · <a href="/tier-list/">30 GoldBots research presets</a></p>
+</section>
 </section>
 <article id="detail" hidden>
 <div class="backbar"><a id="back" href="/experts/">‹ Back to directory</a><button type="button" id="copy">Copy listing link ↗</button></div>
 <section class="hero">
 <p class="label" id="identity"></p><h1 id="name"></h1>
-<p id="domain"></p>
+<p id="domain"></p><button id="detailFavorite" type="button" class="favorite"></button>
 </section>
 <div class="facts">
 <div><small>Platform</small><b id="platform"></b></div>
 <div><small>Source</small><b id="source"></b></div>
 <div><small>Evidence</small><b id="level"></b></div>
 </div>
+<div id="listing-extra"></div>
 <div class="panels">
 <section><h2>What we <em>found</em></h2><p id="proof"></p>
 <p id="limit">This record carries no GoldBots performance score or verified test result.</p>
@@ -70,5 +116,5 @@
 <div class="related"><a id="earlier">‹ Previous listing</a><a id="later">Next listing ›</a></div>
 </article>
 <section id="missing" hidden><h1>Listing <em>unavailable</em></h1><a href="/experts/">Return to the directory →</a></section>
-<footer>GoldBots · Public source index · <a href="/seasons/">Season winners</a> · <a href="/tier-list/">Strategy rankings</a></footer>
+<p class="studyLinks"><a href="/research/gold-ea-settings/">Read two MT5 product and set file checks →</a></p><footer>GoldBots · Public source index · <a href="/seasons/">Season winners</a> · <a href="/tier-list/">Strategy rankings</a></footer>
 </main></body></html>

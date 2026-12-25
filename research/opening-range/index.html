@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XAUUSD opening range breakout settings · GoldBots</title>
+<meta name="description" content="Compare 2, 3 and 4 hours from New York midnight. See why the leader changes with the dates.">
+<link rel="canonical" href="https://goldbots.online/research/opening-range/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/opening-range/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a>
+<meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a>
+<meta itemprop="position" content="2"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/opening-range/" aria-current="page"><span itemprop="name">Opening range</span></a>
+<meta itemprop="position" content="3"></li></ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>Testing guide · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">Which opening range led at 2.5R?</h1>
+<p class="answer" itemprop="description">The 2-hour breakout led these three XAUUSD settings at +4.12% over 17 December sessions through December 23, 2026. The 4-hour version lost $27.60 in that window but led the same comparison for 2026 at +4.77%.</p></div>
+<section>
+<h2>Change only the clock</h2>
+<p>Start the range at midnight in New York. Use the first 4, 6 or 8 half-hour observations for the two-, three- or four-hour range. Only after that window can the breakout rule detect a move outside it. All three aim for 2.5 times planned price risk.</p>
+<table class="results"><caption><a itemprop="citation" href="/seasons/2026/12/">December 2026 results</a> · 17 sessions · <time>2026-12-01</time> to <time>2026-12-23</time> · provisional</caption>
+<thead><tr><th scope="col">Preset</th><th scope="col">Net return</th><th scope="col">DD</th><th scope="col">Trades</th></tr></thead>
+<tbody><tr><th scope="row"><a href="/bots/breakout-2h-2-5r/#period=2026-12">Breakout 2h 2.5R</a></th>
+<td class="positive">+4.12%<small>$41.17</small></td><td>2.11%</td><td>17</td></tr><tr><th scope="row"><a href="/bots/breakout-3h-2-5r/#period=2026-12">Breakout 3h 2.5R</a></th>
+<td class="negative">−2.28%<small>−$22.80</small></td><td>3.68%</td><td>17</td></tr><tr><th scope="row"><a href="/bots/breakout-4h-2-5r/#period=2026-12">Breakout 4h 2.5R</a></th>
+<td class="negative">−2.76%<small>−$27.60</small></td><td>2.76%</td><td>17</td></tr></tbody></table>
+<p>The short window finished $68.77 ahead of the long one. Each closed 17 trades. Equal counts can conceal different signals. A move at 02:30 could trigger the two-hour rule while the four-hour rule is still measuring its range.</p>
+</section>
+<section><h2>Expand the dates, keep the target</h2>
+<table class="results"><caption><a itemprop="citation" href="/seasons/2026/">2026 results</a> · 243 sessions · <time>2026-01-02</time> to <time>2026-12-23</time> · provisional</caption>
+<thead><tr><th scope="col">Preset</th><th scope="col">Net return</th><th scope="col">DD</th><th scope="col">Trades</th></tr></thead>
+<tbody><tr><th scope="row"><a href="/bots/breakout-2h-2-5r/#period=2026">Breakout 2h 2.5R</a></th>
+<td class="negative">−7.82%<small>−$78.17</small></td><td>19.52%</td><td>235</td></tr><tr><th scope="row"><a href="/bots/breakout-3h-2-5r/#period=2026">Breakout 3h 2.5R</a></th>
+<td class="negative">−1.11%<small>−$11.12</small></td><td>13.57%</td><td>242</td></tr><tr><th scope="row"><a href="/bots/breakout-4h-2-5r/#period=2026">Breakout 4h 2.5R</a></th>
+<td class="positive">+4.77%<small>$47.73</small></td><td>8.19%</td><td>240</td></tr></tbody></table>
+<p>Over the year to date the four-hour rule finished $125.90 ahead of the two-hour rule. It also had a smaller maximum daily drawdown. The year includes December, so this is a sensitivity check on overlapping dates.</p>
+</section>
+<section class="exercise"><h2>Find the timing difference</h2>
+<p><a href="/bots/breakout-2h-2-5r/#period=2026-12&amp;settings=1&amp;vs=breakout-4h-2-5r">Load 2h against 4h</a>. Keep Breakout and 2.5R selected. Compare the first differing day, then set the custom range to 3h. Check the new return against the middle row above.</p>
+<p>Before translating this rule to MT5, write down the clock offset for each test date. A broker file labeled midnight may describe a different window. Check the <a href="/seasons/2026/03/#sessions">March clock corrections</a> for an example.</p></section><section class="method"><h2>What the numbers cover</h2>
+<p>GoldBots clock v2 uses complete New York sessions and 30-minute observations. Each month starts at $1,000 with fractional sizing, $5 of planned stop risk and a $0.20 round-trip charge. Longer periods add net dollars against one $1,000 reference without compounding.</p>
+<p>DD is maximum drawdown at daily closes. Larger intraday losses can go unseen. These are historical simulations of in-house presets. They establish neither MT5 execution nor future returns. Each table links to the full results and session dates.</p></section>
+</article>
+<aside>
+<section><h2>Check the evidence</h2>
+<p><a href="/methodology/">GoldBots methodology</a><br>Session coverage, costs and the limits of historical simulations.</p>
+<p><a href="/aurum-orb-guard/">Aurum ORB Guard</a><br>Inspect the worst trade in a separate simulation. Its engine and dates differ from the season rankings. MT5 parity is unverified.</p>
+</section>
+<section><h2>More guides</h2><ul><li><a href="/research/breakout-vs-reversal/">Breakout vs reversal →</a></li><li><a href="/research/profit-targets/">Profit targets →</a></li><li><a href="/research/mt5-backtesting/">MT5 backtesting →</a></li><li><a href="/research/account-risk/">Account risk →</a></li><li><a href="/research/trading-costs/">Trading costs →</a></li><li><a href="/research/choosing-a-gold-ea/">Choosing a gold EA →</a></li></ul></section>
+</aside></div>
+<footer>GoldBots · Historical research and educational examples · No live trading</footer>
+</main></body></html>

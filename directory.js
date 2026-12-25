@@ -27,19 +27,88 @@
   parent.append(el);return el;
  };
  const normalize=s=>s.toLowerCase().replace(/[\s._/-]+/g,' ').trim();
- let items=[],filtered=[],platform='',page=1;
+ let items=[],filtered=[],platform='',page=1,onlyFavorites=false;
  const path=()=>location.pathname+location.hash;
  const idLink=i=>'#id='+i;
+ const favoriteKey='goldbots.directory.favorites.v1',viewKey='goldbots.directory.view.v1';
+ let favorites=new Set();
+ function read(key){
+  try{return localStorage.getItem(key)}
+  catch{$('localNotice').hidden=false;return null}
+ }
+ function write(key,value){
+  try{localStorage.setItem(key,value)}
+  catch{$('localNotice').hidden=false}
+ }
+ function readFavorites(){
+  let ids;
+  try{ids=JSON.parse(read(favoriteKey))}catch{ids=[]}
+  favorites=new Set(Array.isArray(ids)?ids.filter(i=>Number.isInteger(i)&&i>0&&i<=items.length):[]);
+ }
+ function layout(value){
+  const view=value==='list'?'list':'grid';
+  $('listingBoard').dataset.layout=view;
+  for(const button of document.querySelectorAll('.views button')){
+   button.setAttribute('aria-pressed',String(button.dataset.view===view));
+  }
+ }
+ function favoriteState(button,b){
+  const saved=favorites.has(b.id);
+  button.setAttribute('aria-pressed',String(saved));
+  button.setAttribute('aria-label','Favorite '+b.name+' (#'+b.id+')');
+  button.title=saved?'Remove from favorites':'Save to favorites in this browser';
+  if(button.id==='detailFavorite')button.lastChild.textContent=saved?'Saved to favorites':'Add to favorites';
+ }
+ function favoriteButton(button,b){
+  button.type='button';
+  button.dataset.favorite=b.id;
+  button.replaceChildren($('favoritesOnly').querySelector('svg').cloneNode(true));
+  if(button.id==='detailFavorite')element(button,'span','');
+  favoriteState(button,b);
+  button.onclick=()=>{
+   if(favorites.has(b.id))favorites.delete(b.id);
+   else favorites.add(b.id);
+   write(favoriteKey,JSON.stringify([...favorites]));
+   $('favoriteCount').textContent=num(favorites.size);
+   if(onlyFavorites&&button.id!=='detailFavorite'){
+    const index=[...$('results').querySelectorAll('.favorite')].indexOf(button);
+    browse();
+    const left=$('results').querySelectorAll('.favorite');
+    (left[Math.min(index,left.length-1)]||$('favoritesOnly')).focus();
+   }else favoriteState(button,b);
+  };
+ }
+ function monogram(name){
+  const parts=name.replace(/([a-z])([A-Z])/g,'$1 $2').match(/[a-z]+/gi)||[];
+  return parts.length?(parts[0][0]+(parts[1]?.[0]||parts[0][1]||'')).toUpperCase():'EA';
+ }
+ function listing(b){
+  const item=element($('results'),'div','listing');
+  const row=element(item,'a','row');
+  row.href=idLink(b.id);
+  row.title=b.name;
+  const name=element(row,'span','identity');
+  element(name,'i','symbol tone'+(b.id%8),monogram(b.name)).setAttribute('aria-hidden','true');
+  const block=element(name,'span','name');
+  element(block,'b','',b.name);
+  element(block,'small','','#'+b.id+' · '+b.domain);
+  element(row,'span','platform '+b.platform,b.platform);
+  element(row,'span','type '+b.kind, b.kind==='Free'||b.kind==='Paid'?b.kind:kinds[b.kind]);
+  element(row,'span','level',b.ev);
+  favoriteButton(element(item,'button','favorite'),b);
+ }
  function state(){
   const q=new URLSearchParams();
-  for(const [k,v] of [['q',$('search').value.trim()],['platform',platform],['kind',$('kind').value],['evidence',$('evidence').value],['page',page>1?page:'']])if(v)q.set(k,v);
+  for(const [k,v] of [['q',$('search').value.trim()],['platform',platform],['kind',$('kind').value],['evidence',$('evidence').value],['favorites',onlyFavorites?'1':''],['page',page>1?page:'']])if(v)q.set(k,v);
   return location.pathname+(q.toString()?'#'+q:'');
  }
  function browse(){
   const term=normalize($('search').value),search=term.split(' ');
   const find=b=>/^#\d+$/.test(term)?b.id===Number(term.slice(1)):search.every(q=>b.search.includes(q));
   const kind=$('kind').value,ev=$('evidence').value;
-  const matches=items.filter(b=>(!kind||kind===b.kind)&&(!ev||ev===b.ev)&&find(b));
+  $('favoritesOnly').setAttribute('aria-pressed',String(onlyFavorites));
+  $('favoriteCount').textContent=num(favorites.size);
+  const matches=items.filter(b=>(!onlyFavorites||favorites.has(b.id))&&(!kind||kind===b.kind)&&(!ev||ev===b.ev)&&find(b));
   for(const button of document.querySelectorAll('[data-platform]')){
    const p=button.dataset.platform;
    button.setAttribute('aria-pressed',String(platform===p));
@@ -55,20 +124,12 @@
   $('next').disabled=page===max;
   $('page').max=max;$('page').value=page;$('pages').textContent=max;
   $('empty').hidden=!!filtered.length;
+  const noneSaved=onlyFavorites&&!favorites.size;
+  $('empty').querySelector('h2').textContent=noneSaved?'No favorites yet':'No matches';
+  $('empty').querySelector('p').textContent=noneSaved?'Use the heart on a listing to save it in this browser.':
+   onlyFavorites?'No favorites match these filters. Try removing a filter.':'Try a shorter name or remove a filter.';
   $('count').textContent=filtered.length?num(start+1)+'–'+num(Math.min(start+size,filtered.length))+' of '+num(filtered.length):'0 listings';
-  for(const b of filtered.slice(start,start+size)){
-   const row=element($('results'),'a','row');
-   row.href=idLink(b.id);
-   const name=element(row,'span','identity');
-   element(name,'i','symbol '+b.kind,({Code:'{ }',CodeBase:'< >',Publisher:'◆',Free:'◇',Paid:'◈'})[b.kind]).setAttribute('aria-hidden','true');
-   const block=element(name,'span','name');
-   element(block,'b','',b.name);
-   element(block,'small','',b.domain+' · #'+b.id);
-   element(row,'span','platform '+b.platform,b.platform);
-   element(row,'span','type',kinds[b.kind]);
-   element(row,'span','level',b.ev);
-   element(row,'span','arrow','›').setAttribute('aria-hidden','true');
-  }
+  filtered.slice(start,start+size).forEach(listing);
   history.replaceState(null,'',state());
  }
  function openItem(b){
@@ -81,6 +142,14 @@
   $('platform').textContent=b.platform;
   $('source').textContent=kinds[b.kind];
   $('level').textContent=b.ev;
+  favoriteButton($('detailFavorite'),b);
+  const study=$('listing-extra');
+  study.dataset.listingId=b.id;study.replaceChildren();
+  if([905,2128].includes(b.id)){
+    element(study,'p','',b.id===905?'The publisher describes trend filters and optional size escalation in version 2.8. No verified run.':'Comment #1 lists propfirm.set. Its drawdown figures are claims. Attachment contents remain unverified.');
+    const a=element(study,'a','','Read the settings review →');
+    a.href='/research/gold-ea-settings/';
+  }
   $('proof').textContent=info.get(b.ev)||'This record identifies an external source. Its claims and availability require independent checks.';
   $('check').textContent=b.kind==='Code'||b.kind==='CodeBase'
    ?'Check the license, included files and dependencies. Review the source before compiling or running any code.'
@@ -109,6 +178,7 @@
   if(chosen){openItem(chosen);window.scrollTo(0,0)}
   if(q.has('id'))return;
   $('search').value=(q.get('q')||'').slice(0,120);
+  onlyFavorites=q.get('favorites')==='1';
   platform=['MT4','MT5'].includes(q.get('platform'))?q.get('platform'):'';
   for(const field of ['kind','evidence']){
    $(field).value=q.get(field)||'';
@@ -125,6 +195,19 @@
  }
  document.addEventListener('click',navigate);
  window.addEventListener('popstate',route);
+ window.addEventListener('storage',event=>{
+  if(!items.length)return;
+  if(event.key===null||event.key===viewKey)layout(read(viewKey));
+  if(event.key===null||event.key===favoriteKey){
+   readFavorites();
+   if(!$('directory').hidden)browse();
+   else if(!$('detail').hidden)favoriteState($('detailFavorite'),items[Number($('detailFavorite').dataset.favorite)-1]);
+  }
+ });
+ for(const button of document.querySelectorAll('.views button')){
+  button.onclick=()=>{layout(button.dataset.view);write(viewKey,button.dataset.view)};
+ }
+ $('favoritesOnly').onclick=()=>{onlyFavorites=!onlyFavorites;page=1;browse()};
  $('search').oninput=$('kind').onchange=$('evidence').onchange=()=>{page=1;browse()};
  for(const b of document.querySelectorAll('[data-platform]'))b.onclick=()=>{platform=b.dataset.platform;page=1;browse()};
  $('clear').onclick=$('resetEmpty').onclick=()=>{history.replaceState(null,'',location.pathname);route();$('search').focus()};
@@ -154,6 +237,8 @@
    for(const [value,name] of Object.entries(kinds))$('kind').add(new Option(name,value));
    for(const v of [...new Set(items.map(b=>b.ev))].sort())$('evidence').add(new Option(v,v));
    $('total').textContent=num(items.length);
+   layout(read(viewKey));
+   readFavorites();
    $('status').hidden=true;route();
   }catch{
    $('status').hidden=false;

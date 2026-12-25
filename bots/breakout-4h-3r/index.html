@@ -85,6 +85,48 @@
 <details class="gbAttribution" id="whyRanking" hidden></details>
 <details id="history" hidden><summary id="historyTitle">Daily equity</summary>
 <table><thead><tr><th>Session</th><th>Daily change</th><th>Equity</th></tr></thead><tbody id="historyRows"></tbody></table></details>
+<section class="gb-record" aria-labelledby="record-heading">
+<div class="rec-label">Historical simulation <span>25 Dec 2026 snapshot</span></div>
+<h2 id="record-heading">Breakout 4h 3R research record</h2>
+<p>Breakout 4h 3R sets a 4-hour XAUUSD range from half-hour prices starting at New York midnight. It follows the first break outside the range, with a stop at the opposite edge. Entry is on the next sample. The 3R target means $15.00 before costs for $5 of planned risk.</p>
+<div class="rec-periods"><div class="rec-period">
+<span class="rec-label">Last complete month</span>
+<div class="rec-name"><a href="/seasons/2026/11/">November 2026</a> <span>Rank 5/30</span></div>
+<div class="rec-return"><strong class="rec-gain">+2.67%</strong> <b>+$26.67 net</b></div>
+<span>2.69% max daily drawdown</span>
+<span>19 trades · 19 sessions</span>
+<span><time datetime="2026-11-02">2 Nov 2026</time> – <time datetime="2026-11-30">30 Nov 2026</time></span>
+</div><div class="rec-period">
+<span class="rec-label">Partial month</span>
+<div class="rec-name"><a href="/seasons/2026/12/">December 2026</a> <span>Rank 20/30</span></div>
+<div class="rec-return"><strong class="rec-loss">−2.74%</strong> <b>−$27.42 net</b></div>
+<span>2.74% max daily drawdown</span>
+<span>17 trades · 17 sessions</span>
+<span><time datetime="2026-12-01">1 Dec 2026</time> – <time datetime="2026-12-23">23 Dec 2026</time></span>
+</div><div class="rec-period">
+<span class="rec-label">Includes partial month</span>
+<div class="rec-name"><a href="/seasons/all-time/">All-time results</a> <span>Rank 1/30</span></div>
+<div class="rec-return"><strong class="rec-loss">−4.49%</strong> <b>−$44.94 net</b></div>
+<span>21.96% max daily drawdown</span>
+<span>483 trades · 489 sessions</span>
+<span><time datetime="2025-01-02">2 Jan 2025</time> – <time datetime="2026-12-23">23 Dec 2026</time></span>
+</div></div>
+<div class="rec-range">
+<b>Positive in 10 of 23 complete months</b>
+<span>Best · <a href="/seasons/2026/04/">April 2026</a> <strong class="rec-gain">+6.58%</strong></span>
+<span>Worst · <a href="/seasons/2025/03/">March 2025</a> <strong class="rec-loss">−8.94%</strong></span>
+</div>
+<div class="rec-compare">
+<h3>What changed at 2.5R?</h3>
+<p><a href="/bots/breakout-4h-2-5r/">Breakout 4h 2.5R</a> keeps the 4-hour breakout and changes only the target from 3R to 2.5R.
+On the same dates, all-time net moved from <span>−$44.94</span> to <span>−$127.32</span> <span>(−$82.38).</span>
+Maximum daily drawdown went from 21.96% to 26.06%.
+The variant finished ahead in 3 complete months, behind in 19 and tied in 1.</p>
+</div>
+<p class="rec-note">Fixed preset simulation on available sessions only. Chart settings do not affect it.
+Each month resets to $1,000 with $0.20 per round trip. All-time net adds monthly results without compounding, so losses can exceed 100%.</p>
+<div class="rec-links"><a href="/methodology/">Simulation methodology</a><a href="/research/">Research library</a></div>
+</section>
 <div class="related"><a href="/tier-list/" data-keep>‹ Tier list</a><a id="next"></a></div>
 <details id="methodology"><summary>Simulation method &amp; limits</summary>
 <p>Each monthly season starts with $1,000 of virtual capital and $5 of planned risk per trade. Longer windows add monthly dollar results to a single $1,000 starting amount without compounding. Each reset restores the monthly budget, so cumulative losses can exceed 100% of one budget. The model uses fractional size and charges $0.20 of illustrative round-trip costs. It omits funding, margin and broker lot limits. Stops can slip. A profit target caps favorable exits.</p>

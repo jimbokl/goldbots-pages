@@ -4,6 +4,7 @@
   const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const periods = window.GoldPeriods;
   const note = byId('hallState'), year = byId('hallYear'), month = byId('hallMonth');
+  const reports = document.querySelectorAll('a[href="/tier-list/"],a[href="/stress/"],a[href="/seasons/"]');
   const memo = new Map();
   function node(parent, tag, text='', cls='') {
     const n = document.createElement(tag);
@@ -115,11 +116,12 @@
       for (const stamp of stamps) link(list,names[+stamp.slice(-2)-1].slice(0,3),url(bot,stamp));
     }
   }
-  function draw() {
+  function draw(scope) {
     const y = year.value;
     const currentYear = y===periods.month.slice(0,4);
     const annual = currentYear?'ytd':y;
     const selected = id(y,+month.value);
+    for (const link of reports) link.href=link.pathname+'#period='+(scope||selected);
     const pending = selected===periods.month;
     const key = pending?'mtd':selected;
     const label = names[+month.value-1]+' '+y;
@@ -152,15 +154,19 @@
     month.value = desired && desired<=latest ? desired : latest;
   }
   function restore() {
-    const p = new URLSearchParams(location.hash.slice(1)).get('period') || '';
+    const p = new URLSearchParams(location.hash.slice(1)).get('period') ||
+      new URLSearchParams(location.search).get('period') || '';
     const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(p)&&p<=periods.month&&periods.years.includes(+p.slice(0,4));
-    const key = valid?p:periods.month;
-    year.value = key.slice(0,4);
-    options(key.slice(-2));
-    draw();
+    const annual = /^\d{4}$/.test(p)&&periods.years.includes(+p);
+    year.value = annual?p:(valid?p:periods.month).slice(0,4);
+    options(valid?p.slice(-2):null);
+    draw(annual||['mtd','ytd','all'].includes(p)?p:null);
   }
   function choose() {
-    history.replaceState(null,'','#period='+id(year.value,+month.value));
+    const url=new URL(location.href);
+    url.searchParams.delete('period');
+    url.hash='period='+id(year.value,+month.value);
+    history.replaceState(null,'',url);
     draw();
   }
   try {

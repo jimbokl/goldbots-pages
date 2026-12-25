@@ -50,7 +50,7 @@ jobs:
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 131072, 'lab.css': 81920,
-              'aurum-orb-guard/index.html': 24576, 'guard.js': 384 * 1024, 'guard.css': 32768,
+              'aurum-orb-guard/index.html': 24576, 'guard.js': 1152 * 1024, 'guard.css': 49152,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
               'stress/index.html': 98304, 'stress.css': 16384,
@@ -68,7 +68,15 @@ jobs:
           require(len(profiles) == 30 and {'midas', 'onyx'} <= profiles and all(slug.fullmatch(s) for s in profiles),
                   'Expected 30 approved bot profiles including Midas and Onyx')
           limits.update({f'bots/{name}/index.html': 48 * 1024 for name in sorted(profiles)})
-          require(len(limits) == 78, 'Incorrect public file count')
+          archive = ['/seasons/all-time/', '/methodology/'] + [f'/seasons/{year}/' for year in (2025,2026)]
+          archive += [f'/seasons/{y}/{m:02}/' for y in (2025,2026) for m in range(1,13)]
+          archive += ['/research/gold-ea-settings/']
+          guides = ['/research/'] + [f'/research/{s}/' for s in (
+              'account-risk','breakout-vs-reversal','opening-range','profit-targets',
+              'mt5-backtesting','trading-costs','choosing-a-gold-ea')]
+          limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
+          limits.update({'permalinks.css':24576, 'discovery.css':24576})
+          require(len(limits) == 118, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -111,7 +119,7 @@ jobs:
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
           total = sum(map(len, assets.values()))
-          require(total <= 5 * 1024**2, 'Release exceeds 5 MiB')
+          require(total <= 6 * 1024**2, 'Release exceeds 6 MiB')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -151,6 +159,9 @@ jobs:
           pages = [('/', 'static'), ('/telegram/', 'telegram'), (guide, 'guide'), (tier, 'season')]
           pages.extend([('/aurum-orb-guard/', 'guard'), ('/lab/', 'lab'), ('/stress/', 'stress'), ('/studio/', 'studio'), ('/experts/', 'directory'), ('/seasons/', 'champions')])
           pages.extend((f'/bots/{name}/', 'season') for name in sorted(profiles))
+          pages.extend((p,'permalinks') for p in archive)
+          pages.extend((p,'discovery') for p in guides)
+          pages.append(('/optimizer/', 'optimizer'))
           for path, mode in pages:
               page = Page(path[1:] + 'index.html')
               canonical = base if mode == 'telegram' else base + path[1:]
@@ -159,6 +170,13 @@ jobs:
               require(page.has('link', rel='stylesheet', href='/style.css'), f'Missing CSS at {path}')
               scripts = [a for t, a in page.tags if t == 'script']
               sources = [a.get('src', '') for a in scripts]
+              if mode in ('permalinks','discovery'):
+                  require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
+                  continue
+              if mode == 'optimizer':
+                  require(sources==['/guard.js'] and 'defer' in scripts[0] and page.has('div',id='gsky')
+                          and page.has('link',rel='stylesheet',href='/guard.css'), 'Invalid optimizer')
+                  continue
               if mode in ('static', 'season', 'stress', 'champions', 'lab'):
                   require(sources.pop(0)=='/calendar.js' and 'defer' in scripts.pop(0), 'Missing season data')
               if mode in ('static', 'season', 'lab'):
@@ -168,7 +186,9 @@ jobs:
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('a', href=tier), 'Missing links')
                   require(sources == ['/'+mode+'.js'] and 'defer' in scripts[0], 'Unexpected scripts')
                   if mode == 'guard':
-                      require(page.has('select',id='runs') and page.has('canvas',id='curve'), 'Missing advisor replay')
+                      require(page.has('select',id='runs') and page.has('canvas',id='curve') and
+                              page.has('div',id='gsky') and page.has('div',id='monte') and
+                              page.has('form',id='gparams') and page.has('form',id='gsearch'), 'Missing advisor lab')
                   if mode == 'lab':
                       require(page.has('form', id='termsForm') and page.has('div', id='plotRoot') and
                               page.has('div', id='ledger') and page.has('button', id='copyRun'), 'Broken account lab')

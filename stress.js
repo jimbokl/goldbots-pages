@@ -67,6 +67,14 @@
   }
   const $ = id=>document.getElementById(id);
   const tabs = document.querySelectorAll('.periods [data-period]');
+  const reports = document.querySelectorAll('a[href="/tier-list/"],a[href="/seasons/"],a[href="/stress/"]');
+  const methods = document.querySelectorAll('a[href="/tier-list/#methodology"]');
+  const sections = document.querySelectorAll('.jump a[href^="#"]');
+  // Let the browser scroll to the fragment without reloading and resetting the fee.
+  for (const link of sections) link.addEventListener('click', event=>{
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (location.search !== link.search) history.replaceState(history.state,'',link.search);
+  });
   let rows = [], active = 'mtd';
   const names = {mtd:'Month to date',ytd:'Year to date',all:'All time'};
   function node(parent,tag,text,cls) {
@@ -196,9 +204,13 @@
 
   function render(period) {
     active=period;
-    document.querySelector('.push-left').href='/tier-list/#period='+active;
+    for (const link of reports) link.href=link.pathname+'#period='+active;
+    for (const link of methods) link.href='/tier-list/?period='+active+'#methodology';
+    const query=new URLSearchParams(location.search);
+    query.set('period',active);
+    for (const link of sections) link.href='?'+query+link.hash;
     for (const button of tabs) button.setAttribute('aria-pressed',String(button.dataset.period===period));
-    $('periodTitle').textContent=names[period]||'Season '+period;
+    $('periodTitle').textContent=names[period]||(period.length===4?'Year ':'Season ')+period;
     $('stressReport').hidden=true;
     $('noCoverage').hidden=false;
     rows=[];
@@ -231,14 +243,17 @@
   }
   for (const button of tabs) button.onclick=()=>{
     const period=button.dataset.period;
-    history.replaceState(null,'','#period='+period);
+    const url=new URL(location.href);
+    url.searchParams.delete('period');
+    url.hash='period='+period;
+    history.replaceState(null,'',url);
     render(period);
   };
   function route(initial=false) {
     const period=new URLSearchParams(location.hash.slice(1)).get('period') ||
       new URLSearchParams(location.search).get('period');
-    if (Object.hasOwn(names,period) || /^\d{4}-(0[1-9]|1[0-2])$/.test(period)) render(period);
-    else if (initial) render('mtd');
+    const key=Object.hasOwn(names,period) || /^\d{4}(?:-(0[1-9]|1[0-2]))?$/.test(period) ? period : 'mtd';
+    if (initial || key!==active) render(key);
   }
   window.addEventListener('goldcalendar',()=>route(true));
   window.addEventListener('hashchange',()=>route());

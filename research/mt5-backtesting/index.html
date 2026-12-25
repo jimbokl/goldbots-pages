@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to compare two MT5 gold EA backtests · GoldBots</title>
+<meta name="description" content="Find the mismatch that makes a higher reported net profit inconclusive.">
+<link rel="canonical" href="https://goldbots.online/research/mt5-backtesting/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/mt5-backtesting/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a>
+<meta itemprop="position" content="1"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a>
+<meta itemprop="position" content="2"></li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/mt5-backtesting/" aria-current="page"><span itemprop="name">MT5 backtesting</span></a>
+<meta itemprop="position" content="3"></li></ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>Testing guide · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">How do you compare MT5 gold EA backtests?</h1>
+<p class="answer" itemprop="description">Compare two XAUUSD Expert Advisor reports only after matching the version and inputs you intend to test, the dates, price history, account terms and sizing. Identify the one deliberate difference. If other inputs changed, the profit gap cannot isolate it.</p></div>
+
+<section><h2>Find the hidden second change</h2>
+<p>Suppose two fictional Strategy Tester reports cover the same gold EA build and the same month. You want to know whether extending the target from 2R to 3R helped. Both reports use USD.</p>
+<table><caption>Practice reports · invented numbers</caption>
+<thead><tr><th scope="col">Report field</th><th scope="col">Run A</th><th scope="col">Run B</th></tr></thead>
+<tbody>
+<tr><th scope="row">Target</th><td>2R</td><td>3R</td></tr>
+<tr><th scope="row">Starting cash</th><td>$1,000</td><td>$2,000</td></tr>
+<tr><th scope="row">Risk per entry</th><td>0.5%</td><td>0.5%</td></tr>
+<tr><th scope="row">Net profit</th><td>$80</td><td>$120</td></tr>
+<tr><th scope="row">Closed trades</th><td>20</td><td>18</td></tr>
+</tbody></table>
+<details><summary>Did the 3R target add $40?</summary><p>The dollar difference is $40, but B starts with twice the cash. The initial risk allowance rises from $5 to $10. A earned 8% of its starting cash and B earned 6%. Even these percentages cannot isolate the target because a different budget can change which orders fit. Repeat both runs on the same deposit.</p></details>
+</section>
+<section class="exercise"><h2>Audit a pair of reports</h2>
+<ol><li>Keep the EA version, input files and run log with each report. Write down the intended difference before looking at profit.</li>
+<li>Open the <a itemprop="citation" href="/gold-ea-mt5/#compare">MT5 report comparison</a>. Choose <strong>Import HTML</strong> on each side for a supported single-symbol XAUUSD test in USD. Set the extra cost to zero for the first pass.</li>
+<li>Compare the symbol suffix, period, initial deposit, leverage and history quality. The reader flags differences in fields it can read in both files. A blank field remains unknown.</li>
+<li>Check the contract size, lot step, server clock, sampling, spread and commissions against your own test records. Inspect the first unmatched order in the logs before attributing the difference to the setting.</li></ol>
+</section>
+<section><h2>Which drawdown belongs in the comparison?</h2>
+<p>Keep the original relative equity drawdown with each report. It can reflect losses while a position is open. The season tables measure drawdown at daily closes. A report importer cannot certify the build or reconstruct a missing equity path.</p>
+<p>Use the <a href="/research/profit-targets/">five-target exercise</a> for a controlled rule comparison. Matching a preset name alone does not establish a native MT5 result.</p></section>
+</article>
+<aside>
+<section><h2>Check the evidence</h2>
+<p><a href="/methodology/">GoldBots methodology</a><br>Session coverage, costs and the limits of historical simulations.</p>
+<p><a href="/aurum-orb-guard/">Aurum ORB Guard</a><br>Inspect the worst trade in a separate simulation. Its engine and dates differ from the season rankings. MT5 parity is unverified.</p>
+</section>
+<section><h2>More guides</h2><ul><li><a href="/research/breakout-vs-reversal/">Breakout vs reversal →</a></li><li><a href="/research/opening-range/">Opening range →</a></li><li><a href="/research/profit-targets/">Profit targets →</a></li><li><a href="/research/account-risk/">Account risk →</a></li><li><a href="/research/trading-costs/">Trading costs →</a></li><li><a href="/research/choosing-a-gold-ea/">Choosing a gold EA →</a></li></ul></section>
+</aside></div>
+<footer>GoldBots · Historical research and educational examples · No live trading</footer>
+</main></body></html>
