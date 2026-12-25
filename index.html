@@ -3,8 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090c12"><meta name="referrer" content="no-referrer">
 <link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — Find and Test Gold Trading Bots for Your Account</title>
-<meta name="description" content="Test 30 XAUUSD strategy presets against your virtual account size and risk limit. Compare filled and skipped trades, search EA listings and follow paper results."><meta property="og:title" content="GoldBots — Find and Test Gold Trading Bots for Your Account">
-<meta property="og:description" content="Test 30 XAUUSD strategy presets against your virtual account size and risk limit. Compare filled and skipped trades, search EA listings and follow paper results."><meta property="og:type" content="website">
+<meta name="description" content="Find a gold trading bot for your account. Search 3,258 MT4 and MT5 listings, replay XAUUSD strategies and check which trades fit your risk limit."><meta property="og:title" content="GoldBots — Find and Test Gold Trading Bots for Your Account">
+<meta property="og:description" content="Find a gold trading bot for your account. Search 3,258 MT4 and MT5 listings, replay XAUUSD strategies and check which trades fit your risk limit."><meta property="og:type" content="website">
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
@@ -67,30 +67,83 @@
 </main>
 <dialog id="dialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><section id="contents"></section></dialog>
 <div id="toast" role="status" hidden></div></div><div id="floor">
+<div id="home">
+<a class="homeSkip" href="#finder">Skip to bots</a>
+<header class="homeBar">
+<nav aria-label="Main">
+<a class="homeLogo" href="/" aria-label="GoldBots home"><img alt="" width="34" height="34" src="/mark.svg">Gold<span>Bots</span></a>
+<button id="homeToggle" type="button" aria-expanded="false" aria-controls="homeNav" hidden>
+<span>Menu</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 7h16"/><path d="M2 13h16"/></svg></button>
+<div id="homeNav">
+<a href="/presets/">Bot library</a><a href="/tier-list/">Rankings</a>
+<a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/lab/">Account lab</a><a href="/research/">Research</a>
+</div>
+<a class="homeNavPlay" href="/?play"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l4 1 11 11-3 3L4 7zM14 19l5-5m-2 3 4 4M14.5 8.5 19 4l2-1-1 4-3 3m-8 9-5-5m2 3-4 4m7-7-3 3"/></svg>Play duel</a>
+</nav>
+</header>
+<main id="homeMain">
+<section id="finder" tabindex="-1" aria-labelledby="finderTitle">
+<div class="homeArtwork" aria-hidden="true">
+<div class="homeHalo"></div><div class="homePilot"></div>
+</div>
+<div class="homeCopy">
+<h1 id="finderTitle">Find a gold bot <span>for your account.</span></h1>
+<p>Replay historical trades and see which ones fit your risk limit.</p>
+<div id="goldSearchBox"><a href="/presets/">Browse gold trading bots →</a></div>
+<div class="homeBrowse">
+<a class="allPresets" href="/presets/">2,100 setups</a><span aria-hidden="true"></span><a href="/experts/">3,258 EA listings</a>
+</div>
+</div>
+<a id="marketLink" href="/seasons/all-time/">
+<div><span class="homeSymbol">XAU/USD</span><strong id="homePrice">All seasons</strong></div>
+<svg width="88" height="32" viewBox="0 0 88 32" aria-hidden="true"><path id="homeLine" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></svg>
+<span id="homeTime">See historical results</span><span class="homeArrow" aria-hidden="true">↗</span>
+</a>
+</section>
+<section class="homePicks" aria-labelledby="homeFeatured">
+<div class="homeSection"><h2 id="homeFeatured">Featured bots</h2><a href="/presets/">View all <span aria-hidden="true">→</span></a></div>
+<div class="homeBots">
+<a class="guardSpot" href="/aurum-orb-guard/">
+<span class="homeFace face2" aria-hidden="true"></span><div><h3>Aurum ORB Guard</h3><span>Opening range breakout</span></div>
+<span class="homeTask">Optimize <span aria-hidden="true">↗</span></span></a>
+<a class="spectraSpot" href="/spectra/">
+<span class="homeFace face3" aria-hidden="true"></span><div><h3>Spectra</h3><span>15-minute gap reversal</span></div>
+<span class="homeTask">Replay <span aria-hidden="true">↗</span></span></a>
+<a class="midasSpot" href="/bots/midas/">
+<span class="homeFace face0" aria-hidden="true"></span><div><h3>Midas</h3><span>Opening range reversal</span></div>
+<span class="homeTask">Research record <span aria-hidden="true">↗</span></span></a>
+</div>
+</section>
+<section class="homeFit" aria-labelledby="fitTitle">
+<div><h2 id="fitTitle">Which trades fit?</h2>
+<p>Test 30 range presets on the same virtual account.</p></div>
+<form id="fitForm" autocomplete="off" hidden>
+<label>Deposit · USD<input inputmode="decimal" id="fitCash" value="1000" required maxlength="12"></label>
+<label>Risk per trade · %<input inputmode="decimal" id="fitRisk" value="0.25" required maxlength="10"></label>
+<label>Period<select id="fitPeriod"><option value="mtd">This month</option><option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="ytd">This year</option><option value="1y">1 year</option></select></label>
+<button type="submit">Check fit <span aria-hidden="true">→</span></button>
+<p id="fitEstimate" aria-live="polite"></p>
+</form>
+<noscript>With a $2.50 budget and 10 oz per lot, <a href="/research/midas-account-fit/">Midas filled 7 of 11 signals</a> and lost $7.97 in simulation on December 1–23, 2026.</noscript>
+</section>
+</main>
+<footer class="homeFooter">
+<div>
+<section><h2>Explore</h2><a href="/#book=live&amp;bot=midas">Paper dashboard</a><a href="/seasons/">Season winners</a><a href="/seasons/all-time/">All time results</a><a href="/?daily">Daily duel</a></section>
+<section><h2>Tools</h2><a href="/optimizer/">Optimizer</a><a href="/trade-history/">Trade history</a><a href="/studio/">Strategy studio</a><a href="/stress/">Stress test</a></section>
+<section><h2>Guides</h2><a href="/research/midas-account-fit/">Account fit</a><a href="/research/gold-ea-settings/">MT5 settings</a><a href="/gold-ea-mt5/">Trading costs</a><a href="/methodology/">Methodology</a></section>
+<section class="homeNote"><h2>GoldBots</h2><p>Historical simulations and paper trading. Results include losses. No live orders.</p><a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a></section>
+</div>
+</footer>
+</div>
+
+<div id="marketDesk" hidden>
 <header><nav>
 <a href="/" class="logo"><img alt="" src="/mark.svg" width="32" height="32">GOLD<em>BOTS</em></a>
 <a class="current" href="/optimizer/">Optimizer</a><a href="/tier-list/">Tier list</a>
 <a class="browseEA" href="/experts/">EA directory</a><a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a>
 <a id="goPlay" href="/?play">Play duel ↗</a></nav></header>
 <main>
-<section id="finder" aria-labelledby="finderTitle">
-<div class="findIntro"><div class="findLabel">XAUUSD &nbsp; / &nbsp; Strategy research</div>
-<h1 id="finderTitle">Which gold trading bots <em>fit your account?</em></h1>
-<p>Find a bot by name or test which trades your account could take.</p>
-<div id="goldSearchBox"></div>
-<div class="deskAdvisors"><a class="guardSpot" href="/aurum-orb-guard/"><span>▶</span><strong>Aurum ORB Guard</strong> <b>Backtest &amp; optimize ↗</b></a><a class="spectraSpot" href="/spectra/"><span>▶</span> Spectra <b>M15 · 1.24 ↗</b></a></div>
-<a class="allPresets" href="/presets/"><strong>All 2,100 setups</strong> <span>+ 3,258 EA listings ↗</span></a></div>
-<form id="fitForm" autocomplete="off">
-<div class="fitTop"><strong>Check account fit</strong><span>Historical simulation</span></div>
-<div class="fitFields">
-<label>Deposit · USD<input inputmode="decimal" id="fitCash" value="1000" required maxlength="12"></label>
-<label>Risk per trade · %<input inputmode="decimal" id="fitRisk" value="0.25" required maxlength="10"></label>
-<label>Period<select id="fitPeriod"><option value="mtd">This month</option><option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="ytd">This year</option><option value="1y">1 year</option></select></label>
-</div>
-<p id="fitEstimate" aria-live="polite"></p>
-<button type="submit">Check 30 range presets <span aria-hidden="true">→</span></button>
-</form>
-</section>
 <div class="deskTitle" id="marketTable" tabindex="-1">
 <div><h2>Gold bot <em>dashboard</em></h2>
 <p>Opening range · 30 presets <a class="moreEA" href="/experts/">3,258 external EA listings ↗</a></p></div>
@@ -149,8 +202,6 @@
 <p>Rank numbers follow overall return across all presets, even with filters or another sort. Presets without trades have no rank. Return is the percentage change in marked equity from $1,000. Drawdown measures the largest decline from a sampled equity peak. Time in trades includes the current position. Win rate uses completed trades. A dash means there is no observation. Lower drawdown, more trades and then the bot name break ties.</p>
 <p>Quote requests go to XAUS and the public sample archive on GitHub. Practice duels use fictional results and never affect these rankings. No broker account, executable upload or order connection. <a href="/gold-ea-mt5/">Compare costs →</a></p>
 </details>
-<section class="studyLinks"><h2>Explore the <em>evidence</em></h2>
-<p>Try 1,872 settings on one opening-range strategy, inspect the first affected trade or compare 30 presets on a fixed calendar. The tests use different cost and execution models.</p>
-<div><a href="/presets/">2,100 settings and 3,258 listings</a><a href="/spectra/">GoldBots Spectra</a><a href="/research/midas-account-fit/">Midas account fit</a><a href="/optimizer/">Strategy optimizer ↗</a><a href="/trade-history/">Analyze a trade history</a><a href="/optimizer/">Optimizer</a><a href="/seasons/all-time/">All-time results</a><a href="/research/">Research library</a><a href="/research/gold-ea-settings/">MT5 set files</a><a href="/methodology/">Methodology</a></div></section><footer><a href="/?daily">Daily practice duel</a> · <a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a> · <a href="/tier-list/">All profiles</a> · <a href="/art/OFL.txt">Type credits</a></footer>
-</main></div>
+<footer><a href="/?daily">Daily practice duel</a> · <a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a> · <a href="/tier-list/">All profiles</a> · <a href="/art/OFL.txt">Type credits</a></footer>
+</main></div></div>
 <noscript>Enable JavaScript for the market and duels or visit the <a href="/tier-list/">tier list</a>.</noscript></body></html>

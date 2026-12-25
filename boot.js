@@ -10,11 +10,15 @@
   var reason = document.getElementById('waitReason');
   var retry = document.getElementById('retry');
   var web = document.getElementById('webFallback');
-  if (window.goldMarketHome) desk.querySelector('main').prepend(recovery);
+  if (window.goldMarketHome) {
+    reason.textContent = 'Loading live tools…';
+    desk.querySelector('main').prepend(recovery);
+  }
   var waiting = setTimeout(function () { recovery.hidden = false; }, 3200);
   var stalled = setTimeout(function () {
-    reason.textContent = 'The duel hasn’t loaded. Retry here or open the web edition.';
-    retry.hidden = web.hidden = false;
+    reason.textContent = window.goldMarketHome ? 'Live tools are taking longer than usual. Retry or use the links below.' : 'The duel hasn’t loaded. Retry here or open the web edition.';
+    retry.hidden = false;
+    web.hidden = window.goldMarketHome;
   }, 8000);
   window.goldReady = function () {
     clearTimeout(waiting);

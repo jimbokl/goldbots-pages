@@ -364,10 +364,24 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     });
   }
 
-  function find(items, query) {
+  // The optimizer uses these exact keys. Never forward a general search term.
+  function setup(query) {
+    const risk=/^spectra-(25|50|100)$/.exec(query);
+    if(risk) return entry('GoldBots Spectra 1.24','research','/spectra/#risk='+risk[1],
+      'Tick replay','Historical simulation · '+(+risk[1]/100).toFixed(2)+'% risk');
+    const m=/^([1-9]\d{1,2})-(?:(?:8|11|14)-[2-5]-[24]-[01]|11-4-4-1-(?:larger|larger_stress|standard|strict|stress))$/.exec(query);
+    if(!m || +m[1]>200 || +m[1]%5) return;
+    return entry('Aurum ORB Guard', 'research', '/aurum-orb-guard/#v1='+query,
+      'Tick replay', 'Setup '+query+' · '+(+m[1]/100).toFixed(2)+'% risk');
+  }
+
+  function find(items, query, selected) {
+    const byId = /^#?([1-9]\d{0,6})$/.exec(query);
+    const exact = byId && items.find(item=>item.href==='/experts/#id='+byId[1]);
     const term = fold(query), tokens = term.split(' ');
     const hits = [];
     for (const item of items) {
+      if(item===exact){ hits.push({item, score:-1}); continue; }
       const name = item.folded;
       if (!tokens.every(token => name.includes(token))) continue;
       const score = item.key === query ? 0 : name === term ? 1 : name.startsWith(term) ? 2 :
@@ -379,7 +393,13 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       alphabet.compare(a.item.name, b.item.name));
     // Keep duplicate exact names reachable, including distinct MT4 and MT5 releases.
     const limit = Math.max(10, hits.filter(hit => hit.score <= 1).length);
-    return {total:hits.length, rows:hits.slice(0, limit).map(hit => hit.item)};
+    const rows = hits.slice(0,limit).map(hit=>hit.item);
+    // Hydration may replace all ten partial matches. Retain the explicitly selected
+    // preset so Enter still opens that bot, even if it is now outside the top ten.
+    const extra = selected && !rows.some(item=>item.href===selected) &&
+      hits.find(hit=>hit.item.href===selected);
+    if(extra) rows.push(extra.item);
+    return {total:hits.length, rows, extra:Boolean(extra)};
   }
 
   function add(parent, tag, cls, text) {
@@ -393,6 +413,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   // The host supplies its own preset roster. Remounting replaces the instance.
   function mount(root, bots = []) {
     instances.get(root)?.();
+    const home = root.id==='goldSearchBox';
     const id = 'gold-search-' + (++nextId);
     const box = document.createElement('div');
     box.className = 'goldSearch';
@@ -401,7 +422,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     add(field, 'i', 'gs-icon').setAttribute('aria-hidden', 'true');
     const input = add(field, 'input');
     input.type = 'text';
-    input.placeholder = 'Search for a bot by name';
+    input.placeholder = home ? 'Search by bot name or ID' : 'Search for a bot by name';
     input.autocomplete = 'off';
     input.autocapitalize = 'none';
     input.setAttribute('autocorrect', 'off');
@@ -409,7 +430,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     input.maxLength = 256;
     input.enterKeyHint = 'search';
     input.setAttribute('role', 'combobox');
-    input.setAttribute('aria-label', 'Search presets and expert advisors by name');
+    input.setAttribute('aria-label', home ? 'Search by bot name, directory ID or Aurum setup code' : 'Search presets and expert advisors by name');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-controls', id);
     input.setAttribute('aria-expanded', 'false');
@@ -460,9 +481,11 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       if (!open) return;
       const selected = keepSelection && list.children[active]?.getAttribute('href');
       const query = literal(input.value);
-      const catalog = query && root.id==='goldSearchBox' ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','M15 gap reversals · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...items] : items;
-      const {rows, total} = query ? find(catalog, query) : {rows:[], total:0};
-      exactPreset = ['preset','research'].includes(rows[0]?.type) && rows[0].key === query;
+      const catalog = query && home ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','Historical M15 simulation · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...items] : items;
+      const direct = home && setup(query);
+      const invalid = home && /^(?:spectra-\d+|\d+(?:-\d+){4}(?:-[a-z_]+)?)$/.test(query) && !direct;
+      const {rows, total, extra} = invalid ? {rows:[], total:0} : direct ? {rows:[direct], total:1} : query ? find(catalog, query, selected) : {rows:[], total:0};
+      exactPreset = Boolean(direct) || ['preset','research'].includes(rows[0]?.type) && rows[0].key === query;
       select(-1);
       list.replaceChildren();
       for (const [i, item] of rows.entries()) {
@@ -486,15 +509,17 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       list.scrollTop = 0;
       input.setAttribute('aria-expanded', String(!!rows.length));
       if (selected) select(rows.findIndex(row => row.href === selected));
-      const count = total > rows.length ? 'First ' + rows.length + ' of ' + number(total) + ' matches' :
+      const count = extra ? 'Selection retained · '+number(total)+' matches' : total > rows.length ? 'First ' + rows.length + ' of ' + number(total) + ' matches' :
         total === 1 ? '1 match' : number(total) + ' matches';
-      if (state === 'failed') {
+      if (invalid) {
+        status.textContent = 'Unknown setup code. Check the ID in the bot library.';
+      } else if (state === 'failed') {
         const offline = navigator.onLine === false ? 'Offline · ' : '';
-        status.textContent = offline + 'EA directory unavailable. ' + (query && !total ? 'No matching presets.' : 'Presets only.');
+        status.textContent = offline + 'EA directory unavailable. ' + (home ? 'Presets and tick studies only.' : query && !total ? 'No matching presets.' : 'Presets only.');
       } else if (state === 'loading') {
         status.textContent = 'Loading EA directory…' + (total ? ' ' + count + ' in presets.' : '');
       } else if (!query) {
-        status.textContent = presetCount + ' simulated presets · ' + number(items.length - presetCount) + ' untested listings';
+        status.textContent = (home ? '2 tick studies · ' : '') + presetCount + ' simulated presets · ' + number(items.length - presetCount) + ' untested listings';
       } else {
         status.textContent = total ? count + (total > rows.length ? ' · Refine the name' : '') :
           'No matches. Check the spelling or try a shorter name.';
@@ -599,11 +624,87 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   window.GoldSearch = {mount};
 })();
 
+// The landing view shares market observations with the desk, never a simulated fill.
+const GoldHome = (() => {
+  const get=id=>document.getElementById(id);
+  const scope=get('home'), toggle=get('homeToggle');
+  if(!scope || !toggle) return {show(){},quote(){}};
+  const narrow=matchMedia('(max-width:780px)');
+  const menuOpen=()=>toggle.getAttribute('aria-expanded')==='true';
+  function menu(visible) {
+    toggle.setAttribute('aria-expanded',String(visible));
+    toggle.setAttribute('aria-label',visible?'Close navigation':'Open navigation');
+  }
+  scope.classList.add('enhanced');
+  get('marketLink').href='/#book=live&bot=midas';
+  const midas=scope.querySelector('.midasSpot');
+  midas.href='/bots/midas/#settings';
+  midas.querySelector('.homeTask').firstChild.nodeValue='Test settings ';
+  menu(false);
+  toggle.hidden=false;
+  toggle.addEventListener('click',()=>menu(!menuOpen()));
+  document.addEventListener('click',e=>{
+    if(!menuOpen() || toggle.contains(e.target)) return;
+    if(!get('homeNav').contains(e.target) || e.target.closest('a')) menu(false);
+  });
+  document.addEventListener('focusin',e=>{
+    if(menuOpen() && !scope.querySelector('nav').contains(e.target)) menu(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented || scope.hidden || !window.goldMarketHome || e.isComposing) return;
+    if(e.key==='Escape' && menuOpen()) {
+      menu(false);
+      toggle.focus();
+    }
+  });
+  narrow.addEventListener?.('change',()=>menu(false));
+  const price=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+  const time=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',hour:'2-digit',
+    minute:'2-digit',timeZone:'UTC'});
+  const format=t=>time.format(t*1000).replace(',','')+' UTC';
+  function quote(observations,status,live){
+    const last=observations.at(-1), link=get('marketLink');
+    get('homePrice').textContent=last?price.format(last.p):'Unavailable';
+    get('homeTime').textContent=last?status+' · '+format(last.t):'Open dashboard';
+    get('homeTime').dataset.live=String(Boolean(live && last));
+    link.setAttribute('aria-label','Open paper dashboard. Indicative gold '+get('homePrice').textContent+
+      (last?' per ounce. '+status+' at '+format(last.t):''));
+    const points=observations.filter(q=>q.t>=last.t-48*3600);
+    const line=get('homeLine');
+    line.removeAttribute('d');
+    if(points.length<2) return;
+    const values=points.map(q=>q.p);
+    const low=Math.min(...values),range=Math.max(...values)-low;
+    const span=last.t-points[0].t;
+    if(!span) return;
+    // Keep actual observation times. Gaps are breaks, not straight-line moves.
+    const path=points.map(({t,p},i)=>{
+      const x=1+(t-points[0].t)/span*86,y=range?29-26*(p-low)/range:16;
+      return (i===0||t-points[i-1].t>900?'M':'L')+x.toFixed(2)+' '+y.toFixed(2);
+    }).join('');
+    line.setAttribute('d',path);
+  }
+  function show(desk){
+    menu(false);
+    if(scope.hidden===desk) return;
+    const hadFocus=(!desk?get('marketDesk'):scope).contains(document.activeElement);
+    scope.hidden=desk;
+    get('marketDesk').hidden=!desk;
+    if(desk || hadFocus) {
+      const title=desk?get('marketTable'):get('finder');
+      title.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  }
+  return {quote,show};
+})();
+
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
  window.GoldSearch.mount($('goldSearchBox'),bots);
  const fitForm=$('fitForm');
+ fitForm.hidden=false;
  const amount=(id,field,places,min,max)=>{
   const el=$(id),v=el.value.trim().replace(',','.');
   if(!/^(?:\d+|\d*\.\d+)$/.test(v)||(v.split('.')[1]?.length||0)>places||+v<min||+v>max){
@@ -671,13 +772,13 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
  if(gameTitle)changeHeading(gameTitle,'h2');
  function route(){
   const q=new URLSearchParams(location.hash.slice(1));
-  const finder=$('finder'),dashboardOnly=q.has('book')||q.has('bot');
-  if(finder.hidden!==dashboardOnly){
+  const dashboardOnly=q.has('book')||q.has('bot')||['#marketTable','#rankings','#focusBot','#deskHelp','#goldChart'].includes(location.hash);
+  if($('home')&&$('home').hidden!==dashboardOnly){
    const intro=$('finderTitle'),dashboard=$('marketTable').querySelector('h1,h2');
    // Demote first so the market has a single page title even on hash changes.
    changeHeading(dashboardOnly?intro:dashboard,'h2');
    changeHeading(dashboardOnly?dashboard:intro,'h1');
-   finder.hidden=dashboardOnly;
+   GoldHome.show(dashboardOnly);
   }
   book=Object.hasOwn(buttons,q.get('book'))?q.get('book'):'live';
   replay=book==='replay';historical=Object.hasOwn(periods,book);
@@ -826,7 +927,35 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   GoldChart.update(view,[],'Daily gold',true);
   panel(bot);table();
  }
+ function quoteState(){
+  const feed=merge(archive,recent),saved=feed.at(-1),at=now();
+  const price=spot&&(!saved||spot.t>=saved.t)?spot:saved;
+  const lastChange=price&&feed.slice().reverse().find(x=>x.p!==price.p);
+  const idle=!lastChange||price.t-lastChange.t>1200;
+  const connected=navigator.onLine!==false;
+  const fresh=connected&&providerOK&&price===spot&&spot&&at-spot.t<180;
+  const ticking=samplesOK&&saved&&at-saved.t<750;
+  const closed=marketClosed();
+  const current=Boolean(fresh&&ticking&&!idle&&!closed);
+  const status=!connected?'Offline':closed?'Paused':current?'Live':!spot?'Cached':idle?'Unchanged':!fresh?'Delayed':'Sample lag';
+  const view=feed.filter(q=>price&&q.t>=price.t-172800);
+  for(const q of quotes)if(!view.length||q.t>view.at(-1).t)view.push(q);
+  // Sampling drives paper decisions. Spot supersedes the last chart point
+  // on a timestamp tie, without rewriting the archived decision input.
+  if(price && view.at(-1)?.t===price.t)view[view.length-1]=price;
+  else if(price&&(!view.length||price.t>view.at(-1).t))view.push(price);
+  return {feed,view,current,ticking,closed,status};
+ }
+ function marketClosed(){
+  const day=new Date(),u=day.getUTCDay(),md=day.toISOString().slice(5,10);
+  return md==='12-25'||md==='01-01'||u===6||(u===0&&day.getUTCHours()<22)||(u===5&&day.getUTCHours()>=22);
+ }
  function display(){
+  if($('home')&&!$('home').hidden){
+   const {view,current,status}=quoteState();
+   GoldHome.quote(view,status,current);
+   return;
+  }
   if(!historical)$('whyDesk').hidden=true;
   $('deskFeed').hidden=historical;
   $('dailyQuote').hidden=!historical;
@@ -839,22 +968,12 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   leader(month);
   if(historical){showHistory(period);return}
   $('sortNote').textContent='Select a preset to inspect trades. Stars save it to this browser.';
-  const day=new Date(),u=day.getUTCDay(),md=day.toISOString().slice(5,10);
-  const closed=md==='12-25'||md==='01-01'||u===6||(u===0&&day.getUTCHours()<22)||(u===5&&day.getUTCHours()>=22);
-  const feed=merge(archive,recent);
-  const fresh=providerOK&&spot&&now()-spot.t<180;
-  const saved=feed.at(-1);
-  const price=spot&&(!saved||spot.t>=saved.t)?spot:saved;
-  const lastChange=price&&feed.slice().reverse().find(x=>x.p!==price.p);
-  const idle=!lastChange||price.t-lastChange.t>1200;
-  const ticking=samplesOK&&saved&&now()-saved.t<750;
-  const current=fresh&&ticking&&!idle&&!closed;
+  const {feed,view:recentView,current,ticking,closed,status}=quoteState();
   const after=monthStart();
   const data=replay?demo:feed.filter(x=>x.t>=after);
   all=GoldEngine.run(bots,data,!replay&&current?spot:null).map(b=>({...b,rate:b.trades?100*b.wins/b.trades:null}));
   const bot=all.find(b=>b.slug===selected);
-  const view=replay?demo:feed.filter(x=>price&&x.t>=price.t-172800);
-  if(!replay)for(const q of quotes)if(!view.length||q.t>view.at(-1).t)view.push(q);
+  const view=replay?demo:recentView;
   const end=view.at(-1);
   if(!end){
    $('spot').textContent=$('asof').textContent='—';
@@ -863,7 +982,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
    GoldChart.update([]);panel(bot);table();return;
   }
   const move=end.p-view[0].p;
-  $('fresh').textContent=replay?'Replay':closed?'Session paused':current?'Live':!spot?'Cached':idle?'Unchanged':!fresh?'Delayed':'Sample lag';
+  $('fresh').textContent=replay?'Replay':status==='Paused'?'Session paused':status;
   $('fresh').className=!replay&&current?'live':'';
   $('spot').textContent=usd(end.p);
   $('spotChange').className=color(move);
@@ -911,11 +1030,14 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     const row={p:j.spot_usd_oz,t:Date.parse(j.price_as_of)/1000};
     if(!validPrice(row)||j.xau?.currency!=='USD'||j.xau.unit!=='troy_oz'||j.source!=='xaus.com'||(spot&&spot.t>row.t))throw Error();
     spot=row;providerOK=!j.stale&&j.data_state?.status==='fresh'&&Math.abs(Date.parse(j.updated_at)/1000-now())<180;
-    if(!quotes.length||row.t>quotes.at(-1).t)quotes=[...quotes.slice(-239),row];
+    if(quotes.at(-1)?.t===row.t)quotes[quotes.length-1]=row;
+    else if(!quotes.length||row.t>quotes.at(-1).t)quotes=[...quotes.slice(-239),row];
    }).catch(()=>{nextQuote=now()+90}));
   }
   try{await Promise.all(work);if(work.length&&!document.hidden)display()}finally{refreshing=false}
  }
+ window.addEventListener('offline',()=>{providerOK=false;display()});
+ window.addEventListener('online',()=>{nextSamples=nextQuote=nextArchive=0;refresh()});
  route();refresh();setInterval(refresh,10000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){display();refresh()}});
 })();
