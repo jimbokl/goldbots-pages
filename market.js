@@ -660,9 +660,25 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
  const selectOptions=fields.map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join('');
  $('deskSort').innerHTML=selectOptions;
  $('deskModel').textContent='Each strategy records the first two, three or four hours from midnight in New York. A breakout follows a move outside this range. A reversal waits for a return inside. One attempt per session, on the next sample. The stop is the opposite edge or the excursion extreme, respectively. Winners are capped at the target. Losses can exceed $5. The five-minute books close remaining trades at 16:00 New York (13:00 on Dec 24). Historical seasons use half-hour samples and close at 15:30 (12:30 on Dec 24). Each trade includes $0.20 of illustrative round-trip friction. Fractional sizing, no margin or funding model. Missing observations can cancel an unresolved trade.';
+ function changeHeading(node,tag){
+  const heading=document.createElement(tag);
+  for(const attr of node.attributes)heading.setAttribute(attr.name,attr.value);
+  heading.append(...node.childNodes);
+  node.replaceWith(heading);
+ }
+ // The landing document also contains an inactive game. Its own routes skip desk.js.
+ const gameTitle=document.querySelector('#gameShell[hidden] h1');
+ if(gameTitle)changeHeading(gameTitle,'h2');
  function route(){
   const q=new URLSearchParams(location.hash.slice(1));
-  $('finder').hidden=q.has('book')||q.has('bot');
+  const finder=$('finder'),dashboardOnly=q.has('book')||q.has('bot');
+  if(finder.hidden!==dashboardOnly){
+   const intro=$('finderTitle'),dashboard=$('marketTable').querySelector('h1,h2');
+   // Demote first so the market has a single page title even on hash changes.
+   changeHeading(dashboardOnly?intro:dashboard,'h2');
+   changeHeading(dashboardOnly?dashboard:intro,'h1');
+   finder.hidden=dashboardOnly;
+  }
   book=Object.hasOwn(buttons,q.get('book'))?q.get('book'):'live';
   replay=book==='replay';historical=Object.hasOwn(periods,book);
   const id=q.get('bot');

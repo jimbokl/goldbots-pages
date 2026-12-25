@@ -1609,3 +1609,187 @@ details.labPassport {
   .labPassport .rp-actions {grid-template-columns:minmax(0,1fr)}
   .labPassport .rp-facts {font-size:14px;grid-template-columns:75px minmax(0,1fr)}
 }
+
+details.labCompound {
+  container:compound / inline-size;
+  --cp-edge:#304053;
+  --cp-muted:#bdcadd;
+  --cp-fixed:var(--gold,#ffca53);
+  --cp-reinvest:var(--cyan,#53e4fa);
+  padding:0 clamp(12px,2vw,20px);
+  font:15px/1.4 Body,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink,#f6f7fa);
+  overflow-wrap:anywhere;
+}
+.labCompound * {min-width:0;box-sizing:border-box}
+.labCompound summary {
+  cursor:pointer;
+  display:grid;
+  align-items:center;
+  gap:4px 12px;
+  min-height:44px;
+  list-style:none;
+  border-radius:8px;
+  touch-action:manipulation;
+}
+.labCompound summary::-webkit-details-marker {display:none}
+.labCompound :is(summary,button,select):focus-visible {
+  outline:2px solid #a6effa;
+  outline-offset:3px;
+}
+.labCompound summary::after {
+  content:"";
+  width:9px;
+  height:9px;
+  margin:0 4px 4px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+  color:var(--cp-fixed);
+  justify-self:end;
+}
+.labCompound[open]>.cp-head::after,.labCompound .cp-preset[open]>.cp-row::after {
+  margin:4px 4px 0;
+  transform:rotate(225deg);
+}
+.labCompound .cp-head {
+  grid-template-columns:auto 1fr auto;
+  padding:16px 0;
+}
+.labCompound .cp-head::after {grid-column:3;grid-row:1/3}
+.labCompound .cp-head>strong {
+  font:normal 24px/1.15 Race,Impact,sans-serif;
+  text-transform:uppercase;
+}
+.labCompound .cp-head .cp-label {
+  justify-self:start;
+  border:1px solid #2e5062;
+  border-radius:6px;
+  background:#132c36;
+  padding:2px 8px;
+  font-weight:bold;
+  color:#a1e7f2;
+}
+.labCompound .cp-basis {grid-column:1/3;color:var(--cp-muted)}
+.labCompound .cp-label,.labCompound .cp-count {font-size:13px;color:var(--cp-muted);display:block}
+.labCompound .cp-decimal {font-size:max(.9em,13px);white-space:nowrap}
+.labCompound .cp-note,.labCompound .cp-empty {margin:0 0 16px;color:var(--cp-muted);font-size:14px}
+.labCompound .cp-list {display:grid;gap:8px;margin-bottom:12px}
+.labCompound .cp-list>.cp-empty,.labCompound .cp-preset {
+  border-radius:10px;
+  background:#0b111b;
+  border:1px solid var(--cp-edge);
+  margin:0;
+}
+.labCompound .cp-list>.cp-empty {padding:16px}
+.labCompound .cp-preset {padding:0}
+.labCompound .cp-row {
+  grid-template-columns:1.35fr 1fr 1fr 1fr auto;
+  padding:12px 16px;
+}
+.labCompound .cp-head:hover>strong,.labCompound .cp-row:hover .cp-name>strong {color:#ffdc91}
+.labCompound .cp-row:hover,.labCompound .cp-preset[open]>.cp-row {background:#162230}
+.labCompound .cp-row:focus-visible {outline-offset:-3px}
+.labCompound .cp-row strong {font-size:clamp(16px,1.8cqi,21px);line-height:1.4}
+.labCompound .cp-row .cp-name strong {font-size:18px}
+.labCompound .cp-fixed strong,.labCompound .cp-table thead th:nth-child(2) {color:var(--cp-fixed)}
+.labCompound .cp-reinvested strong,.labCompound .cp-table thead th:last-child {color:var(--cp-reinvest)}
+.labCompound .cp-up strong {color:#83efbc}
+.labCompound .cp-down strong {color:#ff9f91}
+.labCompound .cp-inspector {
+  display:grid;
+  grid-template-columns:minmax(232px,1fr) 2fr;
+  gap:16px 32px;
+  padding:16px;
+  align-items:start;
+}
+.labCompound .cp-tools label {display:block;font-weight:bold}
+.labCompound .cp-tools select,.labCompound .cp-tools button {
+  display:block;
+  width:100%;
+  min-height:44px;
+  min-width:0;
+  border-radius:8px;
+  margin-top:8px;
+  border:1px solid #61748e;
+  color:inherit;
+  font:inherit;
+  font-size:16px;
+  padding:8px;
+  cursor:pointer;
+  background:#131d2b;
+}
+.labCompound .cp-tools button {width:auto;padding-inline:16px;color:#ffdc91;font-weight:bold}
+.labCompound .cp-tools :is(select,button):hover {border-color:var(--cp-fixed)}
+.labCompound .cp-status {color:var(--cp-muted);font-size:14px;margin:12px 0}
+.labCompound .cp-path:not(:empty) {margin:12px 0;padding-top:12px;border-top:1px solid var(--cp-edge)}
+.labCompound .cp-gap {display:flex;justify-content:space-between;align-items:baseline;gap:4px 8px;flex-wrap:wrap;font-size:14px}
+.labCompound .cp-path svg {display:block;width:100%;margin-top:4px}
+.labCompound .cp-path polyline {fill:none;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.labCompound .cp-path .cp-zero {stroke:var(--cp-muted);stroke-width:1;stroke-dasharray:4 4}
+.labCompound .cp-path .cp-line {stroke:var(--cp-reinvest)}
+.labCompound .cp-path .cp-marker {stroke:var(--cp-fixed)}
+.labCompound .cp-table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}
+.labCompound .cp-table :is(th,td) {text-align:right;padding:6px 10px;border-bottom:1px solid #253344}
+.labCompound .cp-table th:first-child {text-align:left;color:var(--cp-muted);font-weight:normal}
+.labCompound .cp-table tr:last-child td {font-weight:bold}
+.labCompound .cp-table .cp-changed {background:#142334}
+@container compound (max-width:740px) {
+  .labCompound .cp-inspector {grid-template-columns:1fr;padding:12px}
+  .labCompound .cp-row {grid-template-columns:repeat(3,1fr) auto;padding:12px;gap:8px}
+  .labCompound .cp-name {grid-column:1/4;display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
+  .labCompound .cp-row::after {grid-column:4;grid-row:1}
+}
+@container compound (max-width:500px) {
+  .labCompound .cp-head {grid-template-columns:1fr auto}
+  .labCompound .cp-head .cp-label,.labCompound .cp-basis {grid-column:1}
+  .labCompound .cp-head::after {grid-column:2;grid-row:1/3}
+  .labCompound .cp-row {grid-template-columns:1fr 1fr;align-items:start}
+  .labCompound .cp-row::after {grid-column:2;grid-row:1;margin-top:8px}
+  .labCompound .cp-name {grid-column:1/3;grid-row:1;padding-right:24px;display:block}
+  .labCompound .cp-row>span:last-child {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px 8px;
+    flex-wrap:wrap;
+    grid-column:1/3;
+    border-top:1px solid var(--cp-edge);
+    padding-top:8px;
+  }
+  .labCompound .cp-table {font-size:14px}
+  .labCompound .cp-table :is(th,td) {padding:6px 3px}
+  .labCompound .cp-table th:first-child {width:27%}
+}
+/* The model retains eight decimal places. Give those numbers a full half
+   row on narrow screens, while keeping native column and row headers. */
+@container compound (max-width:410px) {
+  .labCompound .cp-row:has(.cp-decimal) :is(.cp-fixed,.cp-reinvested) {
+    display:grid;
+    grid-column:1/3;
+    grid-template-columns:auto 1fr;
+    align-items:baseline;
+    gap:0 6px;
+  }
+  .labCompound .cp-row:has(.cp-decimal) :is(.cp-fixed,.cp-reinvested) strong {text-align:right}
+  .labCompound .cp-row:has(.cp-decimal) :is(.cp-fixed,.cp-reinvested) .cp-count {grid-column:1/3}
+  .labCompound .cp-table:has(.cp-decimal) :is(thead,tbody) {display:block}
+  .labCompound .cp-table:has(.cp-decimal) tr {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding:5px 4px;
+    border-bottom:1px solid var(--cp-edge);
+  }
+  .labCompound .cp-table:has(.cp-decimal) :is(th,td) {border:0;padding:0}
+  .labCompound .cp-table:has(.cp-decimal) th:first-child {width:auto;grid-column:1/3;font-size:13px}
+  .labCompound .cp-table:has(.cp-decimal) thead th:first-child {position:absolute;clip-path:inset(50%);height:1px}
+  .labCompound .cp-table td:has(.cp-decimal) {letter-spacing:-.02em;font-size:13px}
+  .labCompound .cp-table:has(.cp-decimal) :is(td:first-of-type,th:nth-child(2)) {text-align:left}
+}
+@media (forced-colors:active) {
+  .labCompound .cp-table .cp-changed td {font-weight:bold}
+  .labCompound :is(summary,button,select):focus-visible {outline-color:Highlight}
+  .labCompound .cp-path polyline {stroke:CanvasText}
+  .labCompound .cp-path .cp-marker {stroke:Highlight}
+}

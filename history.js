@@ -1,4 +1,380 @@
 (()=>{'use strict';
+// The parent mounts after confirmation and owns the report parser and its results.
+;(() => {
+  'use strict';
+  const mounts = new WeakMap();
+  const MiB = 1024 * 1024;
+  const sampleSize = 1024;
+  const one = 'Choose exactly one file. Drop a closed positions CSV or an MT5 tester HTML report.';
+  const next = 'Export a completed MT5 tester report or ask the owner for a closed positions CSV.';
+  const program = 'Advisor identity and results are unknown. Programs cannot be opened, run or optimized here. ';
+  const mismatch = 'This does not look like the selected history format. Renaming a binary or settings file cannot convert it. ';
+  const csvTypes = new Set(['text/csv', 'application/csv', 'application/vnd.ms-excel', 'text/tab-separated-values']);
+  const htmlTypes = new Set(['text/html', 'application/xhtml+xml']);
+
+  // Refuse programs, settings, archives and conflicting metadata before reading any bytes.
+  function classify(file) {
+    const name = file.name.normalize('NFKC').toLowerCase();
+    const type = file.type.split(';')[0].trim().toLowerCase();
+    if (/\.(ex[45])\b/.test(name)) return {error:'Compiled advisor (EX4/EX5). ' + program + next};
+    if (/\.(mq[45h])\b/.test(name)) return {error:'Advisor source (MQ4/MQ5/MQH). ' + program + next};
+    if (/\.(set|ini)\b/.test(name)) return {error:'Settings describe inputs. They contain no verified fills. ' + next};
+    if (/\.(exe|com|msi|dll|so|dylib|app|bat|cmd|ps1|sh|js|vbs|py|jar|bin|zip|7z|rar|gz|pdf|xls[xm]?)\b/.test(name) ||
+        /[\p{C}\/\\:]/u.test(name)) return {error:'Unsupported program, archive or file name. ' + next};
+    const csv = /\.csv$/i.test(file.name);
+    if (!csv && !/\.html?$/i.test(file.name)) return {error:'Unknown file type. ' + next};
+    if (type && type !== 'text/plain' && !(csv ? csvTypes : htmlTypes).has(type))
+      return {error:'The file type conflicts with its extension. Binary files are unsupported. ' + next};
+    if (!file.size) return {error:'This file is empty. ' + next};
+    const limit = csv ? 16 : 32;
+    if (file.size > limit * MiB)
+      return {error:(csv ? 'CSV' : 'HTML') + ' exceeds ' + limit + ' MiB. Export a shorter period with complete trades.'};
+    return {csv};
+  }
+
+  // Only test for a text header on an eligible report. Leave all rows, markup and
+  // reconciliation to the parent parser. A slice can end partway through a character.
+  async function historyHeader(file, csv) {
+    const bytes = new Uint8Array(await file.slice(0, sampleSize).arrayBuffer());
+    const little = (bytes[0] === 255 && bytes[1] === 254) || (!csv && bytes[1] === 0 && bytes[3] === 0);
+    const big = csv && bytes[0] === 254 && bytes[1] === 255;
+    const decoder = new TextDecoder(little ? 'utf-16le' : big ? 'utf-16be' : 'utf-8', {fatal:true});
+    let text;
+    try { text = decoder.decode(bytes, {stream:file.size > sampleSize}); }
+    catch { return false; }
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufeff]/.test(text)) return false;
+    if (!csv) {
+      const start = text.trimStart().replace(/^(?:<!--[\s\S]*?-->\s*)+/, '');
+      return /^<(?:!doctype\s+html|html)(?:\s|>)/i.test(start);
+    }
+    const lines = text.split(/\r\n?|\n/, 2);
+    const first = /^(?:Positions|"Positions")$/i.test(lines[0].trim()) ? lines[1] : lines[0];
+    return !!first && /^[ \t]*"? *(?:opened|closed|symbol|side|lots|profit|commission|swap|fee|stop_out|currency|time) *"? *(?:[,;\t])/i.test(first);
+  }
+
+  function mount(root, onFile, {onStart, onReject, onCancel} = {}) {
+    if (!(root instanceof HTMLElement) || typeof onFile !== 'function') return () => {};
+    mounts.get(root)?.();
+    const controller = new AbortController();
+    const {signal} = controller;
+    const box = document.createElement('div');
+    box.className = 'hi-intake';
+    const add = (parent, tag, cls, label) => {
+      const node = document.createElement(tag);
+      node.className = 'hi-' + cls;
+      if (label) node.textContent = label;
+      if (tag === 'button') node.type = 'button';
+      parent.append(node);
+      return node;
+    };
+    const choose = add(box, 'button', 'zone');
+    add(choose, 'span', 'icon', '↓').setAttribute('aria-hidden', 'true');
+    const labels = add(choose, 'span', 'copy');
+    add(labels, 'strong', 'title', 'Choose a file or drop it here');
+    add(labels, 'span', 'formats', 'Positions CSV ≤ 16 MiB · MT5 HTML ≤ 32 MiB');
+    const picker = add(box, 'input', 'file');
+    picker.type = 'file';
+    picker.accept = '.csv,.htm,.html';
+    picker.hidden = true;
+    add(box, 'div', 'privacy', 'Analyze positions or replay reported deals in this tab. No upload or saved copy.');
+    const message = add(box, 'div', 'message');
+    message.setAttribute('role', 'status');
+    message.setAttribute('aria-atomic', 'true');
+    const dismiss = add(box, 'button', 'dismiss', 'Reset selection');
+    dismiss.hidden = true;
+    root.append(box);
+
+    let revision = 0;
+    function enabled() {
+      return !signal.aborted && !box.closest('[hidden],[inert],[aria-disabled="true"]') &&
+        !choose.matches(':disabled') && !picker.matches(':disabled');
+    }
+    function reset() {
+      if (message.textContent.startsWith('Checking')) onCancel?.();
+      revision++;
+      picker.value = '';
+      delete box.dataset.drag;
+      message.textContent = '';
+      dismiss.hidden = true;
+    }
+    function reject(reason) {
+      if (onReject) {
+        message.textContent = '';
+        dismiss.hidden = true;
+        onReject(reason);
+        return;
+      }
+      message.textContent = reason;
+      dismiss.hidden = false;
+    }
+    async function select(files) {
+      const file = files?.length === 1 ? files[0] : null;
+      reset();
+      if (!enabled()) return;
+      onStart?.();
+      if (!(file instanceof File) || file.webkitRelativePath) return reject(one);
+      const {error, csv} = classify(file);
+      if (error) return reject(error);
+      const current = revision;
+      message.textContent = 'Checking the history format locally…';
+      dismiss.hidden = false;
+      try {
+        const valid = await historyHeader(file, csv);
+        if (current !== revision || !enabled()) return;
+        if (!valid) return reject(mismatch + next);
+        message.textContent = '';
+        dismiss.hidden = true;
+        await onFile(file);
+      } catch {
+        if (current === revision && enabled()) reject('This history could not be read locally. ' + next);
+      }
+    }
+
+    choose.addEventListener('click', () => {
+      if (!enabled()) return;
+      reset();
+      picker.click();
+    }, {signal});
+    picker.addEventListener('change', () => select(picker.files), {signal});
+    picker.addEventListener('cancel', reset, {signal});
+    dismiss.addEventListener('click', () => { reset(); choose.focus(); }, {signal});
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !dismiss.hidden) {
+        e.preventDefault();
+        reset();
+        choose.focus();
+      }
+    }, {signal});
+    for (const type of ['dragenter','dragover']) root.addEventListener(type, e => {
+      e.preventDefault();
+      const ok = enabled();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = ok ? 'copy' : 'none';
+      if (ok) box.dataset.drag = 'true';
+    }, {signal});
+    root.addEventListener('dragleave', e => {
+      if (!root.contains(e.relatedTarget)) delete box.dataset.drag;
+    }, {signal});
+    root.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      delete box.dataset.drag;
+      if (!enabled()) return;
+      const transfer = e.dataTransfer;
+      const items = transfer?.items;
+      if (items?.length && (items.length !== 1 || items[0].kind !== 'file' ||
+          items[0].webkitGetAsEntry?.()?.isDirectory)) return select(null);
+      select(transfer?.files);
+    }, {signal});
+    window.addEventListener('pagehide', reset, {signal});
+    function cleanup() {
+      if (signal.aborted) return;
+      controller.abort();
+      reset();
+      box.remove();
+      mounts.delete(root);
+    }
+    mounts.set(root, cleanup);
+    return cleanup;
+  }
+  window.HistoryIntake = {mount};
+})();
+
+;(() => {
+  'use strict';
+
+  const months = 'January February March April May June July August September October November December'.split(' ');
+  const dollars = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', signDisplay: 'exceptZero'});
+  const compact = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', signDisplay: 'exceptZero', notation: 'compact', maximumFractionDigits: 1
+  });
+  const money = cents => dollars.format(cents / 100);
+  const count = (n, label) => n.toLocaleString('en-US') + ' ' + label + (n === 1 ? '' : 's');
+  const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
+  const dayLabel = (month, day) => months[month.index].slice(0, 3) + ' ' + day.number;
+
+  // The parser encodes wall-clock fields in milliseconds. There is no timezone conversion.
+  function summarize(rows) {
+    const days = new Map();
+    for (const {closed, netCents} of rows) {
+      if (!Number.isSafeInteger(closed) || Math.abs(closed) > 8640000000000000 ||
+          !Number.isSafeInteger(netCents)) {
+        throw new TypeError('Expected closing times and complete net cents');
+      }
+      const key = Math.floor(closed / 86400000);
+      let day = days.get(key);
+      if (!day) {
+        day = {count: 0, net: 0};
+        days.set(key, day);
+      }
+      day.count++;
+      day.net += netCents;
+      if (!Number.isSafeInteger(day.net)) throw new RangeError('Daily net exceeds cent precision');
+    }
+
+    const years = new Map();
+    let active = 0, positive = 0, scale = 0;
+    for (const key of [...days.keys()].sort((a, b) => a - b)) {
+      const date = new Date(key * 86400000);
+      const year = date.getUTCFullYear(), index = date.getUTCMonth();
+      const day = days.get(key);
+      day.number = date.getUTCDate();
+      if (!years.has(year)) years.set(year, []);
+      const list = years.get(year);
+      let month = list.at(-1);
+      if (!month || month.index !== index) {
+        month = {index, year, days: [], net: 0, count: 0, best: day, ties: 0};
+        list.push(month);
+        active++;
+      }
+      month.days.push(day);
+      month.count += day.count;
+      month.net += day.net;
+      if (!Number.isSafeInteger(month.net)) throw new RangeError('Monthly net exceeds cent precision');
+      // Strict comparison keeps the earliest day when the largest signed totals tie.
+      if (day.net > month.best.net) {
+        month.best = day;
+        month.ties = 0;
+      }
+      if (day.net === month.best.net) month.ties++;
+    }
+    for (const list of years.values()) {
+      for (const month of list) {
+        if (month.net > 0) positive++;
+        scale = Math.max(scale, Math.abs(month.net));
+        if (!Number.isSafeInteger(month.net - month.best.net)) throw new RangeError('Remaining net exceeds cent precision');
+      }
+    }
+    return {years, active, positive, scale};
+  }
+
+  function add(parent, tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (cls) el.className = cls;
+    parent.append(el);
+    return el;
+  }
+
+  function amount(parent, net) {
+    add(parent, 'strong', money(net)).dataset.tone = tone(net);
+  }
+
+  function drilldown(panel, month) {
+    const {index, year, days, net, best, ties} = month;
+    const title = months[index] + ' ' + year;
+    const selected = dayLabel(month, best);
+    panel.replaceChildren();
+    const head = add(panel, 'div', null, 'hm-heading');
+    add(head, 'b', title);
+    amount(head, net);
+    add(panel, 'div', count(month.count, 'position') + ' · ' + count(days.length, 'closing day'), 'hm-meta');
+
+    if (days.length > 1) {
+      const compare = add(panel, 'div', null, 'hm-compare');
+      const full = add(compare, 'div', 'Best day · ' + selected);
+      amount(full, best.net);
+      add(full, 'small', count(best.count, 'position'));
+      const rest = add(compare, 'div', 'Without ' + selected);
+      amount(rest, net - best.net);
+      add(rest, 'small', count(month.count - best.count, 'position'));
+      const note = ties > 1 ? 'The earliest of ' + ties + ' tied days is removed. ' : '';
+      add(panel, 'div', note + 'Only that day’s closes are removed. All other positions stay fixed.', 'hm-note');
+    } else {
+      add(panel, 'div', 'Only one closing day. No other day remains for comparison.', 'hm-note');
+    }
+
+    const table = add(panel, 'table');
+    table.setAttribute('aria-label', 'Closing days in ' + title);
+    const labels = add(add(table, 'thead'), 'tr');
+    for (const label of ['Close date', 'Positions', 'Net (USD)']) add(labels, 'th', label).scope = 'col';
+    const body = add(table, 'tbody');
+    for (const day of days) {
+      const row = add(body, 'tr');
+      const date = add(row, 'th', dayLabel(month, day));
+      date.scope = 'row';
+      if (days.length > 1 && day === best) date.className = 'hm-best';
+      add(row, 'td', day.count.toLocaleString('en-US'));
+      amount(add(row, 'td'), day.net);
+    }
+  }
+
+  function render(root, {years, active, positive, scale}) {
+    if (!active) {
+      const empty = add(root, 'div', 'No closing dates in this history.', 'hMonths');
+      return () => empty.remove();
+    }
+    const box = add(root, 'details', null, 'hMonths');
+    const summary = add(box, 'summary', 'Monthly net');
+    add(summary, 'span', count(active, 'month') + ' · ' + positive + ' positive');
+
+    const layout = add(box, 'div', null, 'hm-layout');
+    const overview = add(layout, 'div');
+    const tools = add(overview, 'div', null, 'hm-tools');
+    const keys = [...years.keys()].reverse();
+    const year = add(tools, 'select');
+    year.setAttribute('aria-label', 'Closing year');
+    for (const key of keys) add(year, 'option', key).value = key;
+    year.disabled = keys.length === 1;
+    add(tools, 'span', 'File clock · Only reported closing dates appear.');
+    const grid = add(overview, 'div', null, 'hm-grid');
+    grid.setAttribute('role', 'group');
+    if (active > 1) add(overview, 'div', 'Stronger color means a larger gain or loss across the file.', 'hm-note');
+    const status = add(box, 'div', null, 'hm-sr');
+    status.setAttribute('role', 'status');
+    const panel = add(layout, 'div', null, 'hm-panel');
+
+    function choose(i) {
+      const month = years.get(Number(year.value))[i];
+      for (const button of grid.children) button.setAttribute('aria-pressed', String(button === grid.children[i]));
+      drilldown(panel, month);
+      const remaining = month.days.length > 1 ? ' Without the best day, ' + money(month.net - month.best.net) + '.' : ' Only one closing day.';
+      status.textContent = months[month.index] + ' ' + month.year + ', ' + money(month.net) + ' net, ' +
+        count(month.count, 'position') + '.' + remaining;
+    }
+
+    function showYear() {
+      const list = years.get(Number(year.value));
+      grid.replaceChildren();
+      grid.setAttribute('aria-label', 'Choose a closing month in ' + year.value);
+      for (const month of list) {
+        const {net, index} = month;
+        const label = months[index] + ' ' + month.year + ', ' + money(net) + ' net, ' +
+          count(month.count, 'position') + ', ' + count(month.days.length, 'closing day');
+        const button = add(grid, 'button', months[index].slice(0, 3));
+        button.type = 'button';
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.dataset.tone = tone(net);
+        button.dataset.heat = net ? Math.ceil(4 * Math.sqrt(Math.abs(net) / scale)) : 0;
+        add(button, 'b', Math.abs(net) < 100000 ? money(net) : '≈' + compact.format(net / 100));
+      }
+      choose(list.length - 1);
+    }
+
+    year.onchange = showYear;
+    grid.onclick = event => {
+      const button = event.target.closest('button');
+      if (button) choose([...grid.children].indexOf(button));
+    };
+    showYear();
+    return () => {
+      year.onchange = null;
+      grid.onclick = null;
+      years.clear();
+      for (const node of [year, grid, status, panel]) node.replaceChildren();
+      box.replaceChildren();
+      box.remove();
+    };
+  }
+
+  function mount(root, rows) {
+    root.replaceChildren();
+    return render(root, summarize(rows));
+  }
+
+  window.HistoryMonths = Object.freeze({mount});
+})();
+
 const parsePositions=(()=>{
 // One closed XAUUSD position per record. The caller must confirm a USD account.
 const errors = {
@@ -1209,18 +1585,42 @@ function duration(ms){
   const unit=ms>=86400000?'d':ms>=3600000?'h':ms>=60000?'m':'s';
   return +(ms/({d:86400000,h:3600000,m:60000,s:1000})[unit]).toFixed(2)+' '+unit;
 }
-let cancel,revision=0;
+let cancel,disposeMonths,removeIntake,revision=0;
+const fallback=$('hDrop').cloneNode(true);
+function picker(){
+  removeIntake?.();removeIntake=null;
+  const root=$('hDrop');
+  const enabled=$('hConfirm').checked;
+  $('hPrivate').hidden=enabled;
+  if(!enabled){
+    root.replaceChildren(...fallback.cloneNode(true).children);
+    return;
+  }
+  root.replaceChildren();
+  removeIntake=window.HistoryIntake.mount(root,acceptFile,{
+    onStart(){
+      clear();
+      $('hClear').hidden=false;
+      $('hStatus').textContent='Checking this file locally…';
+    },
+    onReject(reason){clear();status(reason,true)},
+    onCancel:clear
+  });
+  root.querySelector('.hi-zone').id='hOpen';
+  root.querySelector('.hi-file').id='hFile';
+}
 function clear(){
   revision++;
   cancel?.();cancel=null;
-  $('hFile').value='';
+  disposeMonths?.();disposeMonths=null;
+  if($('hFile'))$('hFile').value='';
   $('hClear').hidden=true;
   $('hBody').hidden=$('hResult').hidden=true;
   for(const name of ['hStatus','hPair','hSource','hTitle','hImpact','hStats','hTimeline','hNet','hAnswer'])$(name).replaceChildren();
   $('hStatus').className='';
 }
 function forget(){
-  clear();$('hConfirm').checked=false;$('hOpen').disabled=true;
+  clear();$('hConfirm').checked=false;picker();
 }
 function status(text,bad=false){
   $('hStatus').textContent=text;
@@ -1235,6 +1635,7 @@ function results(rows){
   const p=profile(rows);
   if(!p.count||p.netCents===null)throw Error('Missing complete history');
   $('hBody').hidden=false;
+  disposeMonths=window.HistoryMonths.mount($('hMonths'),rows);
   $('hNet').textContent=money(p.netCents)+' net';
   $('hNet').dataset.tone=tone(p.netCents);
   const omit=p.days>1?p.afterBestDayCents:null;
@@ -1290,14 +1691,11 @@ $('hDownload').onclick=()=>{
   a.download='goldbots-synthetic-positions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('hConfirm').onchange=()=>{
-  $('hOpen').disabled=!$('hConfirm').checked;
-  if($('hOpen').disabled)clear();
+  if(!$('hConfirm').checked)clear();
+  picker();
 };
-$('hOpen').onclick=()=>{if($('hConfirm').checked)$('hFile').click()};
-$('hFile').onchange=async()=>{
-  const file=$('hFile').files[0];
+async function acceptFile(file){
   if(!file||!$('hConfirm').checked)return;
-  clear();
   const version=revision;
   const html=/\.html?$/i.test(file.name);
   if(!html&&!/\.csv$/i.test(file.name)){
@@ -1313,9 +1711,10 @@ $('hFile').onchange=async()=>{
     if(version!==revision)return;
     clear();
     status((['PositionCSVError','MT5ReportError'].includes(error.name)?error.message:'Could not reconcile this file.')+' Check the format guide below. No previous results were kept.',true);
-    $('hFormat').open=true;
+    $('hFormat').open=!html;
+    $('hReportFormat').open=html;
   }
-};
+}
 window.addEventListener('pagehide',forget);
 forget();
 })();

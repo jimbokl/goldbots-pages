@@ -49,7 +49,7 @@ jobs:
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
-              'lab/index.html': 24576, 'lab.js': 131072, 'lab.css': 81920,
+              'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
               'aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
@@ -73,11 +73,11 @@ jobs:
           archive += ['/research/gold-ea-settings/']
           guides = ['/research/'] + [f'/research/{s}/' for s in (
               'account-risk','breakout-vs-reversal','opening-range','profit-targets',
-              'mt5-backtesting','trading-costs','choosing-a-gold-ea')]
+              'gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
           limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
           limits.update({'permalinks.css':24576, 'discovery.css':24576})
-          limits.update({'trade-history/index.html':12288, 'history.js':73728, 'history.css':24576})
-          require(len(limits) == 121, 'Incorrect public file count')
+          limits.update({'trade-history/index.html':12288, 'history.js':81920, 'history.css':24576})
+          require(len(limits) == 124, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -112,6 +112,7 @@ jobs:
                       # The XML and SVG namespace identifiers are not network requests.
                       text = re.sub(r'xmlns="http://www\.(?:w3.org/2000/svg|sitemaps.org/schemas/sitemap/0.9)"', '', text)
                       text = text.replace("createElementNS('http://www.w3.org/2000/svg',", '')
+                      text = text.replace('createElementNS("http://www.w3.org/2000/svg","svg")', '')
                       for url in ('https://xaus.com/api/v1/spot?compact=1','https://xaus.com/api/v1/intraday?symbol=xau&hours=48','https://xaus.com/api/"'):
                           text = text.replace(url, '')
                       require(not re.search(r'http:|file:/{2}|/(?:Users|Volumes|private|api|\.local)/', text, re.I),
@@ -120,7 +121,7 @@ jobs:
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
           total = sum(map(len, assets.values()))
-          require(total <= 7 * 1024**2, 'Release exceeds 7 MiB')
+          require(total <= 7424 * 1024, 'Release exceeds 7.25 MiB')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)

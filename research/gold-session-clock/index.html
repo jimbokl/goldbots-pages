@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XAUUSD session clock · New York to UTC in 2025–26 | GoldBots</title>
+<meta name="description" content="Convert New York time to UTC for 40 corrected gold sessions in 2025 and 2026. See how a one-hour error changed two monthly XAUUSD backtest leaders.">
+<link rel="canonical" href="https://goldbots.online/research/gold-session-clock/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/gold-session-clock/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/gold-session-clock/" aria-current="page"><span itemprop="name">Gold session clock</span></a><meta itemprop="position" content="3"></li>
+</ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>XAUUSD · Clock v2 · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">Gold session clock <br><em>New York to UTC</em></h1>
+<p class="answer" itemprop="description">New York midnight fell at <strong>04:00 UTC</strong> on all 40 corrected dates and <strong>05:00 UTC</strong> during standard time. A one-hour error changed the March and October 2026 leaders in the GoldBots XAUUSD backtest.</p></div>
+<div itemprop="articleBody">
+<section id="times">
+<h2>Check the UTC times</h2>
+<p>GoldBots samples 32 prices at half-hour intervals from 00:00 through 15:30 New York time in a regular session. The four-hour rule first checks for a breakout at 04:00.</p>
+<table><caption>Simulated sessions · Weekdays only. Single dates show unchanged sessions for comparison.</caption>
+<thead><tr><th scope="col">New York date</th><th scope="col">00:00 NY<small>in UTC</small></th><th scope="col">04:00 NY<small>in UTC</small></th><th scope="col">15:30 NY<small>in UTC</small></th></tr></thead>
+<tbody>
+<tr><th scope="row">7 Mar 2025<small>Unchanged</small></th><td><strong>05:00</strong></td><td>09:00</td><td>20:30</td></tr>
+<tr><th scope="row">10–28 Mar 2025<small>15 corrected</small></th><td><strong>04:00</strong></td><td>08:00</td><td>19:30</td></tr>
+<tr><th scope="row">27–31 Oct 2025<small>5 corrected</small></th><td><strong>04:00</strong></td><td>08:00</td><td>19:30</td></tr>
+<tr><th scope="row">3 Nov 2025<small>Unchanged</small></th><td><strong>05:00</strong></td><td>09:00</td><td>20:30</td></tr>
+<tr><th scope="row">6 Mar 2026<small>Unchanged</small></th><td><strong>05:00</strong></td><td>09:00</td><td>20:30</td></tr>
+<tr><th scope="row">9–27 Mar 2026<small>15 corrected</small></th><td><strong>04:00</strong></td><td>08:00</td><td>19:30</td></tr>
+<tr><th scope="row">26–30 Oct 2026<small>5 corrected</small></th><td><strong>04:00</strong></td><td>08:00</td><td>19:30</td></tr>
+<tr><th scope="row">2 Nov 2026<small>Unchanged</small></th><td><strong>05:00</strong></td><td>09:00</td><td>20:30</td></tr>
+</tbody></table>
+<p>For a New York time on these dates, add four hours during daylight time (EDT) or five during standard time (EST). To go from UTC to New York, subtract the same amount.</p>
+</section>
+<section class="exercise" id="example">
+<h2>Check a four-hour range</h2>
+<p>Take Monday, <strong>26 October 2026</strong>. New York was on daylight time. Starting at 04:00 UTC, count eight half-hour opens. The last one in the range is 07:30 UTC.</p>
+<p class="calculation">08:00 UTC − 4 hours = 04:00 New York</p>
+<p>At 08:00 UTC the first price outside that range can signal a breakout. The earliest simulated entry is one sample later, at 08:30 UTC. Including the signal price in the range would change the boundary you test against.</p>
+<details><summary>What if my first bar opens at 05:00 UTC?</summary>
+<p>That is 01:00 in New York on 26 October. You miss 04:00 and 04:30 UTC and include 08:00 and 08:30 UTC instead. A week later, on 2 November, 05:00 UTC is midnight in New York. The same start time fits only the second date.</p></details>
+</section>
+<section id="correction">
+<h2>Where did the hour go?</h2>
+<p>The original import assumed the source clock was seven hours ahead of New York. A comparison with independent hourly UTC bids showed that the prices selected on <a itemprop="citation" href="/seasons/all-time/#sessions">40 marked weekdays</a> were one hour late.</p>
+<p>For those dates, <a itemprop="citation" href="/methodology/#clock">Clock v2</a> maps 06:00 on the source clock to 00:00 in New York (04:00 UTC). It kept the session labels and moved the source window from 07:00–22:30 to 06:00–21:30. That restored two opening observations per day and dropped two late ones, 80 of each in total.</p>
+<p>The other 449 sessions stayed unchanged. For example, the model also used 04:00 UTC on <a href="/seasons/2026/03/#sessions">30 March 2026</a>, a date outside the correction. Daylight time alone cannot identify a bad import. The seven-hour assumption for the other dates from that source remains unverified.</p>
+</section>
+<section id="months">
+<h2>Which monthly leaders changed?</h2>
+<p>In March and October 2026 a different preset took first place. <strong>All 30 presets lost money in both corrected months.</strong> In the two affected months of 2025 the leader stayed the same and its net improved.</p>
+<table><caption>Top simulated net after costs in each run, in US dollars. Select a month to inspect all 30 corrected results.</caption>
+<thead><tr><th scope="col">Month</th><th scope="col">Original</th><th scope="col">Clock v2</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a itemprop="citation" href="/seasons/2025/03/#rankings">Mar 2025</a><small>15 of 21 corrected</small></th><td><span class="positive">+$19.48</span><small>Reversal 2h 3R</small></td><td><span class="positive">+$44.87</span><small>Reversal 2h 3R</small></td></tr>
+<tr><th scope="row"><a itemprop="citation" href="/seasons/2025/10/#rankings">Oct 2025</a><small>5 of 21 corrected</small></th><td><span class="positive">+$27.91</span><small>Breakout 4h 1.5R</small></td><td><span class="positive">+$33.82</span><small>Breakout 4h 1.5R</small></td></tr>
+<tr><th scope="row"><a itemprop="citation" href="/seasons/2026/03/#rankings">Mar 2026</a><small>15 of 22 corrected</small></th><td><span class="negative">−$7.99</span><small>Breakout 3h 1R</small></td><td><span class="negative">−$10.39</span><small>Breakout 4h 1.5R</small></td></tr>
+<tr><th scope="row"><a itemprop="citation" href="/seasons/2026/10/#rankings">Oct 2026</a><small>5 of 22 corrected</small></th><td><span class="positive">+$5.66</span><small>Breakout 2h 1R</small></td><td><span class="negative">−$10.00</span><small>Breakout 4h 2.5R</small></td></tr>
+</tbody></table>
+<p>When leaders change, the two amounts describe different rules. Follow just <strong>Breakout 2h 1R</strong> in October 2026. It went from first at +$5.66 to second at −$11.16. Both runs closed 21 trades. Matching trade counts can hide a timing error.</p>
+</section>
+<section id="same-rule">
+<h2>Hold the preset fixed</h2>
+<p><a itemprop="citation" href="/seasons/all-time/#rankings">Breakout 4h 3R</a> ranked first across the full sample on both clocks. Its loss grew by <strong>$39.32</strong>. Nine of the 30 presets changed rank overall.</p>
+<table><caption>Breakout 4h 3R · 489 sessions from 2 January 2025 through 23 December 2026. The 2026 result is partial.</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Original</th><th scope="col">Clock v2</th></tr></thead>
+<tbody>
+<tr><th scope="row">2025 net</th><td class="negative">−$80.94</td><td class="negative">−$132.66</td></tr>
+<tr><th scope="row">2026 net</th><td class="positive">+$75.32</td><td class="positive">+$87.72</td></tr>
+<tr><th scope="row">Combined net</th><td class="negative">−$5.62</td><td class="negative">−$44.94</td></tr>
+<tr><th scope="row">Closed trades</th><td>481</td><td>483</td></tr>
+<tr><th scope="row">Max daily drawdown</th><td>17.08%</td><td>21.96%</td></tr>
+</tbody></table>
+<p>Maximum drawdown at daily closes rose by 4.88 percentage points. Losses within a day can be larger. See <a itemprop="citation" href="/methodology/#returns">how the daily equity line is measured</a>.</p>
+</section>
+<section class="method">
+<h2>Before comparing an MT5 export</h2>
+<p>Confirm the timestamp zone for each test date and whether bars carry their opening or closing time. Convert the first bar, the first possible signal and the last sample to UTC. If the time zone is unknown or the opening bars are missing, leave the comparison unresolved.</p>
+<p>Both runs use the <a itemprop="citation" href="/methodology/">GoldBots methodology</a> with a fresh virtual $1,000 per month, $5 planned stop risk and an illustrative $0.20 round-trip cost. A 3R target means three times the planned risk. Net dollars add across months without compounding. This historical simulation cannot verify MT5 fills or live returns.</p>
+</section>
+</div></article>
+<aside>
+<section><h2>On this page</h2><ul>
+<li><a href="#times">UTC conversion table</a></li>
+<li><a href="#example">Check eight opens</a></li>
+<li><a href="#correction">The one-hour shift</a></li>
+<li><a href="#months">Monthly leaders</a></li>
+<li><a href="#same-rule">Same preset, both clocks</a></li>
+</ul></section>
+<section><h2>Open the rankings</h2>
+<p><a href="/tier-list/#period=2026-03">March 2026 →</a><br>15 of 22 dates corrected. 27 presets changed rank.</p>
+<p><a href="/tier-list/#period=2026-10">October 2026 →</a><br>5 of 22 dates corrected. 22 presets changed rank.</p>
+</section>
+<section><h2>Related checks</h2><ul>
+<li><a href="/research/opening-range/">Compare opening ranges →</a></li>
+<li><a href="/research/mt5-tester-checklist/">Reproduce an MT5 test →</a></li>
+</ul></section>
+</aside></div>
+<footer>GoldBots · XAUUSD historical simulation · 2025–26</footer>
+</main></body></html>

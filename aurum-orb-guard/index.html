@@ -51,6 +51,7 @@
 </form>
 </div>
 
+<p id="tradeNotice" role="status"></p>
 <p id="note"></p>
 <div class="metrics">
 <div><small>Net P&amp;L</small><b id="total"></b></div><div><small>Return</small><b id="return"></b></div>
@@ -63,12 +64,20 @@
 <section id="optimizer" tabindex="-1">
 <div class="gsummary"><h2>Parameter optimizer</h2><span>2025 selection → 2026 check</span></div>
 <p>Choose a rule on May–December 2025 only. Every January–April 2026 check starts again at $1,000. Full replays carry the balance across January. All three are retrospective tests. These dates have already been studied.</p>
-<form id="gsearch"><label>Rank by<select id="gobjective"><option value="net">Net profit</option><option value="ratio">Profit / drawdown</option><option value="dd">Lowest drawdown</option></select></label>
+<form id="gsearch" autocomplete="off"><label>Rank by<select id="gobjective"><option value="net">Net profit</option><option value="ratio">Profit / drawdown</option><option value="dd">Lowest drawdown</option></select></label>
 <label>Max tick drawdown<select id="gcap"><option value="10">10%</option><option value="5">5%</option><option value="3">3%</option><option value="2">2%</option><option value="1">1%</option></select></label>
 <label>Min trades<select id="gmin"><option>20</option><option>25</option><option>30</option><option>33</option></select></label>
 <label>Risk per trade<select id="gkeep"><option value="">Original 144</option><option value="all">All 1,872</option><option value="25">0.25%</option><option value="50">0.50%</option><option value="75">0.75%</option></select></label>
 <button type="submit" class="sun">Optimize →</button></form>
+<div class="gResearchBar">
 <p id="granking" role="status">Choose the original 144, all 1,872 or one risk level with 48 settings. Only profitable training runs that pass your limits can qualify.</p>
+<button id="gcopyResearch" type="button" disabled>Copy research link</button>
+</div>
+<p id="gresearchShare" role="status"></p>
+<details id="gexcluded" hidden><summary id="greason"></summary>
+<div id="gcounts"></div>
+<p>Each test counts once, under its first failed rule. A setup can miss several limits. The full search contains 1,872 historical tick simulations and zero native MT5 verifications. No limit changes automatically.</p>
+</details>
 <div id="gsky"></div>
 
 <div id="gtray"></div>
@@ -81,6 +90,7 @@
 </section>
 <div id="monte" tabindex="-1"></div>
 
+<div id="gneighbors"></div>
 <div class="panes" id="diagnostics" tabindex="-1"><section>
 <div class="line"><h2>Realized balance</h2><span id="position"></span></div>
 <div class="line"><span id="balance"></span><span id="days"></span></div>
@@ -96,6 +106,7 @@
 <section id="ticket" aria-label="Selected trade">
 <div class="line"><span id="trade"></span><span id="net"></span></div>
 <div id="reason"></div><div id="clock"></div>
+<button id="tradeLink" type="button">Copy trade link</button><span id="tradeShare" role="status"></span>
 <div id="details"><dl id="fields"></dl>
 <small>Floating net P&amp;L · USD</small>
 <canvas id="path" role="img"></canvas><div id="extent"></div></div>

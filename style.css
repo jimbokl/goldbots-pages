@@ -131,14 +131,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 /* Preserve the header's existing responsive visibility and current-page underline. */
 body:has(.studio-grid, main.learn, #directory, #leaders, #stressReport) > header nav a:not(.current),
 #gameShell header nav a:not(.current), body[data-mode="telegram"] header nav a:not(.current),
-#how, #mine, #method, #controls button { min-height: 44px; align-content: center; }
+#how, #mine, .footnote > button#method, #controls button { min-height: 44px; align-content: center; }
 #controls #speed, #dialog .close { min-width: 44px; }
 #workshop .label b, #intro .label b { color: #a1afc2; }
 
 @media (max-width: 740px) {
   #intro .label { min-height: 27px; padding-right: 40px; }
   #invite { width: 44px; height: 44px; top: -10px; right: -4px; }
-  #method { margin-top: -12px; }
+  .footnote > button#method { margin-top: -12px; }
   .hall .hallLinks { row-gap: 4px; }
 }
 @media (max-width: 740px) and (max-height: 670px) {
@@ -171,6 +171,57 @@ body:has(.studio-grid, main.learn, #directory, #leaders, #stressReport) > header
   min-height: 36px;
 }
 #screenTable button { padding-inline: 8px; }
+
+/* Preserve the title's size as it switches from section to page heading. */
+#floor #marketTable h1 { font-size: clamp(26px, 3vw, 34px); }
+#floor :is(#moreDesk, #switchHistory) { min-height: 44px; }
+
+@media (max-width: 610px) {
+  .laboratory .labHeading > div:first-child { display: contents; }
+  .laboratory .labHeading .label {
+    display: flex;
+    flex-basis: 100%;
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .laboratory .labHeading { padding-block: 8px; }
+}
+
+/* Keep the actual terms supplied by each replay with its controls. */
+@media (max-width: 640px) and (min-height: 480px) and (max-height: 740px) {
+  dialog.playbackDialog[open]:has(.gbTheater) {
+    --bar-height: 46px;
+    padding-top: 0;
+  }
+  .playbackDialog:has(.gbTheater) .playbackBar {
+    top: 0;
+    min-height: var(--bar-height);
+    padding-block: 4px;
+  }
+  dialog.playbackDialog:has(.gbTheater) .playbackTerms {
+    order: 0;
+    position: sticky;
+    top: var(--bar-height);
+    z-index: 3;
+    margin: 0;
+    padding-bottom: 5px;
+    line-height: 1.25;
+    background: inherit;
+  }
+}
+
+/* Leave the quote and equity visible above the chart even at the end of the scroll. */
+@media (max-width: 640px) and (min-height: 480px) and (max-height: 620px) {
+  dialog.playbackDialog:has(.gbTheater), dialog.playbackDialog .gbTheater { padding-bottom: 4px; }
+  dialog.playbackDialog:has(.gbTheater) .playbackTerms { min-height: calc(3lh + 5px); align-content: center; }
+  dialog.playbackDialog .gbTheater .gbTNumbers { row-gap: 2px; padding-block: 3px 1px; }
+  dialog.playbackDialog .gbTNumbers b { margin-top: 0; }
+  dialog.playbackDialog .gbTheater .gbTGraph { height: clamp(138px, 100dvh - 428px, 154px); }
+  dialog.playbackDialog .gbTheater .gbTTicket { row-gap: 3px; padding-block: 4px; }
+  dialog.playbackDialog .gbTheater .gbTGuide { padding-top: 2px; row-gap: 0; line-height: 1.2; }
+  dialog.playbackDialog:has(.gbTheater) .playbackDates { margin-top: 4px; line-height: 1.2; font-size: 12px; }
+}
 
 .studyLinks{margin:24px auto 16px;padding:18px;border:1px solid #2c3949;border-radius:14px;background:#101721;color:#ebf3fc}
 .studyLinks p{font:16px/1.5 Body,system-ui;color:#b9c9de;max-width:81ch;margin:9px 0}

@@ -18,12 +18,12 @@
 <button class="hGhost" id="example">Explore a sample</button>
 </div>
 <section id="hPick"><h2>Read a trading history</h2>
-<p>Closed positions CSV up to 16 MiB or a supported MT5 Strategy Tester HTML report up to 32 MiB.</p>
+<p>Confirm the report scope before opening a file.</p>
 <label><input id="hConfirm" type="checkbox" autocomplete="off">One strategy, USD amounts and one source clock</label>
-<button id="hOpen" class="hGold" disabled>Choose a file</button>
-<input hidden id="hFile" type="file" accept=".csv,.htm,.html">
+<div id="hDrop"><button id="hOpen" class="hGold" disabled>Choose a file</button>
+<input hidden id="hFile" type="file" accept=".csv,.htm,.html" disabled></div>
 <button id="hClear" hidden>Clear</button>
-<p>Processed in this tab. No upload or saved copy.</p>
+<p id="hPrivate">Positions CSV ≤ 16 MiB or MT5 HTML ≤ 32 MiB. No upload or saved copy.</p>
 </section></div>
 <noscript>Enable JavaScript to analyze a report on this device.</noscript>
 <p id="hStatus" role="status" tabindex="-1"></p>
@@ -33,6 +33,7 @@
 <div id="hImpact"></div>
 <p class="hFine">Each removal starts with the entire history. Other position sizes stay fixed. A removal with no remaining positions has no estimate.</p>
 <div id="hStats"></div>
+<div id="hMonths"></div>
 <details><summary>How to read this profile</summary>
 <p>Dates use the clock in your file. Each position’s net result belongs to its closing day. A series joins positions that overlap or touch, including chains. Pauses measure the gap between series.</p>
 <p>An overlapping entry opens while a strictly earlier position is still open. Same-side additions share its direction. Peak open counts positions from entry up to, but excluding, exit. Simultaneous entries count toward the peak.</p>
@@ -46,8 +47,9 @@
 <code>opened,closed,symbol,side,lots,profit,commission,swap,fee,stop_out</code>
 <code>2026-01-05 09:00:00,2026-01-05 09:15:00,XAUUSD,buy,0.01,4.00,-0.10,0,0,false</code>
 <button id="hDownload">Download sample CSV</button></details>
-<details><summary>Which MT5 reports can I replay?</summary>
+<details id="hReportFormat"><summary>Which MT5 reports can I replay?</summary>
 <p>Choose an English or Russian Strategy Tester HTML export with a 13-column Deals section, an opening deposit and fully closed, reconciling XAUUSD trades in USD. The player shows actual reported fills and realized balance.</p>
 <p>When positions overlap without identifiers, the player preserves each execution. To analyze durations and individual outcomes, supply the matching closed positions CSV.</p>
 <a href="/gold-ea-mt5/#compare">Compare reported totals and trading costs →</a></details>
+<p><a href="/research/mt5-tester-checklist/">Reproduce an MT5 test</a> · <a href="/research/reading-a-gold-statement/">Read a gold trading statement</a></p>
 </section></main></body></html>

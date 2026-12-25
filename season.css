@@ -149,6 +149,8 @@ td,th{padding:8px;border-bottom:1px solid var(--line)}
 .seasonLinks{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;color:var(--gold);font-size:15px;margin-top:12px}
 @media(max-width:600px){.seasonLinks{font-size:13px;gap:5px 12px}}
 
+.hint a{text-decoration:underline;text-underline-offset:.2em}
+
 .periodBar{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin:20px auto 10px}
 .periodBar .seasonLinks{margin:0 0 0 auto;gap:10px 19px}
 #periods button{min-width:76px}

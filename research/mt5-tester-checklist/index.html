@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MT5 Strategy Tester checklist for XAUUSD Expert Advisors · GoldBots</title>
+<meta name="description" content="Repeat one authorized MT5 test with the same EA build, inputs, contract and tick history. Check the first differing fill before comparing profit.">
+<link rel="canonical" href="https://goldbots.online/research/mt5-tester-checklist/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/mt5-tester-checklist/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/mt5-tester-checklist/" aria-current="page"><span itemprop="name">MT5 tester checklist</span></a><meta itemprop="position" content="3"></li>
+</ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>XAUUSD · MT5 guide · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">Reproduce a gold EA backtest in MT5</h1>
+<p class="answer" itemprop="description">To reproduce an XAUUSD backtest in MetaTrader 5, run one fixed set of inputs twice and compare the executions in order. A matching final balance can hide different trades. Keep the original report and stop at the first unexplained difference.</p></div>
+<section>
+<h2>1. Identify the exact program</h2>
+<p>Use a clean desktop MT5 installation for testing. Start with an Expert Advisor (EA) you already have permission to test. Record the publisher, EA version, terminal build and the original input values. Keep a private copy of the test record. A settings file contains parameters and cannot supply the program.</p>
+<ol>
+<li><strong>Authorized standalone EA.</strong> In the intended terminal choose <strong>File → Open Data Folder</strong>. The EA belongs under <strong>MQL5 → Experts</strong>. Keep its documented subfolders and dependencies intact. If you have authorized source, open the main file in MetaEditor and compile with F7. Check the build log. A newly compiled copy needs its own build record.</li>
+<li><strong>Market product.</strong> Check the version and activation in the terminal’s Market library. An activated product can depend on the machine and operating system. Copying a program to another machine cannot establish that it is licensed there. Market EA demos are restricted to the tester.</li>
+<li><strong>Stop if the build is uncertain.</strong> If a dependency is missing, compilation fails or the EA asks for unexplained permissions, leave the test unverified. Do not substitute a newer build or enable external libraries to force a run.</li>
+</ol>
+<p>MetaQuotes documents the <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/start_advanced/structure">terminal folders</a>, <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/algotrading/autotrading">source compilation</a> and <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/market/market_buy">Market activation and demo limits</a>.</p>
+</section>
+<section>
+<h2>2. Freeze one tester run</h2>
+<p>In Navigator, right-click the EA and select <strong>Test</strong>. Use a single test with optimization and forward splitting off. Keep the EA off live charts. In Inputs, load the matching preset if available and check each value and unit against the original. Save a copy of the effective inputs.</p>
+<table>
+<caption>Record these fields for both runs</caption>
+<thead><tr><th scope="col">Setting</th><th scope="col">What must match</th></tr></thead>
+<tbody>
+<tr><th scope="row">Market</th><td>Data server, exact XAUUSD symbol including any suffix, timeframe, session clock and daylight saving offsets.</td></tr>
+<tr><th scope="row">Contract</th><td>Units per lot, tick size and value, minimum and maximum volume, lot step and stop distance limits.</td></tr>
+<tr><th scope="row">Account</th><td>Currency, deposit, leverage, netting or hedging, margin rules and position sizing inputs.</td></tr>
+<tr><th scope="row">Execution</th><td>Tick model, spread source, execution delay, commission per side, swaps and any tester overrides.</td></tr>
+</tbody></table>
+<p>Copy the <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/trading/market_watch">symbol specification</a> used in the test. For example, 0.02 lots represents 0.2 ounces at 10 ounces per lot and 2 ounces at 100. The same volume field can hide a tenfold difference in exposure.</p>
+</section>
+<section>
+<h2>3. Check what the tester actually covered</h2>
+<p>For December 1 through 23, 2026, enter <strong>December 1</strong> as the start and <strong>December 24</strong> as the end. MT5 excludes the end date. Inspect the Journal for a shifted start if the tester lacked earlier bars. Record the effective interval separately from the times of the first and last trades.</p>
+<p>Use the original model for a repeat. For a test specified as <strong>Every tick based on real ticks</strong>, check history gaps. MT5 can generate ticks for a minute that has a bar and no recorded ticks. History Quality measures minute data. Even a high percentage cannot prove an uninterrupted real-tick record.</p>
+<p>Record random delay explicitly if the original used it. Identical settings can then yield different fills. Changing the delay to a fixed value creates a separate experiment. For a cash comparison, avoid the pips-only calculation that omits swap and commission.</p>
+<p>See the official <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/algotrading/testing">Strategy Tester settings</a> and <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/algotrading/tick_generation">tick generation rules</a>.</p>
+</section>
+<section class="exercise">
+<h2>4. Find the first mismatch</h2>
+<p>Run the fixed test locally. Keep its HTML tester report and Journal, then repeat from the saved inputs. Compare each execution’s reported time, direction, volume, price, charges and resulting balance. Use the export’s precision and keep the original sequence when timestamps tie.</p>
+<p>For supported XAUUSD reports in USD, open each separately in <a href="/trade-history/">Trade History</a>. Record the first mismatched row in each file. If only the time differs, check the source clocks. If volume differs, check lot steps and sizing. If cash differs on identical fills, compare charges.</p>
+<table>
+<caption>Fictional USD check · $1,000 start · two closed positions</caption>
+<thead><tr><th scope="col">Execution</th><th scope="col">Net change</th><th scope="col">Balance</th></tr></thead>
+<tbody>
+<tr><th scope="row">First entry</th><td>−$0.50</td><td>$999.50</td></tr>
+<tr><th scope="row">First exit</th><td>−$2.50</td><td>$997.00</td></tr>
+<tr><th scope="row">Second entry</th><td>−$0.50</td><td>$996.50</td></tr>
+<tr><th scope="row">Second exit</th><td>+$7.50</td><td>$1,004.00</td></tr>
+</tbody></table>
+<p>Four executions produce $4.00 net. If the second run first shows $999.00, the discrepancy is already $0.50 at entry. Check that fill and its commission before investigating the exit. A later credit could cancel the difference in the total.</p>
+<p>The largest recorded balance drop here is $3.50, or 0.35%. Open losses are absent from this table. Compare the equity drawdown in the <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/algotrading/testing_report">MT5 testing report</a> separately.</p>
+</section>
+<section class="method">
+<h2>When to withhold a match</h2>
+<p>Use “matched at report precision” only when the inputs, coverage and ordered executions agree. If the reports show only totals, record “summary only”. If no trade closed, inspect initialization errors, rejected orders and signal logs. An empty ledger cannot validate execution.</p>
+<p>This checklist documents a procedure. The figures above are arithmetic examples. GoldBots has not certified a native rerun for this guide. A historical match says nothing about future fills.</p>
+</section>
+
+</article>
+<aside>
+<section><h2>Check the evidence</h2>
+<p><a href="/trade-history/">Trade history</a><br>Inspect a supported tester report or a CSV of closed positions.</p>
+<p><a href="/gold-ea-mt5/#compare">Compare costs</a><br>Test an extra charge per completed trade with fills held fixed.</p>
+<p><a href="/optimizer/">Strategy optimizer</a><br>Explore a separate historical simulation of Aurum ORB Guard. It cannot run your MT5 program.</p>
+<p><a href="/methodology/">GoldBots methodology</a><br>Check the price sources, clock and sizing rules used in season rankings.</p>
+</section>
+<section><h2>More guides</h2><ul>
+<li><a href="/research/reading-a-gold-statement/">Reading a gold statement →</a></li>
+<li><a href="/research/mt5-backtesting/">Comparing two backtests →</a></li>
+<li><a href="/research/trading-costs/">Trading costs →</a></li>
+<li><a href="/research/gold-ea-settings/">Gold EA settings →</a></li>
+</ul></section>
+</aside></div>
+<footer>GoldBots · Historical research and educational examples · No live trading</footer>
+</main></body></html>

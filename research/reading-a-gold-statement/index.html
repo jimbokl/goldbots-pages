@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to read an MT5 gold trading statement for XAUUSD · GoldBots</title>
+<meta name="description" content="Separate funding from trading profit on an MT5 statement. Reconcile signed costs, check overlapping gold positions and remove the best closing day.">
+<link rel="canonical" href="https://goldbots.online/research/reading-a-gold-statement/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/seasons/">Seasons</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/reading-a-gold-statement/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/"><span itemprop="name">Research</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a itemprop="item" href="/research/reading-a-gold-statement/" aria-current="page"><span itemprop="name">Reading a gold statement</span></a><meta itemprop="position" content="3"></li>
+</ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>XAUUSD · MT5 guide · <time itemprop="dateModified" datetime="2026-12-25">25 Dec 2026</time></p>
+<h1 itemprop="headline">How to read an MT5 gold statement</h1>
+<p class="answer" itemprop="description">Start with the change in cash balance, set aside deposits and withdrawals, then reconcile the remaining amount with closed trades and charges. In the five-position example below, a $1.40 gain becomes an $11.20 loss without the best closing day.</p></div>
+<section>
+<h2>Which report are you holding?</h2>
+<p>An MT5 account statement records activity for an account over a selected interval. A Strategy Tester report describes a simulation. Check the report type, account currency, period and server clock before assigning a result to an Expert Advisor. A report alone cannot verify the account owner, live status or EA build.</p>
+<p>In the desktop terminal, use the History tab’s <strong>Report</strong> menu to inspect an account statement. Keep the original private. Check for positions open at either boundary and other symbols or strategies sharing the same account. See MetaQuotes’ <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/trading_advanced/history_report">account statement sections</a>.</p>
+</section>
+<section>
+<h2>Separate cash movements from profit</h2>
+<p>Suppose a fictional USD account starts at $1,000 and ends at $1,151.40. There was a $200 deposit and a $50 withdrawal. Assume no credit, adjustments, other strategies or open positions. What did the gold trades contribute?</p>
+<p class="calculation">$1,151.40 − $1,000 − $200 + $50 = <strong>$1.40</strong></p>
+<p>Of the $151.40 increase, $150 came from funding. In a real statement, identify every balance adjustment before attributing the remainder to XAUUSD. A separate commission debit belongs to costs, even if it appears alongside cash transfers.</p>
+<p>For a gross position export, add each signed commission, swap and fee once. A rebate adds to the result. A negative charge reduces it. If the reported figure already includes costs, subtracting them again understates net profit. Check the <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/trading/report">report metric definitions</a> and <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/trading/performing_deals">commission posting rules</a>.</p>
+</section>
+<section class="exercise">
+<h2>Would the result survive without its best day?</h2>
+<p>Open <a href="/trade-history/">Trade History</a> and choose <strong>Explore a sample</strong>. The five fictional positions below are the built-in example. The cash transfers above illustrate a separate account calculation and never enter the position totals.</p>
+<table>
+<caption>January 2026 · closing dates in the file clock · USD</caption>
+<thead><tr><th scope="col">Day</th><th scope="col">Closes</th><th scope="col">Gross</th><th scope="col">Costs</th><th scope="col">Net</th></tr></thead>
+<tbody>
+<tr><th scope="row">Jan 5</th><td>3</td><td>+$13.00</td><td>−$0.40</td><td>+$12.60</td></tr>
+<tr><th scope="row">Jan 6</th><td>1</td><td>−$8.00</td><td>−$0.10</td><td>−$8.10</td></tr>
+<tr><th scope="row">Jan 7</th><td>1</td><td>−$3.00</td><td>−$0.10</td><td>−$3.10</td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Total</th><td>5</td><td>+$2.00</td><td>−$0.60</td><td>+$1.40</td></tr></tfoot>
+</table>
+<p>Removing January 5 leaves <strong>−$11.20</strong>. Removing only the best position from the original history leaves <strong>−$4.40</strong>. These checks hold all other sizes fixed. Neither simulates how the EA would have reacted to a different balance.</p>
+<details><summary>Why does removing the best series leave −$8.30?</summary>
+<p>The first two buys overlap from 09:08 to 09:15 on January 5. Their net results of $3.90 and $5.80 form one $9.70 series. The noon position belongs to another. Removing the first series from $1.40 leaves −$8.30.</p>
+<p>The tool groups positions whose time intervals overlap or touch, including chains. Each position belongs to its final closing day. Two simultaneous open positions tell you about exposure. They cannot establish why the EA added size.</p></details>
+</section>
+<section>
+<h2>Can the file support a position analysis?</h2>
+<p>An order is a request. A deal records an execution. Several deals can open, change or close one position. Use position identifiers and volumes to connect partial fills. On a netting account, a deal in the opposite direction can reduce, close or reverse a position. Pairing adjacent rows can give the wrong holding time.</p>
+<p>See the official <a itemprop="citation" rel="noreferrer" href="https://www.metatrader5.com/en/terminal/help/trading/general_concept">MT5 position accounting rules</a> and <a itemprop="citation" rel="noreferrer" href="https://www.mql5.com/en/docs/constants/tradingconstants/dealproperties">deal fields and position identifiers</a>.</p>
+<ul>
+<li><strong>Account statement.</strong> For GoldBots, prepare a <a href="/trade-history/#hFormat">closed positions CSV</a> with one strategy, XAUUSD, USD amounts and one file clock. Use one row per fully closed position. Remove personal identifiers, deposits and withdrawals. The CSV limit is 16 MiB.</li>
+<li><strong>Tester report.</strong> The <a href="/trade-history/#hReportFormat">HTML reader</a> accepts a supported English or Russian MT5 Strategy Tester export up to 32 MiB with a reconciling Deals table. A general account statement or a screenshot cannot substitute for that export.</li>
+</ul>
+</section>
+<section class="method">
+<h2>When to leave a figure unknown</h2>
+<ul>
+<li>If transactions are missing, costs cannot be allocated or the balance fails to reconcile, withhold the strategy net. Enter zero only for a confirmed zero charge.</li>
+<li>If overlapping fills lack reliable position links, keep the execution history. Leave individual holding times and outcomes unresolved.</li>
+<li>If the file covers only one closing day, there is no remaining day to measure. The sample also has a blank stop-out marker on January 7. The total number of forced exits remains unknown.</li>
+<li>A closed ledger cannot show the deepest floating loss or explain an unfilled signal. Request the corresponding equity history or tester log before drawing either conclusion.</li>
+</ul>
+</section>
+
+</article>
+<aside>
+<section><h2>Check the evidence</h2>
+<p><a href="/trade-history/">Trade history</a><br>Inspect a supported tester report or a CSV of closed positions.</p>
+<p><a href="/gold-ea-mt5/#compare">Compare costs</a><br>Test an extra charge per completed trade with fills held fixed.</p>
+<p><a href="/optimizer/">Strategy optimizer</a><br>Explore a separate historical simulation of Aurum ORB Guard. It cannot run your MT5 program.</p>
+<p><a href="/methodology/">GoldBots methodology</a><br>Check the price sources, clock and sizing rules used in season rankings.</p>
+</section>
+<section><h2>More guides</h2><ul>
+<li><a href="/research/mt5-tester-checklist/">MT5 tester checklist →</a></li>
+<li><a href="/research/mt5-backtesting/">Comparing two backtests →</a></li>
+<li><a href="/research/trading-costs/">Trading costs →</a></li>
+<li><a href="/research/gold-ea-settings/">Gold EA settings →</a></li>
+</ul></section>
+</aside></div>
+<footer>GoldBots · Historical research and educational examples · No live trading</footer>
+</main></body></html>
