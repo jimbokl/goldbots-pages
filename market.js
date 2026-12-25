@@ -468,7 +468,8 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     '<button id="reviewLast">'+(replay?'Back to live market':'See 3-day replay →')+'</button>')+
    (b.skipped?'<small>'+b.skipped+' skipped · gaps or invalid entry</small>':'');
   $('deskRun').hidden=!window.GoldPlayback;
-  $('deskRun').onclick=()=>GoldPlayback.ranking(b.slug,GoldPeriods.get(historical?book:'mtd'));
+  if(!historical&&!replay)$('deskRun').textContent='▶ MTD backtest';
+  $('deskRun').onclick=()=>replay?GoldPlayback.replay(b,demo):GoldPlayback.ranking(b.slug,GoldPeriods.get(historical?book:'mtd'));
   if($('reviewLast'))$('reviewLast').onclick=()=>navigate(b.slug,replay?'live':'replay');
  }
  function merge(...sets){
