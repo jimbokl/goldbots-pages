@@ -4,7 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aurum ORB Guard | XAUUSD Backtest &amp; Optimizer · GoldBots</title>
-<meta name="description" content="Replay 144 gold breakout tests. Compare tick drawdown, change stops and run Monte Carlo on the Aurum ORB Guard trade history.">
+<meta name="description" content="Replay 1,872 historical gold breakout tests at 39 risk levels. Compare tick drawdown, change stops and run Monte Carlo on the Aurum ORB Guard trade history.">
 <link rel="canonical" href="https://goldbots.online/aurum-orb-guard/">
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/style.css">
@@ -27,15 +27,25 @@
 <button data-jump="proof">Evidence</button>
 </div>
 <form id="gparams" tabindex="-1">
-<div class="gsummary"><strong>Backtest settings</strong><span>10 oz per lot · $1,000 · 144 historical runs</span></div>
+<div class="gsummary"><strong>Backtest settings</strong><span id="gcontract">10 oz per lot · $1,000</span></div>
+<div class="riskBox">
+<div><label for="gslide">Risk per trade</label><strong id="gbp"></strong><span id="gbudget"></span></div>
+<div class="riskScale"><input id="gslide" type="range" min="10" max="200" step="5" value="50" aria-describedby="gbudget"/>
+<div class="riskQuick" role="group" aria-label="Quick risk levels">
+<button type="button" data-bp="10">0.10%</button><button type="button" data-bp="25">0.25%</button><button type="button" data-bp="50">0.50%</button><button type="button" data-bp="100">1%</button><button type="button" data-bp="150">1.5%</button><button type="button" data-bp="200">2%</button>
+</div></div></div>
+<p class="riskRule">Based on current equity. Lots round down to 0.01. Fees and gaps can push a loss above plan. A 2% daily stop and 10% drawdown lock still apply.</p>
 <div class="gedits">
-<label>Risk per trade<select id="grisk"><option value="25">0.25%</option><option value="50" selected>0.50%</option><option value="75">0.75%</option></select></label>
+<label>Exact risk<select id="grisk"><option value="25">0.25%</option><option value="50" selected>0.50%</option><option value="75">0.75%</option></select></label>
 <label>Stop · ATR<select id="gstop"><option value="8">0.8×</option><option value="11" selected>1.1×</option><option value="14">1.4×</option></select></label>
 <label>Target<select id="gtake"><option value="2">1R</option><option value="3">1.5R</option><option value="4" selected>2R</option><option value="5">2.5R</option></select></label>
 <label>Time exit<select id="ghours"><option value="2">2 hours</option><option value="4" selected>4 hours</option></select></label>
 <label>Break-even<select id="gbe"><option value="1">At +1R</option><option value="0">Off</option></select></label>
 <button id="gload" class="sun" type="submit">Run backtest →</button>
 </div>
+<div id="gvariant" hidden><span>On this account only risk can change. Edit other settings in the $1,000 Lab.</span><button type="button" id="gtolab">Use Lab account</button></div>
+<details id="gsensitivity"><summary>Compare all 39 risk levels <span>· full run</span></summary>
+<div id="griskchart"></div><p class="riskRule">Each point uses the settings above. Select a risk, then run the backtest to update playback. No fills means no performance estimate.</p></details>
 <div class="gstate"><span id="gstatus" role="status"></span>
 <button type="button" id="greset">Original v1.0</button><button type="button" id="glink">Copy run link</button></div>
 </form>
@@ -56,18 +66,18 @@
 <form id="gsearch"><label>Rank by<select id="gobjective"><option value="net">Net profit</option><option value="ratio">Profit / drawdown</option><option value="dd">Lowest drawdown</option></select></label>
 <label>Max tick drawdown<select id="gcap"><option value="10">10%</option><option value="5">5%</option><option value="3">3%</option><option value="2">2%</option><option value="1">1%</option></select></label>
 <label>Min trades<select id="gmin"><option>20</option><option>25</option><option>30</option><option>33</option></select></label>
-<label>Strategy risk<select id="gkeep"><option value="">All risks</option><option value="25">0.25%</option><option value="50">0.50%</option><option value="75">0.75%</option></select></label>
+<label>Risk per trade<select id="gkeep"><option value="">Original 144</option><option value="all">All 1,872</option><option value="25">0.25%</option><option value="50">0.50%</option><option value="75">0.75%</option></select></label>
 <button type="submit" class="sun">Optimize →</button></form>
-<p id="granking" role="status">Search the complete set of 144 recorded tick tests. Only profitable training runs that pass your limits can qualify.</p>
+<p id="granking" role="status">Choose the original 144, all 1,872 or one risk level with 48 settings. Only profitable training runs that pass your limits can qualify.</p>
 <div id="gsky"></div>
 
 <div id="gtray"></div>
 
 <div id="gboard"></div><div id="gheat"></div>
 <details class="gexplain"><summary>How are configurations chosen?</summary>
-<p>We varied three risks, three ATR stops, four targets, two holding limits and the break-even rule. Each combination ran through the bid/ask engine separately. The browser searches those checked outcomes and rebuilds the selected cash ledger. It cannot run arbitrary trading code.</p>
+<p>The original search used three risks (0.25%, 0.50%, 0.75%). The expanded set covers 0.10% to 2.00% in 0.05-point steps. Each risk uses three ATR stops, four targets, two holding limits and the break-even rule. Each combination ran through the bid/ask engine separately. The browser searches those checked outcomes and rebuilds the selected cash ledger. It cannot run arbitrary trading code.</p>
 <p>The drawdown score divides percentage return by peak-to-trough tick drawdown. A zero denominator has no score. Ties use lower drawdown, then higher net, then the numerical configuration key. A halted or losing training run cannot win. Results to the right of training never enter the ranking.</p>
-<p>These 144 settings produced 126 distinct full trade histories. Training samples contain 23–33 trades. Repeated comparisons can select noise. Fees are $3.50 per lot per side and risk excludes gaps and commissions. No margin or forced liquidation model. No trading account is connected.</p></details>
+<p>The original 144 settings produced 126 distinct full trade histories. Their training samples contain 23–33 trades. Repeated comparisons can select noise. Fees are $3.50 per lot per side and risk excludes gaps and commissions. No margin or forced liquidation model. No trading account is connected.</p></details>
 </section>
 <div id="monte" tabindex="-1"></div>
 
@@ -109,7 +119,7 @@
 </div>
 <section id="reviewEvidence"><h2>Did the original gold breakout pass?</h2>
 <p>No. The original 10 oz simulation lost $36.05 across 58 trades from May 27, 2025 through April 2, 2026. Its profit factor was 0.63 and peak tick drawdown was 5.20%. The engine read 77,229,480 historical bid/ask ticks. Of 221 observed weekdays, 153 passed the continuity screen. The test uses the file clock. Native MT5 parity and forced liquidation remain unverified.</p>
-<p>The highest 2025 training profit was $43.24. That configuration lost $23.93 in the separate 2026 check. Of 144 settings, 55 were profitable on the full run and 31 were positive on both separately funded periods. The split results use fresh $1,000 deposits and may differ from the continuous run.</p>
+<p>Across the original 144 settings, the highest 2025 training profit was $43.24. That configuration lost $23.93 in the separate 2026 check. Of 144 settings, 55 were profitable on the full run and 31 were positive on both separately funded periods. The split results use fresh $1,000 deposits and may differ from the continuous run.</p>
 <h2>Did the gain survive a change of feed?</h2>
 <p>The highest full-sample result was +$69.66. A separate simulation with that setting lost $89.94. We ran 231,220,133 ticks from the <a href="https://www.exness.global/tick-history/" rel="noreferrer">Exness Raw Spread archive</a> from January 2023 through November 2026. Of 1,017 observed weekdays, 788 passed the data screen. The original lost $93.91 over 107 trades and hit the 10% drawdown lock on May 12, 2026. The training leader lost $93.71 over 55 trades and halted on December 4, 2025.</p>
 <p>The UTC run used different dates, clock, quote precision and account history. The samples overlap. This check cannot isolate a single cause or establish future profitability.</p>

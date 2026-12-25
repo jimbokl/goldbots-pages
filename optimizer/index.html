@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>XAUUSD Strategy Optimizer · 144 Gold Bot Tests | GoldBots</title>
-<meta name="description" content="Explore 144 gold breakout tests. Compare drawdown, stops, targets and profit, then check whether an early winner held up later.">
+<title>XAUUSD Strategy Optimizer · 1,872 Gold Bot Tests | GoldBots</title>
+<meta name="description" content="Explore 1,872 gold breakout tests at 39 risk levels. Compare drawdown, stops, targets and profit, then check whether an early winner held up later.">
 <link rel="canonical" href="https://goldbots.online/optimizer/">
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/guard.css">
@@ -21,20 +21,20 @@
 <form id="gsearch"><label>Rank by<select id="gobjective"><option value="net">Net profit</option><option value="ratio">Profit / drawdown</option><option value="dd">Lowest drawdown</option></select></label>
 <label>Max tick drawdown<select id="gcap"><option value="10">10%</option><option value="5">5%</option><option value="3">3%</option><option value="2">2%</option><option value="1">1%</option></select></label>
 <label>Min trades<select id="gmin"><option>20</option><option>25</option><option>30</option><option>33</option></select></label>
-<label>Strategy risk<select id="gkeep"><option value="">All risks</option><option value="25">0.25%</option><option value="50">0.50%</option><option value="75">0.75%</option></select></label>
+<label>Risk per trade<select id="gkeep"><option value="">Original 144</option><option value="all">All 1,872</option><option value="25">0.25%</option><option value="50">0.50%</option><option value="75">0.75%</option></select></label>
 <button type="submit" class="sun">Optimize →</button></form>
-<p id="granking" role="status">Search the complete set of 144 recorded tick tests. Only profitable training runs that pass your limits can qualify.</p>
+<p id="granking" role="status">Choose the original 144, all 1,872 or one risk level with 48 settings. Only profitable training runs that pass your limits can qualify.</p>
 <div id="gsky"></div>
 
 <div id="gtray"></div>
 
 <div id="gboard"></div><div id="gheat"></div>
 <details class="gexplain"><summary>How are configurations chosen?</summary>
-<p>We varied three risks, three ATR stops, four targets, two holding limits and the break-even rule. Each combination ran through the bid/ask engine separately. The browser searches those checked outcomes and rebuilds the selected cash ledger. It cannot run arbitrary trading code.</p>
+<p>The original search used three risks (0.25%, 0.50%, 0.75%). The expanded set covers 0.10% to 2.00% in 0.05-point steps. Each risk uses three ATR stops, four targets, two holding limits and the break-even rule. Each combination ran through the bid/ask engine separately. The browser searches those checked outcomes and rebuilds the selected cash ledger. It cannot run arbitrary trading code.</p>
 <p>The drawdown score divides percentage return by peak-to-trough tick drawdown. A zero denominator has no score. Ties use lower drawdown, then higher net, then the numerical configuration key. A halted or losing training run cannot win. Results to the right of training never enter the ranking.</p>
-<p>These 144 settings produced 126 distinct full trade histories. Training samples contain 23–33 trades. Repeated comparisons can select noise. Fees are $3.50 per lot per side and risk excludes gaps and commissions. No margin or forced liquidation model. No trading account is connected.</p></details>
+<p>The original 144 settings produced 126 distinct full trade histories. Their training samples contain 23–33 trades. Repeated comparisons can select noise. Fees are $3.50 per lot per side and risk excludes gaps and commissions. No margin or forced liquidation model. No trading account is connected.</p></details>
 </section>
-<section id="reviewEvidence"><h2>Which settings held up in the second period?</h2>
+<section id="reviewEvidence"><h2>How did the original 144 settings hold up?</h2>
 <p>31 of 144 were profitable in both separately funded periods. The 89 profitable training settings represent 75 distinct cash histories. Duplicates can arise when a rule never affects an exit. Each account starts at $1,000 with a 10 oz contract per lot.</p>
 <p>The highest training profit came from 0.75% risk, a 0.8 ATR stop, 1.5R target, four hours and no break-even. It earned $43.24 in 33 trades, then lost $23.93 in 30 trades during the fresh check.</p>
 <p>With the same settings and a two-hour limit plus a 1R target, the full run gained $69.66. That setting was selected with hindsight. A different UTC feed and longer window produced a loss of $89.94. Read the <a href="/aurum-orb-guard/#reviewEvidence">cross-feed check</a> before comparing results.</p>

@@ -50,7 +50,7 @@ jobs:
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 131072, 'lab.css': 81920,
-              'aurum-orb-guard/index.html': 24576, 'guard.js': 1152 * 1024, 'guard.css': 49152,
+              'aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
               'stress/index.html': 98304, 'stress.css': 16384,
@@ -119,7 +119,7 @@ jobs:
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
           total = sum(map(len, assets.values()))
-          require(total <= 6 * 1024**2, 'Release exceeds 6 MiB')
+          require(total <= 7 * 1024**2, 'Release exceeds 7 MiB')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -188,7 +188,7 @@ jobs:
                   if mode == 'guard':
                       require(page.has('select',id='runs') and page.has('canvas',id='curve') and
                               page.has('div',id='gsky') and page.has('div',id='monte') and
-                              page.has('form',id='gparams') and page.has('form',id='gsearch'), 'Missing advisor lab')
+                              page.has('input',id='gslide') and page.has('div',id='griskchart') and page.has('form',id='gparams') and page.has('form',id='gsearch'), 'Missing advisor lab')
                   if mode == 'lab':
                       require(page.has('form', id='termsForm') and page.has('div', id='plotRoot') and
                               page.has('div', id='ledger') and page.has('button', id='copyRun'), 'Broken account lab')

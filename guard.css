@@ -453,7 +453,13 @@ button:disabled{cursor:default}
 .ghSummary{margin-top:5px}
 .ghBody{display:grid;grid-template-columns:clamp(228px,26%,314px) minmax(0,1fr);align-items:center;gap:clamp(14px,3cqi,48px);margin:14px 0}
 .ghFilters{display:grid;gap:16px}
-.ghLabel{margin:0 0 6px 2px}
+.ghLabel{display:block;margin:0 0 6px 2px}
+.ghRisk select{
+  display:block;width:100%;min-width:0;min-height:50px;box-sizing:border-box;
+  padding:6px 12px;color:#ffe0a0;background:#221e17;border:1px solid #967335;
+  border-radius:11px;font:700 16px/1.2 Body,system-ui,sans-serif;cursor:pointer
+}
+.ghRisk select:hover{border-color:var(--gh-gold)}
 .ghSwitch{padding:2px;gap:2px;border-radius:11px;background:#070e17;border:1px solid #2a394d}
 .ghSwitch button,.ghCell{
   cursor:pointer;touch-action:manipulation;min-height:44px;
@@ -464,7 +470,7 @@ button:disabled{cursor:default}
 .ghPeriods button{flex:auto;padding-inline:16px}
 .ghSwitch button[aria-pressed=true]{color:#ffe0a0;background:#392d18;border-color:#967335}
 .ghSwitch button:enabled:hover,.ghCell[aria-disabled=false]:hover{border-color:var(--gh-gold);filter:none}
-.ghView button:focus-visible{outline:2px solid #69eaff;outline-offset:2px;position:relative;z-index:1}
+.ghView :is(button,select):focus-visible{outline:2px solid #69eaff;outline-offset:2px;position:relative;z-index:1}
 .ghChart{--gh-axis:clamp(32px,5cqi,55px);--gh-gap:clamp(4px,.75cqi,9px)}
 .ghChart table{width:100%;border-spacing:0;border-collapse:separate;table-layout:fixed;text-align:center}
 .ghChart th,.ghChart td{padding:0;border:0}
@@ -515,7 +521,7 @@ button:disabled{cursor:default}
   .ghPeriods{width:100%}
   .ghPeriods button{padding-inline:2px}
   .ghFilters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ghFilters>div:first-child{grid-column:span 2}
+  .ghFilters>:first-child{grid-column:span 2}
   .ghLabel{font-size:11px;letter-spacing:.65px;margin-bottom:4px}
   .ghCell{border-radius:7px;height:62px;gap:5px}
   .ghChart th{font-size:14px}
@@ -530,6 +536,10 @@ button:disabled{cursor:default}
   .ghCell span{font-size:clamp(10px,4cqi,12px)}
   .ghCell{height:56px}
   .ghFoot{font-size:12px}
+}
+@container guardheat (max-width:260px){
+  .ghChart{margin-inline:-4px}
+  .ghCell strong{letter-spacing:-.04em}
 }
 @media (forced-colors:active){
   .ghCell,.ghSwitch button{border-color:ButtonText}
@@ -651,6 +661,70 @@ button:disabled{cursor:default}
   .gt-tray .gt-detail {grid-column:1/-1;text-align:right;font-size:12px}
 }
 
+.guardRiskLine {
+  container:guardRisk / inline-size;
+  background:linear-gradient(140deg,#172434,#0e141e 72%);
+  border:1px solid #324259;
+  border-radius:14px;
+  color:#eef5ff;
+  width:100%;
+  min-width:0;
+  padding:10px 13px;
+  box-sizing:border-box;
+  font:15px/1.3 Body,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.guardRiskLine * {min-width:0;box-sizing:border-box}
+.guardRiskLine .grlHead,.guardRiskLine .grlFoot {
+  display:flex;
+  align-items:center;
+  gap:4px 16px;
+  flex-wrap:wrap;
+}
+.guardRiskLine .grlRisk,.guardRiskLine .grlCurrent {color:#ffca53}
+.guardRiskLine .grlNet {font-size:18px}
+.guardRiskLine .grlNet[data-sign="gain"] {color:#53e4fa}
+.guardRiskLine .grlNet[data-sign="loss"] {color:#ff9b94}
+.guardRiskLine .grlDD {margin-left:auto}
+.guardRiskLine .grlCounts,.guardRiskLine .grlFoot {color:#b9c9de}
+.guardRiskLine .grlHalt,.guardRiskLine .grlFlag {color:#ffad84}
+.guardRiskLine .grlFlag:empty {display:none}
+.guardRiskLine .grlPlot {
+  width:100%;
+  display:block;
+  height:120px;
+  margin:2px 0 5px;
+  padding:0;
+  border:0;
+  border-radius:6px;
+  touch-action:pan-y;
+  cursor:crosshair;
+  user-select:none;
+}
+.guardRiskLine .grlPlot:focus-visible {outline:2px solid #a6effa;outline-offset:-1px}
+.guardRiskLine .grlFoot {font-size:13px}
+.guardRiskLine .grlCurrent {font-weight:bold}
+.guardRiskLine .grlCurrent::before {content:"◉ ";font-size:12px}
+.guardRiskLine .grlHint {margin-left:auto}
+@container guardRisk (max-width:805px) {
+  .guardRiskLine .grlLong {display:none}
+}
+@container guardRisk (max-width:630px) {
+  .guardRiskLine .grlHead {display:grid;grid-template-columns:auto 1fr auto;font-size:14px;gap:3px 8px}
+  .guardRiskLine .grlNet {font-size:15px;text-align:center}
+  .guardRiskLine .grlCounts {grid-column:1/3;font-size:13px}
+  .guardRiskLine .grlFlag {text-align:right;font-size:13px}
+  .guardRiskLine .grlFoot {font-size:12px;gap:3px 8px;justify-content:space-between}
+  .guardRiskLine .grlHint {display:none}
+  .guardRiskLine .grlPlot {height:112px}
+}
+@container guardRisk (max-width:345px) {
+  .guardRiskLine .grlHead {font-size:13px;gap:2px 5px}
+  .guardRiskLine .grlNet {font-size:14px}
+  .guardRiskLine .grlFoot {font-size:11px;gap:3px}
+}
+
 .guardTabs,.gsummary,.gstate,.gverdict{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .guardTabs{margin:18px 0 12px;border-block:1px solid #29374a;padding:6px 0}
 .guardTabs button,.gstate button{background:transparent;border-color:transparent;padding:5px 10px;color:#bed0e5;font-size:15px}
@@ -712,3 +786,27 @@ button.sun:hover{background:#ffe5a0}
 
 #reviewEvidence h2:not(:first-child){margin-top:16px}
 #showtime>p{margin-bottom:10px}
+.riskBox{padding:10px 16px;border:1px solid #3c5167;border-radius:12px;background:linear-gradient(110deg,#192c3e,#0b1421);display:grid;grid-template-columns:212px 1fr;gap:16px;align-items:center}
+.riskBox label{display:block;color:#cad8e6;font-size:12px}
+#gbp{display:inline-block;color:var(--gold);font-size:30px;font-variant-numeric:tabular-nums;margin-right:10px}
+#gbudget{display:block;font-size:15px;color:#d9ecf8;font-variant-numeric:tabular-nums}
+#gslide{padding:0;margin:0;width:100%;height:34px;accent-color:var(--gold);cursor:ew-resize}
+.riskQuick{display:flex;justify-content:space-between;gap:2px}
+.riskQuick button{min-height:36px;font-size:14px;min-width:0;flex:1;padding:3px 1px;border-color:transparent;background:transparent;color:#bad0e4;font-variant-numeric:tabular-nums}
+.riskQuick button[aria-pressed=true],.riskQuick button:hover{background:#ffcf66;color:#131822}
+#gparams .riskRule{font:14px/1.45 Body,system-ui;color:#b1c2d6;margin:9px 0 14px}
+#gsensitivity{margin-top:12px;border-block:1px solid #30445a;padding:0 2px}
+#gsensitivity summary{font-size:16px;cursor:pointer;line-height:1.35;padding:12px 0;color:#bbe8fc}
+#gsensitivity summary span{color:var(--dim)}
+#gvariant{font-size:15px;margin-top:12px;color:#bdd1e4}
+#gtolab{padding-inline:10px;margin:6px}
+#gstatus{font-size:14px}
+#gstatus[data-halt="true"]{color:#ffb096}
+@media(max-width:680px){
+.riskBox{grid-template-columns:1fr;gap:3px;padding:8px}
+.riskBox>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.riskBox label{font-size:11px}
+#gbp{font-size:21px;margin:0}
+#gbudget{font-size:14px}
+.riskQuick button{font-size:13px;min-height:39px}
+}
