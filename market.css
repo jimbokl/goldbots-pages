@@ -629,6 +629,13 @@
 
 /* Static visitors have a usable research link in place of each interactive tool. */
 #home:not(.enhanced) a:is([href^="/#book"],[href="/?play"],[href="/?daily"]) {display:none}
+
+#home .homeRace {margin-left:auto;margin-right:26px}
+@media (max-width:480px) {
+  #home .homeSection h2 {font-size:21px}
+  #home .homeRace {margin-right:0}
+  #home .homeSection .homeRace+a {display:none}
+}
 .gbAttribution{margin:8px 0 12px;border:1px solid #2e3b4e;background:#101722;padding:9px 13px;border-radius:10px;font:15px/1.35 Body;color:#c4cfe0}
 .gbAttribution summary{font-weight:bold;color:#b1dfe8}
 .gbAttribution p{margin:9px 0;max-width:84ch;color:#bac8dc}

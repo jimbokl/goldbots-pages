@@ -389,7 +389,8 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
         dot(top,xx,yy,10,tint+'40'); dot(top,xx,yy,6.5,tint);
         dot(top,xx,yy,4.7,'#0e141e'); dot(top,xx,yy,2.7,'white');
       }
-      base.setAttribute('aria-label',(upper?'Trade net P&L, ':'Account equity, ')+formatValue(n)+
+      const value=upper && frame.settledText ? frame.settledText : formatValue(n);
+      base.setAttribute('aria-label',(upper?'Trade net P&L, ':'Account equity, ')+value+
         ' · Trade '+(frame.i+1)+' · '+stamp(active.trade.open_ms+frame.elapsed)+' file clock');
     }
     function formatValue(v) {return v===null?'no sample':upper?signed(v):money(v)}
@@ -411,7 +412,7 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
 
   // seekTrade is zero-based and pauses at entry. onTrade also fires once on
   // initial selection, and only when the selected trade subsequently changes.
-  function mount(root,run,{autoplay=false,onTrade}={}) {
+  function mount(root,run,{autoplay=false,onTrade,settlement}={}) {
     const data=prepare(run);
     const {frames,spans,best,worst}=data;
     const end=frames.length-1;
@@ -497,16 +498,21 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
       const phase=closed?'Exit · '+t.reason:n===first?'Entry':ms===spans[i].ms?'Before settlement':'Open';
       const progress='Trade '+(i+1)+' / '+spans.length;
       clock.textContent=when+' · File clock';
-      pnl.textContent=signed(net);
-      pnl.dataset.negative=String(net<0);
+      // Supplied per-fill amounts can have finer precision than the sampled balance path.
+      const precise=closed && settlement ? settlement(i) : null;
+      const shownNet=precise ? precise.net : signed(net);
+      if(precise) frame.settledText=shownNet+' · '+precise.budget;
+      pnl.textContent=shownNet;
+      pnl.dataset.negative=String(precise ? precise.negative : net<0);
       equity.textContent=money(frame.equity);
       balance.textContent=money(frame.balance);
       const change=frame.equity===null?null:frame.equity-data.initial;
       since.textContent=signed(change);
       since.dataset.negative=String(change<0);
       active.textContent='#'+(i+1)+' · '+t.side+' · '+phase;
-      risk.textContent='Planned loss '+money(-t.risk_cents);
-      state.textContent=closed?'Settled · '+signed(t.pnl_cents):'Elapsed '+duration(ms);
+      risk.textContent=precise ? 'Plan '+precise.plan+' · '+precise.budget : 'Planned loss '+money(-t.risk_cents);
+      risk.dataset.negative=String(Boolean(precise?.excess));
+      state.textContent=closed?'Settled · '+shownNet:'Elapsed '+duration(ms);
       lots.textContent=String(t.lots);
       fees.textContent=money(t.fee_cents);
       entry.textContent=stamp(t.open_ms).slice(11,19);
@@ -515,7 +521,7 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
       ui.position.textContent='Sample '+(n-first+1)+' / '+(last-first+1)+' · '+Math.round(100*n/end)+'%';
       seek.value=String(n);
       seek.setAttribute('aria-valuetext',progress+', '+t.side+', '+phase+', '+when+
-        ' file clock, net '+signed(net)+', equity '+money(frame.equity));
+        ' file clock, net '+shownNet+(precise?', '+precise.budget:'')+', equity '+money(frame.equity));
       const focused=document.activeElement;
       buttons.restart.disabled=n===0;
       buttons.previous.disabled=i===0;

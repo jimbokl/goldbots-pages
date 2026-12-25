@@ -360,7 +360,7 @@
 #ledger{display:flex;flex-direction:column;min-width:0}
 #ledger h2{font-size:27px}
 .spSearch{margin:12px 0;font-size:14px;color:var(--sub)}
-#query,#permalink{display:block;width:100%;margin-top:6px;border-radius:8px;border:1px solid #465874;color:var(--ink);background:#090f18;min-height:44px;padding:8px 12px;font:16px Body,system-ui}
+#query,#permalink,#spURL{display:block;width:100%;margin-top:6px;border-radius:8px;border:1px solid #465874;color:var(--ink);background:#090f18;min-height:44px;padding:8px 12px;font:16px Body,system-ui}
 #query::placeholder{color:#95a7be}
 #spList{position:relative;flex:1;height:0;min-height:200px;overflow:auto;scrollbar-color:#506480 transparent;scrollbar-width:thin}
 .spRow{display:grid;grid-template-columns:42px 1fr auto;gap:6px;align-items:center;border-top:1px solid var(--edge);padding:10px 8px;font-weight:bold;font-size:16px}
@@ -468,10 +468,39 @@
 @media(max-width:680px){
 #spChoices{grid-template-columns:1fr}
 #spChoices>*{grid-template-columns:1fr auto;align-items:center;gap:2px 6px}
-#spChoices span:last-child{grid-column:1/-1}
+#spChoices span:not(:first-child){grid-column:1/-1}
 .spDayControls>*{flex-grow:1}
 }
 
 #spDays #spNeed,#spDays .spDayNote{margin:14px 0;line-height:1.55}
 #spDays summary{line-height:1.4}
 #spDays select{color-scheme:dark}
+
+#spNotice{font-size:15px;line-height:1.55}
+#spDays{scroll-margin:12px}
+#spSelected{display:inline-block;color:var(--gold);padding-inline:6px;white-space:nowrap}
+#spChoices>a{align-content:start;line-height:1.45}
+#spChoices [aria-current]{background:#29231b;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#spChoices .spBreach,#otherRuns .spBreach{color:var(--gold)}
+#spChoices span:first-child{color:var(--ink);font-weight:bold}
+#otherRuns{grid-template-columns:repeat(3,minmax(0,1fr))}
+#otherRuns small{display:block;color:var(--sub);font-size:13px;margin-top:3px;line-height:1.35}
+#otherRuns b{font-size:15px}
+.spDecision{background:linear-gradient(130deg,#17263b,var(--deep) 72%);padding:clamp(18px,4vw,48px)}
+.spDecision h2{color:var(--gold);font-size:clamp(26px,4vw,42px);margin:10px 0}
+.spDecision p{max-width:45ch;line-height:1.55;margin-bottom:12px}
+.spDecision dl{max-width:440px;margin:18px 0}
+.spDecision .spLine{gap:4px;padding-block:7px;border-top:1px solid var(--edge)}
+.spDecision dd{color:var(--ink);font-weight:bold;margin:0}
+.spDecision .spLine:last-child,.spDecision .spLine:last-child dd{color:var(--gold)}
+.spDesk:has(.spDecision) #cinema{align-self:start}
+.spDecision button,.spEmpty a,#spLoading a{display:inline-flex;align-items:center;color:var(--cyan);min-height:44px;text-decoration:underline;text-underline-offset:3px;margin-right:16px}
+.spEmpty span{display:block}
+#spScope{margin:24px 0 0}
+#spScope+#monte{margin-top:8px}
+@media(max-width:365px){
+#otherRuns b{font-size:14px}
+#spChoices>a{padding:10px;font-size:14px}
+}
+
+#cinema .guardCinema .gcRisk[data-negative="true"] {color:var(--gcRed);font-weight:700}

@@ -79,7 +79,10 @@ jobs:
           limits.update({'trade-history/index.html':12288, 'history.js':81920, 'history.css':24576})
           limits.update({'spectra/index.html':16384,'spectra.css':28672,'spectra.js':98304,
                          'presets/index.html':16384,'presets.css':16384,'presets.js':640*1024})
-          require(len(limits) == 131, 'Incorrect public file count')
+          hourly = ['/hourly/'] + [f'/hourly/{name}/' for name in ('ema','rsi','channel','bands','regime')]
+          limits.update({p[1:]+'index.html':12*1024 for p in hourly})
+          limits.update({'hourly.js':144*1024, 'hourly.css':26*1024})
+          require(len(limits) == 139, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -165,6 +168,7 @@ jobs:
           pages.extend((f'/bots/{name}/', 'season') for name in sorted(profiles))
           pages.extend((p,'permalinks') for p in archive)
           pages.extend((p,'discovery') for p in guides)
+          pages.extend((p,'hourly') for p in hourly)
           pages.append(('/optimizer/', 'optimizer'))
           pages.append(('/trade-history/', 'history'))
           pages.extend([('/presets/','presets'),('/spectra/','spectra')])
@@ -178,6 +182,13 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
+                  continue
+              if mode == 'hourly':
+                  require(sources == ['/hourly.js'] and 'defer' in scripts[0] and page.has('h1')
+                          and page.has('link', rel='stylesheet', href='/hourly.css')
+                          and page.has('div', id='hrTrack') and page.has('div', id='hrLedger')
+                          and page.has('select',id='hrRisk') and page.has('select',id='hrStep')
+                          and b"connect-src 'none'" in assets[path[1:]+'index.html'], 'Invalid hourly page')
                   continue
               if mode in ('presets','spectra'):
                   require(sources==['/'+mode+'.js'] and 'defer' in scripts[0] and page.has('h1')

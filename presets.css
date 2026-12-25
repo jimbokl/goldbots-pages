@@ -84,7 +84,9 @@
 #pcListingCount { color: var(--cyan); }
 #pcToggle { display: none; }
 .pc-tools { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.pc-tools.pc-six { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.15fr); }
 .pc-tools label { display: block; font-size: 14px; color: var(--pc-soft); font-weight: bold; }
+.pc-tools select:disabled { opacity: .65; }
 .pc-tools select, .pc-pager input {
   width: 100%; margin-top: 5px;
   display: block;
@@ -115,6 +117,38 @@
 .pc-head b { color: #eaedf4; font-size: 15px; }
 .pc-group small { display: block; font-size: 14px; color: var(--pc-soft); margin-top: 3px; }
 .pc-group ul { padding: 0; margin: 0; list-style: none; }
+.pc-hourlyIntro { margin: 20px 0 12px; }
+.pc-hourlyIntro a { font-weight: bold; margin-right: .4em; }
+.pc-hourly { margin-block: 10px; padding: 0; }
+.pc-hourly summary {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 12px;
+  list-style: none;
+  cursor: pointer;
+  background: #152431;
+}
+.pc-hourly summary:hover { background: #1c3041; }
+.pc-hourly summary::-webkit-details-marker { display: none; }
+.pc-hourly summary::after {
+  content: "";
+  width: 8px; height: 8px;
+  border: solid var(--gold); border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.pc-hourly[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.pc-hourly:not([open]) summary { border-radius: 13px; }
+.pc-hourly h3 {
+  display: grid; grid-template-columns: minmax(0,1fr) auto;
+  align-items: center; gap: 4px 12px; text-wrap: balance;
+}
+.pc-hourly h3 small { display: flex; flex-wrap: wrap; column-gap: 12px; font-weight: normal; margin: 0; }
+.pc-hourly h3 b { grid-column: 2; grid-row: 1 / 3; color: #90e7f2; }
+.pc-hourly h4 {
+  margin: 0; padding: 10px var(--pc-pad);
+  font-size: 15px; color: var(--pc-soft);
+  background: #141d29; border-top: 1px solid var(--pc-line);
+}
+.pc-hourly .pc-run { padding-block: 10px; }
 .pc-run, .pc-entry {
   display: grid;
   align-items: center;
@@ -142,12 +176,16 @@
 .pc-empty { margin: 16px 0; padding: 20px; border: 1px dashed #4f657e; border-radius: 10px; color: var(--pc-soft); }
 .pc-empty button { margin: 8px; }
 .pc-guide { margin-top: 32px; border-top: 1px solid var(--pc-line); padding-top: 24px; }
-.pc-guide > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 16px 0; }
+.pc-guide > div { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 20px; margin: 16px 0; }
 .pc-guide a { color: var(--pc-soft); font-size: 15px; }
 .pc-guide strong { color: var(--gold); display: block; font-size: 17px; margin-bottom: 4px; }
 .presetPage main :is(button:enabled,a):hover { border-color: var(--cyan); }
 .pc-guide a:hover strong, .presetPage main p a:hover { color: white; text-decoration: underline; }
+@media (max-width: 1130px) {
+  .pc-tools.pc-six { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
 @media (max-width: 980px) {
+  .pc-guide > div { grid-template-columns: repeat(2,1fr); }
   .pc-tools:not(.pc-listTools) { grid-template-columns: repeat(3, minmax(0,1fr)); }
   .pc-run { grid-template-columns: 1fr 100px; gap: 8px; }
   .pc-run dl { grid-column: 1 / -1; grid-row: 2; text-align: left; }
@@ -172,13 +210,18 @@
   #pcToggle[aria-expanded=false] + #pcReplayTools { display: none; }
   .pc-tools:not(.pc-listTools), .pc-listTools { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
   .pc-tools label:last-child { grid-column: 1 / -1; }
+  .pc-six label:first-child { grid-column: 1 / -1; }
   .pc-guide > div { grid-template-columns: 1fr; gap: 12px; }
   .pc-tools select { padding: 6px; }
   .pc-entry { grid-template-columns: 1fr 1fr; gap: 10px; }
   .pc-entry div { grid-column: 1 / -1; }
   .pc-head h3 { font-size: 18px; }
+  .pc-hourly h3 { grid-template-columns: 1fr; }
+  .pc-hourly h3 b { grid-column: auto; grid-row: auto; font-size: 14px; }
 }
 @media (max-width: 500px) {
+  .pc-hourly .pc-head { gap: 8px; padding-block: 12px; }
+  .pc-hourly .pc-head h3 { font-size: 16px; }
   .presetPage header nav { gap: 8px; font-size: 14px; }
   .presetPage .logo { font-size: 19px; gap: 4px; }
   .presetPage .logo img { width: 22px; height: 22px; }

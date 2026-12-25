@@ -29,7 +29,7 @@
 <button id="pcReset" type="button" aria-label="Reset search and filters">Reset</button>
 </div>
 </div>
-<noscript><p>Browse 2,100 historical simulation presets in three series below. The <a href="/experts/">EA directory</a> indexes 3,258 untested listings. Enable JavaScript to search and filter them here.</p></noscript>
+<noscript><p>Browse 2,130 historical simulation presets in four series below. The <a href="/experts/">EA directory</a> indexes 3,258 untested listings. Enable JavaScript to search and filter them here.</p></noscript>
 <div id="pcBrowser" hidden>
 <div class="pc-tabs" role="group" aria-label="Show results">
 <button type="button" data-view="all" aria-pressed="true">All</button>
@@ -39,12 +39,13 @@
 <div class="pc-sr" id="pcLive" role="status" aria-atomic="true"></div>
 <section id="pcReplays" aria-labelledby="pcReplayTitle">
 <div class="pc-title"><h2 id="pcReplayTitle">Historical replays</h2><span id="pcReplayCount"></span></div>
-<p>Compare only within a series and starting balance. Dates and drawdown methods differ. A dash means unavailable or no fills.</p>
+<p>Compare within one series and starting balance. <span id="pcHourlyNote" hidden>For H1, match risk and lot step too. </span>Dates and drawdown methods differ. A dash means no data or no fills.</p>
 <button id="pcToggle" type="button" aria-expanded="false" aria-controls="pcReplayTools">Filters and sort</button>
 <div class="pc-tools" id="pcReplayTools">
 <label>Series<select id="pcFamily" autocomplete="off"><option value="">All series</option><option value="range">Opening range</option><option value="aurum">Aurum ORB</option><option value="spectra">Spectra</option></select></label>
 <label>Starting balance<select id="pcDeposit" autocomplete="off"><option value="">Any balance</option></select></label>
 <label>Risk setting<select id="pcRisk" autocomplete="off"><option value="">Any risk</option></select></label>
+<label id="pcStepField" hidden>H1 lot step<select id="pcStep" autocomplete="off"><option value="">Any step</option><option value="1">0.001 lot</option><option value="10">0.01 lot</option></select></label>
 <label>Outcome<select id="pcResult" autocomplete="off"><option value="">Any outcome</option><option value="filled">With fills</option><option value="empty">No fills</option><option value="gain">Net gain</option><option value="loss">Net loss</option><option value="flat">Flat net</option></select></label>
 <label>Sort within group<select id="pcSort" autocomplete="off">
 <option value="name">Name · A to Z</option><option value="-name">Name · Z to A</option>
@@ -68,11 +69,12 @@
 </section>
 </div>
 <section class="pc-guide" aria-labelledby="pcGuideTitle">
-<h2 id="pcGuideTitle">Explore the three series</h2>
+<h2 id="pcGuideTitle">Explore the series</h2>
 <div>
 <a href="/tier-list/"><strong>Opening range ↗</strong>30 rules · 489 New York sessions. Half-hour observations with a fresh $1,000 budget each month.</a>
 <a href="/aurum-orb-guard/"><strong>Aurum ORB Guard ↗</strong>2,067 settings · Recorded bid and ask ticks. Separate $1,000 and $10,000 simulations.</a>
 <a href="/spectra/"><strong>Spectra ↗</strong>3 risk variants · XAUUSD gap reversals from January through November 2026 on the UTC clock.</a>
+<a href="/hourly/" id="pcHourlyGuide"><strong>Hourly strategies ↗</strong>30 settings · Five H1 models, three fixed risk budgets and two minimum lot sizes. January–November 2026 UTC.</a>
 </div>
 <p>Historical simulations cannot establish live returns. <a href="/methodology/">Read the methodology</a></p>
 </section>

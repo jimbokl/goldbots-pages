@@ -46,41 +46,44 @@
 <div id="spApp" hidden>
 <section id="compare" tabindex="-1" aria-labelledby="riskHeading">
 <div class="spLine"><h2 id="riskHeading">Risk per trade</h2><span>$1,000 start · Fixed risk</span></div>
+<p class="spKey">Independent examples · $5 default. Home settings do not carry over. Choose a budget to keep the same UTC date.</p>
 <div id="budgets" role="group" aria-label="Choose a risk budget"></div>
-<p class="spKey">Net after fees · Closed balance by trade on a shared scale · DD = maximum drawdown</p>
+<p class="spKey">Full runs · Net after fees · Closed balance by trade on a shared scale · DD = maximum drawdown</p>
 <p id="spNotice" role="status"></p>
 <div id="spSummary" class="spLine" aria-live="polite"></div>
 <details id="outcomes"><summary>Session outcomes</summary><p>Each session counts once. A missing session has no known result.</p><dl id="counts"></dl><div id="spRefusal"></div></details>
-<details id="spDays" hidden>
-<summary>Why did it trade or skip?</summary>
+<details id="spDays" tabindex="-1" hidden>
+<summary>Why did it trade or skip? <span id="spSelected"></span></summary>
 <div class="spDayControls">
 <label for="spDay">Check a date in UTC</label>
 <select id="spDay"></select>
 <button id="spChange" type="button">First difference</button>
 <button id="spLock" type="button">First lockout</button>
+<button id="spShare" type="button" aria-expanded="false" aria-controls="spURL">Get decision link ↗</button>
 </div>
-<div aria-live="polite">
-<p id="spNeed"></p><div id="spChoices"></div>
-</div>
-<p class="spDayNote">Compare three independent accounts across 238 weekdays. Select Replay to jump to a fill. A trade can fit the budget and still lose money.</p>
+<input id="spURL" type="text" readonly hidden aria-label="Selected UTC date and budget URL">
+<p id="spNeed"></p><div id="spChoices" role="group" aria-label="Decisions on this UTC date"></div>
+<p class="spDayNote">238 UTC weekdays · Select a card for that budget’s decision. Planned loss and net include fees once. The change in displayed balance uses rounded balances and may differ from exact net.</p>
 </details>
 </section>
 <div class="spDesk">
 <div id="cinema" tabindex="-1"></div>
 <section id="ledger" class="spBox" tabindex="-1" aria-labelledby="ledgerTitle">
 <div class="spLine"><h2 id="ledgerTitle">Trade ledger</h2><span id="matches" role="status"></span></div>
+<p class="spKey">Closed trades · Change in displayed balance</p>
 <div class="spSearch"><label for="query">Search date (UTC), side, exit or trade #</label>
 <input type="search" id="query" placeholder="2026-03, buy, stop or #12" autocomplete="off"></div>
 <div id="spList" role="region" aria-label="Closed trades in UTC" tabindex="0"></div>
 <div class="spTicket">
 <div class="spLine"><strong id="pick"></strong><button type="button" id="showLink" aria-expanded="false" aria-controls="permalink">Get link ↗</button></div>
 <p id="fill"></p><div id="spActual" hidden></div>
-<input id="permalink" type="text" readonly hidden aria-label="Selected risk and trade URL">
-<div id="spCompare"><p>Same date · Net by risk</p>
+<input id="permalink" type="text" readonly hidden aria-label="Selected date and risk URL">
+<div id="spCompare"><p>Same UTC date · Exact net by budget</p>
 <div id="otherRuns" role="group" aria-label="Compare this UTC date at each risk level"></div></div>
 </div>
 </section>
 </div>
+<p class="spKey" id="spScope"></p>
 <section id="monte" class="spBox" tabindex="-1" aria-label="Resample closed trades"></section>
 </div>
 <section class="spBox" id="spFindings"><h2>What changed from 1.23?</h2>

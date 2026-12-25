@@ -365,7 +365,14 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   }
 
   // The optimizer uses these exact keys. Never forward a general search term.
+  const hourly = {ema:'EMA Cross', rsi:'RSI Recovery', channel:'Channel Breakout',
+    bands:'Band Reentry', regime:'Regime Switch'};
+  const hourlyItems = Object.entries(hourly).map(([k,name])=>
+    entry(name,'research','/hourly/'+k+'/','H1 replay','Hourly simulation · 3 risks · 2 lot steps'));
   function setup(query) {
+    const h=/^hourly-(ema|rsi|channel|bands|regime)-(25|50|100)-(1|10)$/.exec(query);
+    if(h) return entry(hourly[h[1]],'research','/hourly/'+h[1]+'/#risk='+h[2]+'&step='+h[3],
+      'H1 replay','Historical simulation · '+(+h[2]/100).toFixed(2)+'% risk · '+ (+h[3]/1000)+' lot step');
     const risk=/^spectra-(25|50|100)$/.exec(query);
     if(risk) return entry('GoldBots Spectra 1.24','research','/spectra/#risk='+risk[1],
       'Tick replay','Historical simulation · '+(+risk[1]/100).toFixed(2)+'% risk');
@@ -430,7 +437,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     input.maxLength = 256;
     input.enterKeyHint = 'search';
     input.setAttribute('role', 'combobox');
-    input.setAttribute('aria-label', home ? 'Search by bot name, directory ID or Aurum setup code' : 'Search presets and expert advisors by name');
+    input.setAttribute('aria-label', home ? 'Search by bot name, directory ID or setup code' : 'Search presets and expert advisors by name');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-controls', id);
     input.setAttribute('aria-expanded', 'false');
@@ -481,7 +488,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       if (!open) return;
       const selected = keepSelection && list.children[active]?.getAttribute('href');
       const query = literal(input.value);
-      const catalog = query && home ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','Historical M15 simulation · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...items] : items;
+      const catalog = query && home ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','Historical M15 simulation · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...hourlyItems,...items] : items;
       const direct = home && setup(query);
       const invalid = home && /^(?:spectra-\d+|\d+(?:-\d+){4}(?:-[a-z_]+)?)$/.test(query) && !direct;
       const {rows, total, extra} = invalid ? {rows:[], total:0} : direct ? {rows:[direct], total:1} : query ? find(catalog, query, selected) : {rows:[], total:0};
@@ -519,7 +526,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       } else if (state === 'loading') {
         status.textContent = 'Loading EA directory…' + (total ? ' ' + count + ' in presets.' : '');
       } else if (!query) {
-        status.textContent = (home ? '2 tick studies · ' : '') + presetCount + ' simulated presets · ' + number(items.length - presetCount) + ' untested listings';
+        status.textContent = (home ? '7 bot studies · ' : '') + presetCount + ' simulated presets · ' + number(items.length - presetCount) + ' untested listings';
       } else {
         status.textContent = total ? count + (total > rows.length ? ' · Refine the name' : '') :
           'No matches. Check the spelling or try a shorter name.';

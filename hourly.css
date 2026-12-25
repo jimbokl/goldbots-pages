@@ -1,0 +1,520 @@
+.hourTrack {
+  --ht-text: #f3f7ff;
+  --ht-secondary: #b7c8df;
+  --ht-line: #304158;
+  --ht-accent: #ffca53;
+  --ht-focus: #90ecff;
+  container: hourTrack / inline-size;
+  isolation: isolate;
+  width: 100%;
+  padding: clamp(10px, 1.65vw, 20px);
+  color-scheme: dark;
+  color: var(--ht-text);
+  background: radial-gradient(ellipse at 2% -25%, #2536509c, transparent 62%), #0e141e;
+  border: 1px solid #33425a;
+  border-radius: 17px;
+  font: normal 16px/1.35 Body, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.hourTrack, .hourTrack * { box-sizing: border-box; min-width: 0 }
+.hourTrack :is(button,input,select) {
+  padding: 0;
+  margin: 0;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  border-radius: 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hourTrack :is(button,input,select):focus-visible {
+  outline: 3px solid var(--ht-focus);
+  outline-offset: 2px;
+}
+.hourTrack :is(button,input,select):disabled { opacity: .53; cursor: default }
+.hourTrack .htIcon {
+  display: block;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hourTrack :is(.htHeader,.htBrand,.htStatus,.htClock,.htTransport,.htButton,.htGuide) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hourTrack .htHeader {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ht-line);
+}
+.hourTrack .htBrand .htIcon { width: 26px; height: 26px; color: var(--ht-accent); stroke-width: 3 }
+.hourTrack .htBrand strong { font: normal 27px/1.1 Race, Impact, sans-serif; text-transform: uppercase }
+.hourTrack .htStatus {
+  justify-content: center;
+  min-width: 72px;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #233248;
+  color: #d3e2f5;
+}
+.hourTrack .htStatus::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.hourTrack[data-playing="true"] .htStatus { color: var(--ht-accent); background: #392f1c }
+.hourTrack .htClock { flex-wrap: wrap; margin-inline-start: auto; gap: 3px 12px }
+.hourTrack .htClock b { font-size: 19px }
+.hourTrack .htClock span { font: 14px/1.35 ui-monospace, Menlo, monospace; color: var(--ht-secondary) }
+.hourTrack .htLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(242px, 26cqi, 306px);
+  gap: clamp(12px, 2cqi, 24px);
+  padding-block: 16px;
+}
+.hourTrack .htStage { display: flex; flex-direction: column }
+.hourTrack .htPlot {
+  display: block;
+  width: 100%;
+  height: clamp(236px, 28cqi, 340px);
+  flex: 1 0 auto;
+  margin: 0;
+  background: linear-gradient(180deg, #0d162288, #090e1666);
+  border-radius: 9px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hourTrack .htAxis text { font: 14px Body, system-ui, sans-serif; fill: var(--ht-secondary) }
+.hourTrack .htAxis .htStart { font-weight: 700; fill: var(--ht-text) }
+.hourTrack .htAxis line { stroke: #263345; stroke-width: 1 }
+.hourTrack .htAxis .htBase { stroke: #8092aa; stroke-dasharray: 4 5 }
+.hourTrack .htCurve { stroke-linejoin: round; stroke-linecap: round }
+.hourTrack .htCursor { stroke: #e3edff; stroke-width: 1.2; opacity: .82 }
+.hourTrack .htControls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 12px;
+}
+.hourTrack .htSeek {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  accent-color: var(--ht-accent);
+  border: 0;
+  touch-action: pan-y;
+}
+.hourTrack .htSeek:focus-visible { outline-offset: -2px }
+.hourTrack :is(.htButton,.htSpeed) {
+  flex: none;
+  min-width: 44px;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid #566880;
+  background: #1b283b;
+  font-weight: 700;
+}
+.hourTrack .htButton[data-action="play"] {
+  width: 106px;
+  background: linear-gradient(165deg, #ffe08a, #ffbf3e);
+  border-color: #ffdc84;
+  color: #211800;
+}
+.hourTrack [data-action="play"] .htIcon { fill: currentColor; stroke: none }
+.hourTrack .htSpeed { width: 72px; padding-inline: 5px; text-align: center }
+.hourTrack .htTally { justify-self: end; color: var(--ht-secondary); font-size: 15px }
+.hourTrack .htLegend { display: grid; gap: 7px; grid-auto-rows: 1fr }
+.hourTrack .htPick {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  align-content: center;
+  gap: 2px 10px;
+  width: 100%;
+  min-height: 60px;
+  text-align: left;
+  line-height: 1.2;
+  border: 1px solid #35465e;
+  background: #162132;
+  padding: 8px 12px;
+}
+.hourTrack .htKey { display: block; grid-row: 1/3; width: 100%; height: auto }
+.hourTrack .htName {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  grid-column: 2/-1;
+  font-weight: 700;
+  color: #d3dff1;
+}
+.hourTrack .htName svg { visibility: hidden; color: var(--ht-accent); width: 18px; height: 18px; stroke-width: 3 }
+.hourTrack .htBalance { font-size: 19px; line-height: 1.25 }
+.hourTrack .htCount { justify-self: end; color: var(--ht-secondary); font-size: 14px }
+.hourTrack .htPick[aria-pressed="true"] {
+  background: linear-gradient(110deg, #342c20, #1d222b);
+  border-color: var(--ht-accent);
+}
+.hourTrack .htPick[aria-pressed="true"] .htName { color: var(--ht-accent) }
+.hourTrack .htPick[aria-pressed="true"] .htName svg { visibility: visible }
+.hourTrack .htGuide {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ht-line);
+  color: var(--ht-secondary);
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .hourTrack :is(.htButton,.htSpeed,.htPick):enabled:hover { filter: brightness(1.13); border-color: var(--ht-accent) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hourTrack .htPick { transition: border-color .14s, background-color .14s }
+  .hourTrack .htCurve { transition: opacity .16s, stroke-width .16s }
+}
+@container hourTrack (max-width: 730px) {
+  .hourTrack .htLayout { grid-template-columns: 1fr; gap: 12px; padding-block: 12px }
+  .hourTrack .htPlot { height: clamp(215px, 45cqi, 290px) }
+  .hourTrack .htLegend { gap: 5px; grid-auto-rows: auto }
+  .hourTrack .htPick { padding: 6px 10px; min-height: 52px }
+}
+@container hourTrack (min-width: 440px) and (max-width: 730px) {
+  .hourTrack .htPick { grid-template-columns: 32px 1fr 120px 85px }
+  .hourTrack .htName { grid-column: auto }
+  .hourTrack .htBalance { text-align: right }
+  .hourTrack .htKey { grid-row: auto }
+}
+@container hourTrack (max-width: 620px) {
+  .hourTrack .htHeader { justify-content: space-between; gap: 7px; padding-bottom: 9px }
+  .hourTrack .htBrand { gap: 5px }
+  .hourTrack .htBrand strong { font-size: 22px }
+  .hourTrack .htBrand .htIcon { width: 22px; height: 22px }
+  .hourTrack .htStatus { padding: 3px 8px; min-width: 66px }
+  .hourTrack .htClock { width: 100%; justify-content: space-between; gap: 3px 6px }
+  .hourTrack .htClock b { font-size: 16px }
+  .hourTrack .htClock span { font-size: 13px }
+  .hourTrack .htAxis text { font-size: 13px }
+}
+@container hourTrack (max-width: 415px) {
+  .hourTrack .htControls { grid-template-columns: 1fr auto }
+  .hourTrack .htSeek { grid-column: 1 }
+  .hourTrack .htTally { grid-column: 2; grid-row: 1; min-width: 102px; text-align: right; font-size: 14px }
+  .hourTrack .htTransport { grid-column: 1/-1; gap: 6px; flex-wrap: wrap }
+  .hourTrack .htButton[data-action="play"] { flex: 1 1 80px; width: auto }
+  .hourTrack .htSpeed { width: 70px }
+  .hourTrack .htPick { grid-template-columns: 27px 1fr auto; column-gap: 8px; padding-inline: 8px }
+  .hourTrack .htBalance { font-size: 18px }
+}
+@media (forced-colors: active) {
+  .hourTrack .htPick[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -4px }
+  .hourTrack .htCurve, .hourTrack .htCursor, .hourTrack .htKey path { stroke: CanvasText }
+  .hourTrack .htAxis text { fill: CanvasText }
+  .hourTrack .htAxis line { stroke: GrayText }
+}
+
+.hourLedger{
+  container:ledger/inline-size;
+  min-width:0;
+  margin-top:28px;
+  padding:22px 0 0;
+  border-top:1px solid #373a40;
+  color:#f6f7fa;
+  background:#0a0c10;
+  font:16px/1.4 Body,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  color-scheme:dark
+}
+.hourLedger [hidden]{display:none!important}
+.hourLedger :is(h3,h4,p,dd,dl,ol){margin:0}
+.hourLedger :is(h3,h4){
+  font:600 24px/1.18 Body,system-ui,sans-serif;
+  text-transform:none;
+  letter-spacing:-.025em;
+  color:#f6f7fa
+}
+.hourLedger h4{font-size:21px;scroll-margin-top:96px}
+.hlLine,.hlActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hlLine{justify-content:space-between}
+.hlName{color:#ffd069;font-weight:600}
+.hourLedger .hlTerms,.hlFoot,.hlFacts dt,.hlExcess span,.hlHeaders,.hlRow small{
+  color:#afb6c0;font-size:14px
+}
+.hourLedger .hlTerms{margin-top:5px}
+.hourLedger :is(button,select){
+  border-radius:8px;
+  border:1px solid #393d45;
+  background:#15191f;
+  color:inherit;
+  min-height:44px;
+  min-width:44px;
+  padding:7px 12px;
+  cursor:pointer;
+  font:inherit;
+  font-variant-numeric:inherit;
+  scroll-margin-top:90px
+}
+.hourLedger :is(button,select):hover:enabled{background:#20252c;border-color:#ffd069;filter:none}
+.hourLedger button:disabled{opacity:.5;cursor:default}
+.hourLedger :focus-visible{outline:2px solid #ffd069;outline-offset:2px}
+.hourLedger .hlFacts{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+  margin:16px 0 0
+}
+.hlFacts dd{font-size:18px}
+.hourLedger .hlTotals{margin:18px 0}
+.hlTotals dd{font-size:22px;font-weight:600}
+.hlGain{color:#7edbc2}
+.hlLoss{color:#ff998b}
+.hlActions strong{margin-left:5px}
+.hlExcess{margin-top:8px}
+.hourLedger .hlExcess button{font-size:14px;color:#ffd069}
+.hlTicket,.hlEmpty{
+  margin-top:18px;
+  padding:16px;
+  background:#12161c;
+  border-left:2px solid #ffd069;
+  border-radius:0 10px 10px 0
+}
+.hourLedger .hlEmpty p{margin-top:8px}
+.hourLedger .hlTimes{grid-template-columns:1fr 1fr}
+.hlTimes dd{font-size:16px}
+.hlTicket .hlWarning{margin-top:14px;color:#ffd069;font-size:15px}
+.hlPager{margin:24px 0 12px}
+.hlPager button{font-size:22px;line-height:1}
+.hlPager select{padding-inline:9px}
+.hourLedger .hlList{padding:0;list-style:none}
+.hourLedger .hlRow{
+  display:grid;
+  align-items:center;
+  grid-template-columns:1fr 1.22fr 1.22fr .55fr 1fr 1fr .85fr 1fr 1fr;
+  gap:8px;
+  padding:10px;
+  width:100%;
+  border:0;
+  border-radius:0;
+  border-bottom:1px solid #2b3038;
+  text-align:right;
+  background:transparent
+}
+.hlRow>:nth-child(-n+3){text-align:left}
+.hlList .hlRow>:first-child{color:#ffd069}
+.hlRow small{display:none}
+.hourLedger .hlRow[aria-current]{
+  box-shadow:inset 3px 0 #ffd069;
+  background:#241f16
+}
+.hlFoot{margin-top:14px}
+.hlFoot p{flex:1 1 400px}
+@container ledger (560px <= width < 880px){
+  .hlRow>:nth-child(4){grid-column:2;grid-row:1}
+}
+@container ledger (max-width:879px){
+  .hourLedger .hlHeaders{display:none}
+  .hlList li+li{margin-top:10px}
+  .hourLedger .hlRow{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:start;
+    padding:12px;
+    background:#10141a;
+    border:1px solid #2b3038;
+    border-radius:10px;
+    text-align:left
+  }
+  .hlRow small{display:block;font-size:13px;font-weight:400}
+  .hlRow>:last-child{grid-column:3;grid-row:1}
+  .hlRow>:is(:first-child,:last-child){font-weight:600;font-size:18px}
+  .hlRow time{display:block}
+  .hlTotals dd{font-size:18px}
+  .hlExcess span{flex-basis:100%}
+}
+@container ledger (max-width:559px){
+  .hourLedger .hlFacts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hlTicket,.hlEmpty{padding:12px}
+  .hlTimes dd{font-size:15px}
+  .hourLedger .hlRow{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 5px}
+  .hlRow>span{grid-column:span 3}
+  .hlRow>:last-child{grid-column:4/7;text-align:right}
+  .hlRow>:nth-child(n+6):nth-child(-n+8){grid-column:span 2}
+  .hourLedger :is(.hlRow,.hlTicket button,.hlPager select){font-size:15px}
+  .hlActions button{padding-inline:9px}
+  .hlJumps,.hlExcess{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hlExcess span{grid-column:1/-1}
+  .hlExcess button{padding-inline:4px}
+  .hlPager .hlActions{width:100%}
+  .hlPager select{flex:auto}
+}
+@container ledger (max-width:365px){
+  .hlJumps strong{display:block;margin-left:0}
+}
+@container ledger (max-width:330px){
+  .hourLedger button.hlRow{padding:10px;font-size:14px}
+  .hlFacts dd{font-size:16px}
+  .hlTimes dd{font-size:14px}
+  .hourLedger :is(.hlTicket button,.hlPager select){font-size:14px;padding-inline:7px}
+}
+
+body.hour {
+  --gold:#ffd069;--muted:#b7c1d0;--line:#27313e;--card:#111821;
+  margin:0;background:#0a0c10;color:#f5f7fb;
+  font:17px/1.53 Body,system-ui,sans-serif;font-variant-numeric:tabular-nums;
+}
+.hour :is(main,header nav,footer) {max-width:1184px;margin:auto;padding-inline:clamp(16px,4vw,36px)}
+.hour header {background:#0a0c10;border-bottom:1px solid var(--line);position:static}
+.hour header nav,.hour footer {display:flex;align-items:center;justify-content:start;flex-wrap:wrap;gap:4px 26px;min-height:70px;height:auto;padding-block:10px}
+.hour a {color:var(--gold);text-decoration:none;font-weight:650}
+.hour a:hover {color:#fff;text-decoration:underline}
+.hour nav a,.hour footer a {display:inline-flex;align-items:center;font-size:16px;min-height:44px;color:#c5cfdb}
+.hour nav .logo {margin-right:auto;text-transform:none;gap:0;letter-spacing:-.03em;font:700 26px/1 Body,system-ui;color:white}
+.hour nav .logo img {margin-right:8px}
+.hour nav .logo em {margin-left:0;font-style:normal;color:var(--gold)}
+.hour footer {border-top:1px solid var(--line);padding-block:26px 48px}
+.hour main {padding-block:32px 36px}
+.hour :is(h1,h2,h3) {font:700 24px/1.16 Body,system-ui;letter-spacing:-.027em;text-transform:none;text-wrap:pretty;margin:0}
+.hour h1 {font-size:clamp(36px,4.7vw,58px);letter-spacing:-.042em}
+.hour h2 {font-size:clamp(24px,3vw,30px)}
+.hour h3 {font-size:20px;letter-spacing:-.014em}
+.hour p {margin:0;color:var(--muted);max-width:78ch}
+.hour button,.hour select {cursor:pointer;font:650 16px/1.3 Body,system-ui;letter-spacing:normal;color:inherit}
+.hour :is(button,input,select,a,summary):focus-visible {outline:3px solid #90ecff;outline-offset:3px}
+.hour :is(button:disabled,select:disabled) {cursor:default}
+.hour [hidden] {display:none!important}
+.hrTop {display:flex;align-items:center;justify-content:space-between;gap:16px 36px;margin-bottom:24px}
+.hrTop .hrIntro {font-size:17px;max-width:62ch;margin-top:8px}
+.hrTop .hrLabel {color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.085em;text-transform:uppercase;margin-bottom:9px}
+.hrControls {display:flex;gap:9px;align-items:end;flex:none}
+.hour :is(.hrControls,.hrTitle) label {font-size:14px;color:var(--muted);font-weight:600}
+.hour :is(.hrControls,.hrTitle) select,.hour #hrCopy,.hour .hrSwitch {
+  min-height:46px;color:#f3f5fa;background:#131a23;border:1px solid #3e4e63;border-radius:10px;
+  padding:0 12px;color-scheme:dark;box-shadow:none
+}
+.hrControls select {display:block;width:100%;margin-top:5px}
+.hour #hrCopy,.hour .hrSwitch {background:var(--gold);color:#171206;border-color:transparent;font-weight:700}
+.hour #hrCopy:hover,.hour .hrSwitch:hover {background:#ffe5a0}
+.hour .hrSwitch {margin-top:16px;padding-block:10px}
+#hrNotice {margin:12px 0;color:#ffe8b1;overflow-wrap:anywhere}
+.hour .hrContext {font-size:15px;max-width:none;margin:12px 0 30px}
+.hrTitle {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hrTitle a {display:flex;align-items:center;min-height:44px}
+.hrTitle select {margin-left:6px}
+#hrRank {display:grid;gap:5px}
+.hour .hrRunner {
+  display:grid;width:100%;grid-template-columns:2fr repeat(4,1fr);
+  gap:20px;align-items:center;padding:11px 18px;font-size:17px;
+  background:var(--card);border:1px solid transparent;border-radius:12px;text-align:right
+}
+.hour .hrRunner:hover {background:#1b222e}
+.hrRunner[aria-pressed=true] {border-color:#b78a38;background:#221e18}
+.hrName {text-align:left}
+.hrBot {font-size:19px;color:var(--gold)}
+.hrRunner small,.hrCounts small,.hrMonths small {display:block;color:var(--muted);font-size:14px;font-weight:500;line-height:1.55}
+.hrUp {color:#73e5b3}.hrDown {color:#ffa097}
+#hrProbe {margin-top:32px;scroll-margin-top:12px}
+#hrLedger {margin-top:18px;scroll-margin-top:16px}
+.hrCounts {display:flex;gap:18px 4%;margin-bottom:20px;flex-wrap:wrap}
+.hrCounts b {font-size:23px}
+.hrPair,.hrRecord {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hrPair section,.hrFold {background:var(--card);border:1px solid var(--line);padding:22px;border-radius:15px}
+.hrPair p,.hrFold p,.hrRecord p,.hrMethod p {margin-top:12px}
+.hrRecord h3 {margin-top:26px}
+.hrPair dl {display:grid;grid-template-columns:auto max-content;gap:9px;margin:15px 0 0}
+.hrPair dt {color:#dce1e9}
+.hrPair dd {font-weight:700;text-align:right;margin:0}
+.hour .hrSmall {font-size:15px}
+.hrFold {margin-top:16px;padding-block:6px}
+.hrFold summary {cursor:pointer;font-weight:700;padding-block:12px;min-height:44px}
+.hrFold[open] {padding-bottom:18px}
+.hrMonths {display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}
+.hrMonths>div {padding:8px;background:#1a222f;border-radius:8px}
+.hrRecord,.hrMethod,.hrMore {border-top:1px solid var(--line);margin-top:38px;padding-top:30px}
+.hrRecord {grid-template-columns:1fr 1fr;gap:5%}
+.hrRef table {width:100%;border-collapse:collapse;font-size:16px}
+.hrRef caption {text-align:left;color:var(--muted);padding-block:14px;font-size:15px}
+.hrRef :is(th,td) {text-align:right;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrRef th:first-child {text-align:left}
+.hrRef tbody th {padding-block:4px}
+.hrRef a {min-width:44px;display:inline-flex;align-items:center;min-height:44px}
+.hrMore>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:10px;margin-top:20px}
+.hrMore a {border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--card);color:var(--muted);font-size:15px}
+.hrMore a b {color:#fff;display:block;font-size:18px}
+@media (max-width:940px) {
+  .hrTop {flex-direction:column;align-items:start}
+  .hrRecord,.hrPair {grid-template-columns:1fr;gap:22px}
+  .hrTop .hrIntro {max-width:none}
+  .hour header nav {column-gap:18px}
+}
+@media (max-width:660px) {
+  .hour header nav {gap:0 15px;min-height:60px;padding-block:5px}
+  .hour nav a {font-size:15px}
+  .hour nav .logo {font-size:22px}
+  .hour nav a[href="/research/"],.hour nav a[href="/tier-list/"] {display:none}
+  .hour main {padding-top:22px}
+  .hrTop {margin-bottom:16px}
+  .hrTop .hrIntro {font-size:16px}
+  .hrTop .hrLabel {font-size:12px}
+  .hrControls {width:100%;display:grid;grid-template-columns:1.3fr 1fr auto;gap:7px}
+  .hour :is(.hrControls,.hrTitle) select,.hour #hrCopy {padding-inline:6px;min-width:0}
+  .hour .hrRunner {grid-template-columns:repeat(4,1fr);gap:10px 4px;padding:13px;text-align:left;font-size:16px}
+  .hrName {grid-column:1/-1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .hrCounts {display:grid;grid-template-columns:1fr 1fr}
+  .hrPair section,.hrFold {padding-inline:15px}
+  .hrRef table {font-size:15px}
+  .hrRef th:first-child {width:34%}
+  .hrPair dl {font-size:16px}
+  .hour footer {gap:0 20px}
+}
+@media (max-width:415px) {
+  .hour nav .logo img {display:none}
+  .hour nav a {font-size:14px}
+  .hrControls {grid-template-columns:1.28fr 1fr}
+  .hour #hrCopy {grid-column:1/-1;min-height:44px}
+  .hour .hrRunner {grid-template-columns:1fr 1fr}
+  .hrTitle label {display:flex;justify-content:space-between;align-items:center;width:100%}
+  .hrRef table {font-size:14px}
+}
+
+.hrQuick {display:flex;align-items:center}
+.hrQuick [data-jump] {display:none}
+.hrMethod summary {font-weight:700;font-size:21px;cursor:pointer;min-height:44px}
+#hrFlat {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid #866330;border-radius:12px;background:#231f17;margin-bottom:16px}
+#hrFlat button,.hrQuick [data-jump] {color:var(--gold);background:none;min-height:44px;border:0;padding:0;white-space:nowrap;box-shadow:none}
+#hrFlat button {border-bottom:1px dotted}
+.hour .hrRecord,.hour #hrStandings {scroll-margin-top:14px}
+@media (max-width:660px) {
+  .hrControls {grid-template-columns:1.28fr 1fr}
+  .hrQuick {grid-column:1/-1;gap:8px;justify-content:space-between}
+  .hrQuick [data-jump] {display:block;font-size:15px;min-width:44px}
+  .hour #hrCopy {min-height:44px;padding-inline:12px;font-size:15px}
+  .hour .hrRunner {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px 4px;align-items:center}
+  .hour .hrRunner .hrName {grid-column:1/-1;justify-content:space-between}
+  .hrTop .hrIntro {font-size:15px;line-height:1.4}
+  #hrFlat {font-size:15px}
+  .hrTop {gap:10px}
+  .hrName .hrBot {font-size:18px}
+  .hour .hrRunner>span:last-child {display:none}
+}
+
+#hrManual {display:block;width:100%;margin:0 0 16px;padding:12px;background:#111b29;color:#fff;border:1px solid #8797aa;border-radius:8px;font:inherit}
+#hrFlat {flex-wrap:wrap}
+#hrFlat span {flex:1 1 270px}
+#hrFlat .hrSwitch {margin:0;padding:0 12px;color:#171206;background:var(--gold);border:0}

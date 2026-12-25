@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Regime Switch gold strategy · XAUUSD H1 backtest | GoldBots</title><meta name="description" content="Regime Switch gold strategy on XAUUSD. Inspect hourly entry rules, recorded exits, maximum drawdown and minimum lot rejections at three fixed risk budgets.">
+<link rel="canonical" href="https://goldbots.online/hourly/regime/"><link rel="icon" href="/mark.svg">
+<meta property="og:url" content="https://goldbots.online/hourly/regime/"><meta property="og:title" content="Regime Switch gold strategy · XAUUSD H1 backtest | GoldBots"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/hourly.css">
+<script defer src="/hourly.js"></script></head>
+<body class="hour" data-slug="regime">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt="">Gold<em>Bots</em></a>
+<a href="/presets/">Bot library</a><a href="/hourly/">Hourly race</a><a href="/tier-list/">Rankings</a><a href="/research/">Research</a></nav></header>
+<main><article itemscope itemtype="https://schema.org/Article"><link itemprop="mainEntityOfPage" href="https://goldbots.online/hourly/regime/"><meta itemprop="inLanguage" content="en">
+<div class="hrTop"><div><p class="hrLabel">XAUUSD &nbsp; / &nbsp; H1 &nbsp; / &nbsp; Jan – Nov 2026 UTC</p>
+<h1 itemprop="headline">Regime Switch</h1><p class="hrIntro">At a 14-hour ADX of 25 or higher, take a 20 and 50 EMA cross. Otherwise take an RSI recovery through 30 for a buy or 70 for a sell.</p></div>
+<div class="hrControls" hidden id="hrControls">
+<label>Risk per trade<select id="hrRisk" autocomplete="off"><option value="25">0.25% · $2.50</option><option value="50" selected>0.50% · $5</option><option value="100">1.00% · $10</option></select></label>
+<label>Min lot &amp; step<select id="hrStep" autocomplete="off"><option value="1">0.001 lot</option><option value="10">0.01 lot</option></select></label>
+<div class="hrQuick">
+<button type="button" data-jump="hrStandings">Results</button>
+<button type="button" data-jump="hrLedger">Trades</button>
+<button type="button" data-jump="record">Rules</button>
+<button type="button" id="hrCopy">Copy link</button>
+</div>
+</div></div>
+<div id="hrNotice" role="status" hidden></div>
+<input id="hrManual" aria-label="Link to this hourly result" type="text" readonly hidden>
+<div id="hrApp" hidden>
+<div id="hrFlat" hidden></div><div id="hrTrack"></div>
+<p class="hrContext">Historical simulation · Each line moves when a trade closes. Drawdown below also includes open losses. No live orders.</p>
+<div class="hrResults" id="hrStandings" tabindex="-1">
+<div class="hrTitle"><h2>Full period</h2><label>Sort by <select id="hrSort"><option value="net">Net result</option><option value="dd">Lowest drawdown</option><option value="fills">Most fills</option><option value="name">Name</option></select></label></div>
+<div id="hrRank"></div></div>
+<section id="hrProbe" tabindex="-1" aria-labelledby="hrSelected">
+<div class="hrTitle"><h2 id="hrSelected">Strategy report</h2><a id="hrProfile" href="/hourly/">Compare all five ↗</a></div>
+<div id="hrStory"></div>
+<div id="hrLedger" tabindex="-1"></div>
+</section>
+</div>
+<noscript><p>Interactive playback requires JavaScript. The dated results, comparison and rules are available below.</p></noscript>
+<section class="hrRecord" id="record" tabindex="-1">
+<div><h2>How does Regime Switch trade gold?</h2><p>At a 14-hour ADX of 25 or higher, take a 20 and 50 EMA cross. Otherwise take an RSI recovery through 30 for a buy or 70 for a sell. The target is 1.5 times the stop distance. A change of regime by itself never triggers an exit.</p><p>A trend threshold can suppress many entries. Compare the trade count with EMA Cross and RSI Recovery at the same budget.</p></div>
+<div class="hrRef"><h2>Reference backtest</h2><p>0.001 lot minimum · $1,000 initial balance</p>
+<table><caption>January – November 2026 · Net USD and maximum tick drawdown</caption><thead><tr><th scope="col">Risk</th><th scope="col">Fills</th><th scope="col">Net</th><th scope="col">DD</th></tr></thead><tbody><tr><th scope="row"><a href="/hourly/regime/#risk=25&amp;step=1">0.25%</a></th><td>1</td><td>−$2.2830</td><td>0.31%</td></tr><tr><th scope="row"><a href="/hourly/regime/#risk=50&amp;step=1">0.50%</a></th><td>37</td><td>−$19.1239</td><td>3.03%</td></tr><tr><th scope="row"><a href="/hourly/regime/#risk=100&amp;step=1">1.00%</a></th><td>48</td><td>+$6.0097</td><td>5.82%</td></tr></tbody></table>
+<p>At a 0.01 lot minimum none of the five rules filled a trade at any of the three budgets. A flat balance in those accounts reflects no exposure.</p>
+<p>The comparison uses the same history for every setting. Results include losses. Changing the risk budget changes which trades qualify.</p>
+</div></section>
+<details class="hrMethod" id="method"><summary>How this test works</summary>
+<p>GoldBots H1 v1 uses 88,831,097 recorded Exness XAUUSD Raw Spread bid and ask ticks, interpreted as UTC. The 5,409 observed hourly bid bars include the 100-bar warm-up. No missing prices are filled in. The archive has gaps, including market closures. Funding, latency, margin and liquidation are outside this model.</p>
+<p>Signals use completed bars. Entries use the next ask for buys or bid for sells and expire if the first observation arrives over 60 seconds late. Only one trade per bot can be open. The stop is twice the 14-bar Wilder average true range. Volume rounds down to the lot step at 100 oz per lot, up to 1 lot. Planned risk uses the initial balance and includes $7 per lot in round-trip fees.</p>
+<p>Exits use the opposite side of the quote. A gap can exceed the stop. Target fills are capped at target. A remaining trade closes on the first observation after 24 hours or at the end of the sample. Historical results cannot establish future performance. This independent model has no verified MT5 execution match.</p>
+</details>
+<section class="hrMore"><h2>Explore the strategies</h2><div><a href="/hourly/ema/" data-peer="ema"><b>EMA Cross ↗</b>Trend following</a><a href="/hourly/rsi/" data-peer="rsi"><b>RSI Recovery ↗</b>Momentum reversal</a><a href="/hourly/channel/" data-peer="channel"><b>Channel Breakout ↗</b>Price breakout</a><a href="/hourly/bands/" data-peer="bands"><b>Band Reentry ↗</b>Mean reversion</a></div></section>
+</article></main>
+<footer><a href="/methodology/">Methodology</a><a href="/aurum-orb-guard/">Aurum ORB Guard</a><a href="/spectra/">Spectra</a><a href="/lab/">Account lab</a></footer>
+</body></html>

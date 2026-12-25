@@ -253,7 +253,8 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
         dot(top,xx,yy,10,tint+'40'); dot(top,xx,yy,6.5,tint);
         dot(top,xx,yy,4.7,'#0e141e'); dot(top,xx,yy,2.7,'white');
       }
-      base.setAttribute('aria-label',(upper?'Trade net P&L, ':'Account equity, ')+formatValue(n)+
+      const value=upper && frame.settledText ? frame.settledText : formatValue(n);
+      base.setAttribute('aria-label',(upper?'Trade net P&L, ':'Account equity, ')+value+
         ' · Trade '+(frame.i+1)+' · '+stamp(active.trade.open_ms+frame.elapsed)+' UTC');
     }
     function formatValue(v) {return v===null?'no sample':upper?signed(v):money(v)}
@@ -275,7 +276,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
 
   // seekTrade is zero-based and pauses at entry. onTrade also fires once on
   // initial selection, and only when the selected trade subsequently changes.
-  function mount(root,run,{autoplay=false,onTrade}={}) {
+  function mount(root,run,{autoplay=false,onTrade,settlement}={}) {
     const data=prepare(run);
     const {frames,spans,best,worst}=data;
     const end=frames.length-1;
@@ -361,16 +362,21 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
       const phase=closed?'Exit · '+t.reason:n===first?'Entry':ms===spans[i].ms?'Before settlement':'Open';
       const progress='Trade '+(i+1)+' / '+spans.length;
       clock.textContent=when+' · UTC';
-      pnl.textContent=signed(net);
-      pnl.dataset.negative=String(net<0);
+      // Supplied per-fill amounts can have finer precision than the sampled balance path.
+      const precise=closed && settlement ? settlement(i) : null;
+      const shownNet=precise ? precise.net : signed(net);
+      if(precise) frame.settledText=shownNet+' · '+precise.budget;
+      pnl.textContent=shownNet;
+      pnl.dataset.negative=String(precise ? precise.negative : net<0);
       equity.textContent=money(frame.equity);
       balance.textContent=money(frame.balance);
       const change=frame.equity===null?null:frame.equity-data.initial;
       since.textContent=signed(change);
       since.dataset.negative=String(change<0);
       active.textContent='#'+(i+1)+' · '+t.side+' · '+phase;
-      risk.textContent='Planned loss '+money(-t.risk_cents);
-      state.textContent=closed?'Settled · '+signed(t.pnl_cents):'Elapsed '+duration(ms);
+      risk.textContent=precise ? 'Plan '+precise.plan+' · '+precise.budget : 'Planned loss '+money(-t.risk_cents);
+      risk.dataset.negative=String(Boolean(precise?.excess));
+      state.textContent=closed?'Settled · '+shownNet:'Elapsed '+duration(ms);
       lots.textContent=String(t.lots);
       fees.textContent=money(t.fee_cents);
       entry.textContent=stamp(t.open_ms).slice(11,19);
@@ -379,7 +385,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
       ui.position.textContent='Sample '+(n-first+1)+' / '+(last-first+1)+' · '+Math.round(100*n/end)+'%';
       seek.value=String(n);
       seek.setAttribute('aria-valuetext',progress+', '+t.side+', '+phase+', '+when+
-        ' UTC, net '+signed(net)+', equity '+money(frame.equity));
+        ' UTC, net '+shownNet+(precise?', '+precise.budget:'')+', equity '+money(frame.equity));
       const focused=document.activeElement;
       buttons.restart.disabled=n===0;
       buttons.previous.disabled=i===0;
@@ -816,7 +822,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
   if (typeof module !== 'undefined') module.exports = {read, simulate};
 })();
 ;
-;(() => {
+;(async () => {
   'use strict';
   const $ = id => document.getElementById(id);
   const data = window.SPECTRA, loading = $('spLoading');
@@ -829,9 +835,11 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
   const time = ms => new Date(ms).toISOString().slice(11,19);
   const stamp = d => new Date(d+'T00:00Z').toLocaleDateString('en-GB',
     {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
-  const hash = (r,i=0) => '#risk='+r.id+(r.trades.length?'&trade='+(i+1):'');
   const rows = $('spList'), query = $('query'), url = $('permalink');
-  let run, player, index, entries, cards, scale, mounting = false;
+  const calendar = new Map(), days = $('spDays'), cinema = $('cinema');
+  const jumps=document.querySelector('.spJumps');
+  const controls=jumps.querySelectorAll('a[hidden]');
+  let run, player, current, entries, cards, scale, mounting = false;
 
   function add(root, tag, text='', cls='') {
     const el = document.createElement(tag);
@@ -848,10 +856,9 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
   }
   function card(r) {
     const a=add($('budgets'),'a','','spBudget');
-    a.href=hash(r);
     const cap=add(a,'span','','spLine');
     add(cap,'strong',risk(r));
-    add(cap,'span',cash(Math.round(r.initial_cents*r.risk_bp/10000)));
+    add(cap,'span',cash(fixed(r)/10));
     const n=r.trades.length;
     add(a,'b',n?signed(r.net_cents):'No fills',tone(r.net_cents));
     const plot=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -866,7 +873,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     a.append(plot);
     add(a,'span',n+' '+(n===1?'trade':'trades'));
     add(a,'span','Tick DD '+(n?pct(r.tick_dd_pct):'—'));
-    add(a,'span',r.halted?'Locked':'No lock',r.halted?'spDown':'');
+    add(a,'span',r.halted?'Lock hit':'No lock',r.halted?'spDown':'');
     a.setAttribute('aria-label',risk(r)+' risk, '+cap.lastChild.textContent+' budget, '+
       (n?signed(r.net_cents)+' net, '+n+' trades, '+pct(r.tick_dd_pct)+' tick drawdown':'no trades')+
       (r.halted?', lock triggered':''));
@@ -874,18 +881,16 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
   }
 
   const exact=n=>(n<0?'−':'')+'$'+(Math.abs(n)/1000).toFixed(3);
-  function ticket(i) {
-    const box=$('spActual'), row=run.audit?.cash[i];
-    box.hidden=!row;
+  function ticket({i,plan,net,fee,over,excess,cap}) {
+    const box=$('spActual');
+    box.hidden=i<0;
     box.replaceChildren();
-    if(!row) return;
-    const [plan,net]=row, limit=run.risk_bp*100;
-    const over=-net-plan, excess=-net-limit;
-    box.dataset.over=String(over>0);
-    add(box,'b','Planned loss '+exact(plan)+' · Net '+exact(net));
-    let note='Both include fees. ';
-    if(over>0) note+=exact(over)+' over plan. '+(excess>0?
-      exact(excess)+' beyond the budget.':'Within the '+cash(limit/10)+' budget.');
+    box.dataset.over=String(!!over);
+    if(i<0) return;
+    add(box,'b','Planned loss '+plan+' · Net '+net);
+    let note='Each includes the '+fee+' fee once. ';
+    if(over) note+=over+' over plan. '+(excess?
+      excess+' beyond the budget.':'Within the '+cap+' budget.');
     else note+='The ledger shows the change in rounded balance.';
     add(box,'span',note);
   }
@@ -896,6 +901,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
       ['Risk budget',risk(run)],['End balance',cash(run.initial_cents+run.net_cents)],
       ['Total fees',cash(run.fees_cents)],['Closed DD',run.trades.length?pct(run.dd_pct):'—']
     ]) add(add(box,'span',label),'b',value);
+    $('spScope').textContent='Monte Carlo uses all '+run.trades.length+' closed trades from the '+risk(run)+' run. It resamples changes in displayed balance across the full period.';
     const counts=$('counts');
     counts.replaceChildren();
     for(const [label,n] of Object.entries(run.counts)) {
@@ -908,9 +914,9 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     refusal.replaceChildren();
     if(run.audit) {
       const {first:[day,need],stops,over,beyond}=run.audit;
-      const limit=run.risk_bp*100;
+      const limit=fixed(run);
       add(refusal,'p','First minimum-lot skip · '+stamp(day)+'. At 0.01 lot the stop required '+
-        exact(need-70)+' plus $0.07 in fees. That exceeded the '+cash(limit/10)+' budget by '+
+        exact(need-charge)+' plus $0.07 in fees. That exceeded the '+cash(limit/10)+' budget by '+
         exact(need-limit)+'. The model skipped the trade without charging a fee.');
       add(refusal,'p',over+' of '+stops+' stops exceeded their planned loss at full precision. '+
         beyond+' of '+n+' trades exceeded the account’s fixed risk budget.');
@@ -922,45 +928,85 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     $('outcomes').querySelector('summary').textContent=notes.join(' · ') || 'Session outcomes at '+risk(run)+' risk';
   }
 
-  function inspectDays() {
-    if(!data.weekdays) return;
-    const days=Object.entries(data.weekdays), pick=$('spDay'), choices=$('spChoices');
-    const ordered=Array.from(data.runs).sort((a,b)=>a.risk_bp-b.risk_bp);
-    const fills=ordered.map(r=>new Map(r.trades.map((t,i)=>[t.date,i])));
-    const changed=days.find(([day])=>fills.some(m=>m.has(day)) && !fills.every(m=>m.has(day)));
-    const lock=ordered.map(r=>r.audit.lockedFrom).filter(Boolean).sort()[0];
-    for(const [day] of days) pick.add(new Option(stamp(day),day));
-    function paint(day){
-      pick.value=day;
-      const need=data.weekdays[day];
-      $('spNeed').textContent=need===null?'No date block. No outcome can be assigned.':
-        !need?'Quotes outside the decision window only. No signal could be evaluated.':
-        'Planned loss at the 0.01 lot minimum · '+exact(need)+' including $0.07 in fees.';
-      choices.replaceChildren();
-      ordered.forEach((r,j)=>{
-        const i=fills[j].get(day), locked=r.audit.lockedFrom && day>=r.audit.lockedFrom;
-        const el=add(choices,i==null?'div':'a');
-        const limit=r.risk_bp*100;
-        add(el,'span',risk(r)+' · '+cash(limit/10));
-        if(i!=null){
-          const t=r.trades[i];
-          el.href=hash(r,i);
-          el.dataset.run=data.runs.indexOf(r);
-          el.dataset.index=i;
-          add(el,'b','Replay #'+(i+1)+' ↗');
-          add(el,'span',t.lots+' lots · '+signed(t.pnl_cents),tone(t.pnl_cents));
+  // Independent accounts share UTC dates. Only filled decisions have a trade index.
+  const decision=(r,day)=>calendar.get(day)?.get(r.id);
+  const fixed=r=>r.initial_cents*r.risk_bp/1000; // cents × basis points → mills
+  const charge=70; // round-trip fee in mills per 0.01 lot
+  function prepareDays(identity) {
+    const dates=Object.keys(data.weekdays).sort();
+    const ordered=[...data.runs].sort((a,b)=>a.risk_bp-b.risk_bp);
+    const pick=$('spDay');
+    for(const day of dates) {
+      const need=data.weekdays[day], accounts=new Map();
+      for(const r of ordered) {
+        const i=r.trades.findIndex(t=>t.date===day);
+        const limit=fixed(r), cap=cash(limit/10);
+        const href='#date='+day+'&risk='+r.id+identity+(i<0?'':'&trade='+(i+1));
+        const d={r,day,i,cap,href};
+        const locked=r.audit.lockedFrom && day>=r.audit.lockedFrom;
+        if(i>=0 && (!need || locked || need>limit)) throw Error();
+        if(!need) {
+          d.label='Unknown';
+          d.note=need===null?'No date block. No outcome can be assigned.':
+            'Quotes outside the decision window only. No signal could be evaluated.';
+        } else if(locked) {
+          d.label='Locked';
+          d.note='The 10% closed drawdown lock blocked entries from '+r.audit.lockedFrom+'. No order or fee.';
+        } else if(i<0) {
+          if(need<=limit) throw Error();
+          d.label='Skipped';
+          d.short=exact(need-limit);
+          d.note=d.short+' short of '+exact(need)+' at 0.01 lot. No order. Fee charged $0.000.';
         } else {
-          add(el,'b',!need?'Unknown':locked?'Locked':'Skipped');
-          add(el,'span',!need?'Missing data':locked?'10% closed drawdown':exact(need-limit)+' short');
+          const [plan,net]=r.audit.cash[i];
+          d.label='Trade #'+(i+1);
+          d.plan=exact(plan);
+          d.net=exact(net);
+          d.fee=exact(r.trades[i].fee_cents*10);
+          d.tone=tone(net);
+          d.over=net < -plan ? exact(-net-plan) : '';
+          d.excess=net < -limit ? exact(-net-limit) : '';
+          d.budget=d.excess ? d.excess+' over budget' : 'Within budget';
+          d.note=(d.over ? d.over+' over plan · ' : '')+d.budget;
         }
-      });
+        accounts.set(r.id,d);
+      }
+      calendar.set(day,accounts);
+      pick.add(new Option(stamp(day),day));
     }
-    pick.onchange=()=>paint(pick.value);
-    $('spChange').onclick=()=>paint(changed[0]);
-    $('spLock').onclick=()=>paint(lock);
-    link(choices,a=>go(data.runs[a.dataset.run],Number(a.dataset.index),'',true));
-    paint(run.audit.first[0]);
-    $('spDays').hidden=false;
+    const change=dates.find(day=>{
+      const n=ordered.filter(r=>decision(r,day).i>=0).length;
+      return n>0 && n<ordered.length;
+    });
+    const lock=ordered.map(r=>r.audit.lockedFrom).filter(Boolean).sort()[0];
+    pick.onchange=()=>go(decision(run,pick.value));
+    $('spChange').onclick=()=>go(decision(run,change));
+    $('spLock').onclick=()=>go(decision(run,lock));
+    days.hidden=false;
+  }
+
+  function paintDay(day) {
+    const choices=$('spChoices'), need=data.weekdays[day];
+    $('spDay').value=day;
+    $('spSelected').textContent=current.cap+' selected';
+    $('spNeed').textContent=need?
+      'Minimum for an unlocked account · 0.01 lot · '+exact(need-charge)+' stop + '+exact(charge)+' fees = '+exact(need):
+      current.note;
+    choices.replaceChildren();
+    for(const d of calendar.get(day).values()) {
+      const a=add(choices,'a');
+      a.href=d.href;
+      if(d===current) a.setAttribute('aria-current','true');
+      add(a,'span',risk(d.r)+' · '+d.cap);
+      add(a,'b',d.i<0?d.label:'Replay #'+(d.i+1)+' ↗');
+      if(d.i>=0) {
+        const t=d.r.trades[d.i];
+        add(a,'span',t.side+' · '+t.lots+' lots · Fee '+d.fee);
+        add(a,'span','Plan '+d.plan+' · Net '+d.net,d.tone);
+        add(a,'span',d.note,d.over?'spBreach':'');
+        add(a,'span','Displayed balance change '+signed(t.pnl_cents));
+      } else if(need) add(a,'span',d.note);
+    }
   }
 
   function ledger() {
@@ -969,7 +1015,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     rows.replaceChildren();
     entries=run.trades.map((t,i)=>{
       const a=add(rows,'a','','spRow');
-      a.href=hash(run,i);
+      a.href=decision(run,t.date).href;
       a.dataset.index=i;
       add(a,'span','#'+(i+1));
       const date=add(a,'span',t.date);
@@ -994,109 +1040,186 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     $('matches').textContent=count+' / '+entries.length;
     rows.lastChild.hidden=!!count;
     rows.lastChild.textContent=entries.length?'No matches. Clear the search to see every trade.':'No fills in this run.';
+    if(!count && decision(run,q)) {
+      const d=decision(run,q), empty=rows.lastChild;
+      empty.textContent=q+' · '+d.label+'. ';
+      add(empty,'a','Inspect this date ↗').href=d.href;
+      if(d!==current) add(empty,'span','The ticket below is still for '+current.day+'.');
+    }
     rows.scrollTop=0;
   }
-  function counterparts(trade) {
+
+  function compare(day) {
     const box=$('otherRuns');
-    $('spCompare').hidden=!trade;
     box.replaceChildren();
     data.runs.forEach((r,j)=>{
-      const i=trade?r.trades.findIndex(t=>t.date===trade.date):-1;
-      cards[j].href=hash(r,Math.max(0,i));
-      if(!trade) return;
-      const link=add(box,i<0?'span':'a',risk(r));
-      if(i<0) {
-        const locked=r.audit?.lockedFrom;
-        add(link,'b',locked && trade.date>=locked?'Locked':r.audit?'Min lot':'No fill','spReason');
-        return;
+      const d=decision(r,day);
+      cards[j].href=d.href;
+      cards[j].setAttribute('aria-current',String(r===run));
+      const a=add(box,'a',d.cap);
+      a.href=d.href;
+      if(d===current) a.setAttribute('aria-current','true');
+      if(d.i<0) {
+        add(a,'b',d.label,'spReason');
+        if(d.short) add(a,'small',d.short+' short');
+      } else {
+        add(a,'b',d.net,d.tone);
+        add(a,'small','Plan '+d.plan);
+        add(a,'small',d.budget,d.excess?'spBreach':'');
       }
-      const net=r.trades[i].pnl_cents;
-      add(link,'b',signed(net),tone(net));
-      link.href=hash(r,i);
-      link.dataset.run=j;
-      link.dataset.index=i;
-      if(r===run) link.setAttribute('aria-current','true');
     });
   }
-  function sync() {
-    const target=hash(run,index);
-    if(location.hash!==target) history.replaceState(null,'',target);
-  }
-  // Avoid writing browser history on each frame during high-speed playback.
-  const stopped=new MutationObserver(changes=>{
-    if(changes.some(c=>c.oldValue==='true' && c.target.dataset.playing==='false')) sync();
-  });
-  function select(i) {
-    if(!mounting && i!==index) $('spNotice').textContent='';
-    entries[index]?.removeAttribute('aria-current');
-    index=i;
-    const a=entries[i], t=run.trades[i];
-    if(a) {
-      a.setAttribute('aria-current','true');
-      if(!a.hidden) {
-        const y=a.offsetTop;
-        if(y<rows.scrollTop || y+a.offsetHeight>rows.scrollTop+rows.clientHeight)
-          rows.scrollTop=Math.max(0,y-(rows.clientHeight-a.offsetHeight)/2);
-      }
+
+  function select(d) {
+    const {day,i,cap,label,note}=d, t=run.trades[i];
+    current=d;
+    if(query.value && (!t || entries[i].hidden)) {
+      query.value='';
+      filter();
     }
-    $('pick').textContent=risk(run)+(t?' · Trade #'+(i+1):' · No fills');
-    $('fill').textContent=t?t.date+' · '+t.side+' · '+t.lots+' lots · '+t.reason+' · '+signed(t.pnl_cents):
-      'No trade outcomes to replay.';
-    ticket(i);
-    counterparts(t);
-    url.value=location.origin+'/spectra/'+hash(run,i);
-    if(!mounting && $('cinema').firstElementChild.dataset.playing!=='true') sync();
-  }
-  function show(r,i) {
-    mounting=true;
-    try {
-      if(run!==r) {
-        stopped.disconnect();
-        run=r;
-        index=-1;
-        cards.forEach((card,j)=>card.setAttribute('aria-current',String(data.runs[j]===r)));
-        summarize();
-        ledger();
-        player=window.GuardCinema.mount($('cinema'),r,{onTrade:select});
-        const panel=$('cinema').firstElementChild;
-        panel.setAttribute('aria-label','Spectra historical trade replay in UTC');
-        stopped.observe(panel,{attributes:true,attributeFilter:['data-playing'],attributeOldValue:true});
-        const planned=panel.querySelector('.gcRisk');
-        if(planned) planned.title='Planned loss at the stop including the round-trip charge';
-        const guide=panel.querySelector('.gcGuide span');
-        if(guide) guide.textContent='Historical simulation · USD · Idle time omitted';
-        window.GuardMonte.mount($('monte'),r);
-        // This revision has no separate offline percentile study.
-        const help=$('monte').querySelector('details p:last-child');
-        if(help) help.textContent=help.textContent.replace(/ Its browser generator differs[^.]*\./,'');
-      }
-      if(!r.trades.length) select(0);
-      else player.seekTrade(i);
-    } finally { mounting=false; }
+    rows.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    if(t) {
+      const a=entries[i], y=a.offsetTop;
+      a.setAttribute('aria-current','true');
+      if(y<rows.scrollTop || y+a.offsetHeight>rows.scrollTop+rows.clientHeight)
+        rows.scrollTop=Math.max(0,y-(rows.clientHeight-a.offsetHeight)/2);
+    }
+    $('spNotice').textContent=day+' UTC · '+cap+' · '+label+' · '+(t?'Net '+d.net+' · ':'')+note;
+    $('pick').textContent=risk(run)+' · '+label;
+    $('fill').textContent=day+' · '+(t?t.side+' · '+t.lots+' lots · '+t.reason+
+      ' · Displayed balance change '+signed(t.pnl_cents):note);
+    ticket(d);
+    compare(day);
+    paintDay(day);
+    $('spURL').value=url.value=location.origin+'/spectra/'+d.href;
   }
 
-  function go(r,i,message='',focus=false) {
-    const dest=hash(r,i);
-    if(location.hash!==dest) history.pushState(null,'',dest);
-    $('spNotice').textContent=message;
-    show(r,i);
-    if(focus) {
-      $('cinema').firstElementChild.focus({preventScroll:true});
-      $('cinema').scrollIntoView({block:'start'});
+  function stop() {
+    player?.destroy();
+    player=null;
+    cinema.replaceChildren();
+  }
+  function noReplay(d) {
+    days.open=true;
+    const panel=add(cinema,'div','','spBox spDecision');
+    add(panel,'span',d.day+' UTC · '+d.cap+' budget','label');
+    add(panel,'h2',d.label);
+    add(panel,'p',d.note);
+    if(d.short) {
+      const need=data.weekdays[d.day], list=add(panel,'dl');
+      for(const [name,value] of [
+        ['Stop at 0.01 lot',exact(need-charge)],['Reserved fee',exact(charge)],
+        ['Minimum required',exact(need)],['Fixed budget',exact(fixed(d.r))],['Shortfall',d.short]
+      ]) {
+        const row=add(list,'div','','spLine');
+        add(row,'dt',name);
+        add(row,'dd',value);
+      }
+    }
+    add(panel,'p','There is no trade to replay for this decision.');
+    for(const [text,target] of [['Choose another date',days],['Browse closed trades',$('ledger')]]) {
+      const button=add(panel,'button',text);
+      button.type='button';
+      button.setAttribute('aria-controls',target.id);
+      button.onclick=()=>jump(target);
     }
   }
-  function restore() {
-    const p=new URLSearchParams(location.hash.slice(1));
-    const id=p.get('risk'), num=p.get('trade');
-    const chosen=data.runs.find(r=>r.id===id);
-    const r=chosen||data.runs[0];
-    const valid=chosen && p.getAll('risk').length===1 &&
-      (num===null || (p.getAll('trade').length===1 && /^[1-9]\d*$/.test(num) && +num<=r.trades.length));
-    const invalid=!valid && (id!==null || num!==null);
-    $('spNotice').textContent=invalid?'That link has no matching run or trade. Showing '+risk(r)+' from the start.':'';
-    show(r,valid && num?+num-1:0);
-    if(valid && num) $('cinema').scrollIntoView({block:'start'});
+  function play(i) {
+    if(!player) {
+      player=window.GuardCinema.mount(cinema,run,{settlement:n=>{
+        const d=decision(run,run.trades[n].date);
+        return {...d,negative:run.audit.cash[n][1]<0};
+      },onTrade:n=>{
+        // The player calls back with index zero during mount, before seekTrade.
+        if(mounting) return;
+        select(decision(run,run.trades[n].date));
+        if(location.hash!==current.href) history.replaceState(null,'',current.href);
+      }});
+      const panel=cinema.firstElementChild;
+      panel.setAttribute('aria-label','Spectra historical trade replay in UTC');
+      const planned=panel.querySelector('.gcRisk');
+      if(planned) planned.title='Planned loss at the stop including the round-trip charge';
+      const guide=panel.querySelector('.gcGuide span');
+      if(guide) guide.textContent='Historical simulation · USD · Idle time omitted';
+    }
+    player.seekTrade(i);
   }
+  function show(d) {
+    $('spApp').hidden=false;
+    loading.hidden=true;
+    controls.forEach(a=>a.hidden=false);
+    if(run!==d.r || d.i<0) stop();
+    if(run!==d.r) {
+      run=d.r;
+      summarize();
+      ledger();
+      window.GuardMonte.mount($('monte'),run);
+      const help=$('monte').querySelector('details p:last-child');
+      if(help) help.textContent=help.textContent.replace(/ Its browser generator differs[^.]*\./,'');
+    }
+    if(d.i<0) noReplay(d);
+    else {
+      mounting=true;
+      try { play(d.i); } finally { mounting=false; }
+    }
+    select(d);
+  }
+
+  function jump(target) {
+    if(target===days) days.open=true;
+    if(target===cinema && player) target=cinema.firstElementChild;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
+  function go(d,target) {
+    if(location.hash!==d.href) history.pushState(null,'',d.href);
+    show(d);
+    if(target) jump(target);
+  }
+
+  function resolve(hash) {
+    const p=new URLSearchParams(hash.slice(1));
+    const r=data.runs.find(r=>r.id===p.get('risk'));
+    if(!r) return;
+    for(const k of p.keys())
+      if(!['date','risk','trade','rev','data'].includes(k) || p.getAll(k).length!==1) return;
+    const num=p.get('trade');
+    if(num!==null && (!/^[1-9]\d*$/.test(num) || +num>r.trades.length)) return;
+    // Old risk-only and one-based trade links intentionally have no date or version.
+    if(!p.has('date') && !p.has('rev') && !p.has('data'))
+      return decision(r,r.trades[(num||1)-1].date);
+    if(p.get('rev')!==data.revision || p.get('data')!==snapshot) return;
+    const d=decision(r,p.get('date'));
+    if(d && (num===null || +num===d.i+1)) return d;
+  }
+  function restore() {
+    const hash=location.hash;
+    if(!hash || /^#(rules|ledger|cinema|monte|compare|spDays|spFindings|outcomes)$/.test(hash)) {
+      const first=data.runs[0];
+      if(!current || !hash) show(decision(first,first.trades[0].date));
+      if(hash) jump($(hash.slice(1)));
+      return;
+    }
+    const d=resolve(hash);
+    if(!d) {
+      stop();
+      current=null;
+      $('spDay').value=$('spURL').value=url.value='';
+      rows.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      controls.forEach(a=>a.hidden=true);
+      $('spApp').hidden=true;
+      loading.hidden=false;
+      loading.textContent='Decision unavailable. This link has no matching date, budget, trade or data revision. ';
+      add(loading,'a','Open the default $5 example').href='/spectra/';
+      loading.scrollIntoView({block:'center'});
+      return;
+    }
+    if(hash!==d.href) history.replaceState(null,'',d.href);
+    show(d);
+    if(d.i<0) jump(days);
+    else if(hash.includes('trade=')) jump(cinema);
+  }
+
   function link(root,action) {
     root.addEventListener('click',e=>{
       const a=e.target.closest('a');
@@ -1105,42 +1228,38 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
       action(a);
     });
   }
+  function share(button,input) {
+    button.onclick=()=>{
+      input.hidden=!input.hidden;
+      button.setAttribute('aria-expanded',String(!input.hidden));
+      if(!input.hidden) {input.focus();input.select();}
+    };
+    input.onclick=()=>input.select();
+  }
+  let snapshot;
   try {
     if(data?.revision!=='1.24' || data.runs.length!==3 ||
        !['50','25','100'].every((id,i)=>data.runs[i].id===id)) throw Error();
+    // Identify the public projection, including its build and cash metadata.
+    const raw=new TextEncoder().encode(JSON.stringify(data));
+    const digest=await crypto.subtle.digest('SHA-256',raw);
+    snapshot=Array.from(new Uint8Array(digest,0,12),b=>b.toString(16).padStart(2,'0')).join('');
+    prepareDays('&rev='+data.revision+'&data='+snapshot);
     $('coverage').textContent=stamp(data.first)+' – '+stamp(data.last)+' · '+data.sessions.toLocaleString('en-US')+
       ' sessions checked · '+data.ticks.toLocaleString('en-US')+' ticks · UTC';
-    $('spApp').hidden=false;
-    loading.hidden=true;
     scale=Math.max(1,...data.runs.flatMap(curve).map(Math.abs));
     cards=data.runs.map(card);
     restore();
-    inspectDays();
     window.addEventListener('hashchange',restore);
     query.addEventListener('input',filter);
-    link(rows,a=>go(run,Number(a.dataset.index),'',true));
-    link($('otherRuns'),a=>go(data.runs[a.dataset.run],Number(a.dataset.index),'',true));
-    link($('budgets'),a=>{
-      const r=data.runs[cards.indexOf(a)];
-      const date=run.trades[index]?.date;
-      const i=r.trades.findIndex(t=>t.date===date);
-      const msg=i<0 && date?'No fill on '+date+' at '+risk(r)+'. '+(r.trades.length?'Showing the first trade.':''):'';
-      go(r,Math.max(i,0),msg);
-    });
-    const jumps=document.querySelector('.spJumps');
-    jumps.querySelectorAll('a').forEach(a=>a.hidden=false);
-    link(jumps,a=>{
-      const target=a.hash==='#cinema'?$('cinema').firstElementChild:$(a.hash.slice(1));
-      target.focus({preventScroll:true});
-      target.scrollIntoView();
-    });
-    $('showLink').onclick=()=>{
-      url.hidden=!url.hidden;
-      $('showLink').setAttribute('aria-expanded',String(!url.hidden));
-      if(!url.hidden) {url.focus();url.select();}
-    };
-    url.onclick=()=>url.select();
+    link(rows,a=>go(resolve(a.hash),a.closest('.spEmpty')?days:cinema));
+    for(const id of ['otherRuns','spChoices']) link($(id),a=>go(resolve(a.hash),cinema));
+    link($('budgets'),a=>go(resolve(a.hash)));
+    link(jumps,a=>jump($(a.hash.slice(1))));
+    share($('showLink'),url);
+    share($('spShare'),$('spURL'));
   } catch {
+    controls.forEach(a=>a.hidden=true);
     $('spApp').hidden=true;
     loading.hidden=false;
     loading.textContent='Historical replay unavailable. The research rules remain available below.';
