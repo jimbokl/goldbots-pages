@@ -8,14 +8,15 @@
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/style.css"><script src="/play.js" defer></script></head>
+<link rel="stylesheet" href="/style.css"><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script></head>
 <body data-mode="static">
 <header><nav>
 <a href="/" class="logo"><svg width="37" height="27" viewBox="0 0 58 40" aria-hidden="true"><path fill="#f3b12b" d="M1 1h16l16 16L55 39H39L25 25 12 39H0l19-20Z"/><path fill="#ffda67" d="m0 39 38-38h19L19 39H0Zm1-38h16l11 11-8 7Z"/></svg>GOLD<em>BOTS</em></a>
-<a id="arena" href="/">Arena</a><a id="daily" href="/?daily">Daily battle</a>
+<a id="arena" href="/">Arena</a><a class="tiers" href="/tier-list/">Tier list</a><a id="daily" href="/?daily">Daily battle</a>
 <button id="how">How to play</button><button class="outline" id="mine"><span>◈</span> My bots</button>
 </nav></header>
-<main>
+<main><section id="recovery" role="status" hidden><p id="waitReason">Still loading your duel…</p>
+<button id="retry" hidden class="outline">Retry</button> <a id="webFallback" href="/" target="_blank" rel="noopener noreferrer" hidden>Open in browser ↗</a></section>
 <section id="intro"><div><p class="label"><i></i><span id="mode">XAU Battles · Practice</span> <b>/</b> 22 rounds</p>
 <h1 id="headline">Pick your <em>champion</em></h1>
 <p id="dek">Fourteen rounds down. Eight to go. Who will win?</p></div>
@@ -34,7 +35,7 @@
 <div id="controls" hidden><button id="play">Replay</button><input id="seek" aria-label="Round" type="range" min="0" max="22" value="14">
 <button id="speed" title="Playback speed">1×</button><button id="moment">Key moment</button></div>
 <div class="pair" id="picks"><button class="cta" id="pick0" disabled>Pick Midas</button><button class="cta cyan" id="pick1" disabled>Pick Onyx</button></div>
-<div class="pair" id="after" hidden><button id="remix" class="cta">Change one rule →</button><button id="shareResult" class="outline">Share result</button></div>
+<div class="pair" id="after" hidden><button id="remix" class="cta">Change one rule →</button><button id="shareResult" class="outline">Share result</button></div><button hidden id="newDuel" class="cta cyan">Challenge a friend →</button>
 </div></section>
 <div class="footnote"><span id="format">Fictional practice game · Points only · No live trading</span><button id="method">Scoring &amp; rules ↗</button></div>
 <section id="workshop" hidden>
@@ -55,11 +56,14 @@
 <details id="tree"><summary>Battle family</summary><div id="branches"></div></details>
 <div id="ancestry"></div>
 </section>
+<a class="guide rankings" href="/tier-list/"><div><p class="label">XAUUSD &nbsp; / &nbsp; March 2026</p>
+<h2>Gold bot <em>tier list</em></h2>
+<p>Explore 30 strategies tested on historical gold ticks. Compare balance charts, trades and drawdowns.</p></div><b>View rankings →</b></a>
 <a class="guide" href="/gold-ea-mt5/"><div><p class="label">Gold EA Arena &nbsp; / &nbsp; MT5</p>
 <h2>How to compare <em>gold bots</em></h2>
-<p>Check two backtests for trade costs, drawdown and differences in the test setup.</p></div><b>Open guide ↗</b></a>
+<p>Import two MT5 reports on this device and see how extra costs change the results.</p></div><b>Compare reports →</b></a>
 <noscript>Enable JavaScript to play the duel, or read the guide without it.</noscript>
-<footer><a href="https://t.me/GoldBotsOnlineBot?startapp">Play in Telegram ↗</a> · <button id="privacy">Privacy</button> · <a href="/art/OFL.txt">Type credits</a> · <a href="/?daily">Today's battle</a></footer>
+<footer><a href="https://t.me/GoldBotsOnlineBot/arena">Play in Telegram ↗</a> · <button id="privacy">Privacy</button> · <a href="/art/OFL.txt">Type credits</a> · <a href="/?daily">Today's battle</a></footer>
 </main>
 <dialog id="dialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><section id="contents"></section></dialog>
 <div id="toast" role="status" hidden></div></body></html>

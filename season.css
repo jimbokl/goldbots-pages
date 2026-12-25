@@ -1,0 +1,148 @@
+.season{font-variant-numeric:tabular-nums}
+.season .logo em{margin:0}
+.push{margin-left:auto}
+.hero{margin-top:24px;padding:32px;border:1px solid #554534;border-radius:18px;background:linear-gradient(95deg,#110f10 8%,#100e0eeb 35%,#100c0a08 76%),url(/art/clash.jpg) right 35%/72% auto no-repeat,#131014}
+.hero h1{text-shadow:0 2px 15px #0e0907c9}
+.hero small,.hint,.identity small,dt,.analysis p,details p{color:#b2bdcc}
+.hero small,.identity small{display:block;margin-top:4px}
+details a,#clear,.crumb a,.hint a,.related a{color:var(--gold)}
+details p{max-width:780px;margin:12px 0}
+details summary{font-weight:bold}
+#tiers{border:none}
+#tiers ul{padding:0}
+#tiers li{display:flex;align-items:center;gap:12px;margin:7px 0}
+#filters,.selects,.entry,.identity,.legend,.legend label,.legend span,.titlebar,.readout,.crumb,.related,.bio,.byline,.stats,.slices{display:flex;align-items:center;gap:12px}
+#filters{margin:8px 0 16px}
+#search{margin-left:auto;width:220px}
+select,#search,.selects{height:44px;background:#111720;border:1px solid #303949;border-radius:9px;color:#ebeff7;padding:0 12px;font:16px Body;min-width:0}
+.selects{gap:0;padding:3px}
+.selects button{min-width:42px;padding:0 12px;height:100%;border-radius:6px;color:#bec7d6;font-weight:bold}
+.selects button[aria-pressed=true]{background:var(--gold);color:#110f0b}
+#count{min-width:60px;text-align:right;color:#c6d1de}
+.board,.chart{border:1px solid var(--line);border-radius:15px;background:#10151d}
+.entry{display:grid;grid-template-columns:32px 54px 1.65fr 1fr 100px 100px 72px 16px;text-align:right;padding:12px 20px;gap:10px;border-top:1px solid var(--line)}
+.entry>:nth-child(2),.spark{text-align:center;justify-self:center}
+.entry>:nth-child(3){text-align:left}
+.entry:focus-visible{outline-offset:-3px}
+a.entry:hover{background:#1b222e}
+.columns,dt{font-weight:bold;text-transform:uppercase;letter-spacing:1.2px;font-size:12px;color:#bcc7d6}
+.columns{border:none}
+.rank,.chev{color:#a6b0bd}
+.chev{font-size:23px}
+.grade{width:33px;height:33px;display:inline-grid;flex:none;place-items:center;border-radius:8px;font:23px Race;background:#ffca5314;color:var(--gold);border:1px solid #ffca5366}
+.B{color:#83eddf;border-color:#76ede257;background:#76ede210}
+.C{color:#c3caeb;border-color:#b1c7ff49;background:#9bbaff12}
+.D{color:#ffa792;border-color:#ff8f7e55;background:#ff8f7e12}
+.avatar{flex:none;width:56px;aspect-ratio:4/3;border-radius:9px;background:url(/art/roster.jpg) 0% 0%/300% 200%}
+.face1{background-position:50% 0}
+.face2{background-position:100% 0}
+.face3{background-position:0 100%}
+.face4{background-position:50% 100%}
+.face5{background-position:100% 100%}
+.identity small{font-size:14px;margin:0}
+.spark{max-width:116px;width:95%}
+polyline{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.up{color:#67e7c7}
+.down{color:#ff998b}
+.hint{font-size:15px;margin:12px 0 18px}
+#empty{text-align:center;padding:35px}
+.crumb,.related,.titlebar,.stats,.slices{justify-content:space-between}
+.crumb,.related{padding:16px 0;font-size:16px}
+.bio{gap:26px;background:linear-gradient(90deg,#181c24,transparent);border-radius:18px;overflow:hidden}
+.bio .avatar{width:27%;border-radius:0;mask-image:linear-gradient(90deg,black 75%,transparent)}
+.bio h1{font-size:clamp(35px,5.6vw,65px)}
+.rules{color:var(--gold);font-size:20px}
+.byline{margin:10px 0 0;color:#d0d5df;font-size:15px}
+.stats{margin:24px auto;text-align:center}
+.stats>div{flex:1}
+.stats>div+div{border-left:1px solid var(--line)}
+dd{margin:2px 0 0;font:clamp(25px,3vw,40px) Race}
+.chart{padding:12px 24px}
+.season h2{font-size:32px}
+.legend{margin:6px 0 12px;font-size:16px;gap:23px}
+.legend span,.legend label{gap:7px}
+.legend i{width:9px;height:9px;display:block;flex:none;border-radius:50%;background:var(--gold)}
+.legend label i{background:var(--cyan)}
+.legend select{height:39px}
+#graph{color:var(--gold);touch-action:pan-y;cursor:crosshair}
+#graph svg{display:block;width:100%}
+#graph text{fill:#abbace;font:12px Body}
+#graph polyline{stroke-width:2.6}
+#graph .peer{stroke:var(--cyan);stroke-width:2;stroke-dasharray:6 3}
+#cursor{width:100%;accent-color:var(--gold);height:24px;margin:4px 0}
+#mineValue{margin-left:auto;color:var(--gold)}
+#peerValue{color:var(--cyan)}
+#today{color:#bdc6d6}
+.analysis{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:22px 0}
+.slices dd{font:700 19px Body}
+table{width:100%;text-align:right;border-collapse:collapse}
+th:first-child,td:first-child{text-align:left}
+td,th{padding:8px;border-bottom:1px solid var(--line)}
+@media(max-width:930px){
+ .entry{grid-template-columns:22px 40px 1.8fr 1fr 78px 84px;padding:12px}
+ .trades,.chev{display:none}
+ .bio>div{padding-block:12px}
+ .hero{padding:22px;background-size:auto,auto 100%;background-position:center,right -60px center}
+}
+@media(max-width:740px){
+ .wide,.rank,.identity .avatar{display:none}
+ .hero{padding:20px 14px;margin-top:15px;background-position:center,65% center;background-size:auto,cover;background-image:linear-gradient(75deg,#100d0aeb,#100d0a98 72%,#100d0a30),url(/art/clash.jpg)}
+ .hero small{font-size:13px}
+ #filters{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 12px}
+ #search{width:100%;grid-row:2;grid-column:1}
+ #count{grid-column:2;grid-row:1}
+ .selects{width:max-content}
+ .selects button{padding:0 9px;min-width:36px}
+ .entry{grid-template-columns:34px 1.5fr 1fr 66px 66px;gap:7px;padding:12px 8px;font-size:15px}
+ .columns,dt{font-size:11px;letter-spacing:.3px}
+ .identity small{font-size:12px}
+ .analysis{grid-template-columns:1fr;gap:14px}
+ .chart{padding:10px 14px}
+ .bio{gap:10px}
+ .bio h1{font-size:clamp(23px,6.6vw,43px)}
+ .bio .avatar{width:31%}
+ .rules,.readout,.legend,.crumb,.related{font-size:14px}
+ .byline{font-size:13px;gap:5px;margin-top:5px}
+ .grade{width:27px;height:27px;font-size:19px}
+ .titlebar{display:block}
+ .titlebar h2{font-size:25px;margin-top:2px}
+ .titlebar .selects{width:100%}
+ .titlebar button{flex:1}
+ .stats{gap:0;margin:16px auto}
+ .readout,.legend{gap:7px;flex-wrap:wrap}
+ .legend select{font-size:15px;padding:0 4px}
+ .legend label{margin-left:auto}
+ .legend{margin-top:12px}
+}
+@media(max-width:540px){
+ nav{gap:13px}
+ .push{display:none}
+ nav .current{margin-left:auto}
+ .entry{grid-template-columns:29px 1fr 19% 57px}
+ .dip{display:none}
+ .entry .identity small{font-size:11px}
+ .entry .identity b{font-size:14px}
+ .hero{font-size:15px}
+ .hero h1{font-size:clamp(32px,9vw,45px)}
+ .bio .avatar{width:26%;border-radius:8px;mask-image:none}
+ .bio .label{font-size:10px}
+ .byline{font-size:12px}
+ .byline .grade{height:20px;width:20px;font-size:15px}
+ .chart{padding:10px}
+ #order{width:126px;padding:0 5px}
+ #filters .selects{grid-column:1/-1;grid-row:1}
+}
+@media(max-width:370px){
+ .entry{gap:4px;font-size:14px;padding-inline:4px}
+ .entry.columns{font-size:10px}
+ .entry .identity b{font-size:13px}
+ .hero{padding:12px}
+ .hero small{font-size:12px}
+ .bio .avatar{width:23%}
+ .byline{font-size:11px}
+ dd{font-size:22px}
+ dt{font-size:10px}
+ .selects button{font-size:14px}
+ .readout{font-size:13px}
+ .slices dd{font-size:16px}
+}

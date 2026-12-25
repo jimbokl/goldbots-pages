@@ -1,0 +1,197 @@
+name: Deploy GoldBots to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'jimbokl/goldbots-pages' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Validate and stage public files
+        shell: python3 -I {0}
+        run: |
+          import re
+          import subprocess
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(message)
+
+          # Maximum bytes per asset. The workflow belongs only in the checkout.
+          limits = {
+              '.nojekyll': 0, 'CNAME': 32, '404.html': 4096,
+              'robots.txt': 1024, 'sitemap.xml': 8192, 'mark.svg': 4096,
+              'index.html': 32768, 'telegram/index.html': 32768,
+              'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
+              'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'boot.js': 8192, 'play.js': 131072, 'play-legacy.js': 196608, 'guide.js': 65536,
+              'art/OFL.txt': 8192, 'art/Barlow-Medium.ttf': 163840,
+              'art/Barlow-SemiBold.ttf': 163840, 'art/BarlowSemiCondensed-BlackItalic.ttf': 163840,
+              'art/clash.jpg': 786432, 'art/roster.jpg': 786432, 'art/duel.jpg': 786432,
+          }
+          bots = Path('bots')
+          require(not bots.is_symlink() and bots.is_dir(), 'Missing bot profiles')
+          slug = re.compile(r'aurum|aurum-ii|helios|onyx|midas|(?:breakout|reversal)-[234]h-(?:1|1-5|2|2-5|3)r')
+          profiles = {path.name for path in bots.iterdir()}
+          require(len(profiles) == 30 and {'midas', 'onyx'} <= profiles and all(slug.fullmatch(s) for s in profiles),
+                  'Expected 30 approved bot profiles including Midas and Onyx')
+          limits.update({f'bots/{name}/index.html': 48 * 1024 for name in sorted(profiles)})
+          require(len(limits) == 54, 'Incorrect public file count')
+          expected = set(limits) | {'.github/workflows/pages.yml'}
+          directories = {str(d) for name in expected for d in Path(name).parents}
+          def inspect(folder):
+              for path in folder.iterdir():
+                  require(not path.is_symlink(), 'Symlink in checkout')
+                  if path.is_dir():
+                      if path == Path('.git'):
+                          continue
+                      require(str(path) in directories, 'Unexpected directory')
+                      yield from inspect(path)
+                  else:
+                      require(path.is_file() and path.stat().st_nlink == 1, 'Expected a regular file')
+                      yield str(path)
+          require(set(inspect(Path('.'))) == expected, 'Unexpected or missing release files')
+
+          assets = {}
+          for name, limit in limits.items():
+              path = Path(name)
+              size = path.stat().st_size
+              require(0 < size <= limit or size == limit == 0, f'Invalid size for {name}')
+              data = assets[name] = path.read_bytes()
+              if name.endswith('.jpg'):
+                  require(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), name)
+              elif name.endswith('.ttf'):
+                  require(data.startswith(b'\x00\x01\x00\x00'), name)
+              else:
+                  text = data.decode('utf-8')
+                  if name != 'art/OFL.txt':
+                      # The XML and SVG namespace identifiers are not network requests.
+                      text = re.sub(r'xmlns="http://www\.(?:w3.org/2000/svg|sitemaps.org/schemas/sitemap/0.9)"', '', text)
+                      require(not re.search(r'http:|file:/{2}|/(?:Users|Volumes|private|api|\.local)/', text, re.I),
+                              f'Insecure or private reference in {name}')
+          total = sum(map(len, assets.values()))
+          require(total <= 5 * 1024**2, 'Release exceeds 5 MiB')
+          require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
+          for script in ('boot.js', 'play.js', 'play-legacy.js', 'guide.js', 'season.js'):
+              subprocess.run(['node', '--check', script], check=True)
+
+          class Page(HTMLParser):
+              def __init__(self, path):
+                  super().__init__()
+                  self.tags = []
+                  self.in_script = False
+                  self.feed(assets[path].decode())
+                  self.close()
+                  require(not self.in_script, f'Unclosed script in {path}')
+
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      require(not key.startswith('on') and key != 'srcdoc' and
+                              not re.match(r'javascript:', re.sub(r'\s', '', value or ''), re.I),
+                              'Inline code in HTML attribute')
+                  if tag == 'script':
+                      self.in_script = True
+                      require(len(dict(attrs)) == len(attrs), 'Duplicate script attribute')
+                  self.tags.append((tag, dict(attrs)))
+
+              def handle_data(self, data):
+                  require(not self.in_script or not data.strip(), 'Inline script in HTML')
+
+              def handle_endtag(self, tag):
+                  if tag == 'script':
+                      self.in_script = False
+
+              def has(self, tag, **attrs):
+                  return any(t == tag and attrs.items() <= a.items() for t, a in self.tags)
+
+          base = 'https://goldbots.online/'
+          guide = '/gold-ea-mt5/'
+          tier = '/tier-list/'
+          pages = [('/', 'static'), ('/telegram/', 'telegram'), (guide, 'guide'), (tier, 'season')]
+          pages.extend((f'/bots/{name}/', 'season') for name in sorted(profiles))
+          for path, mode in pages:
+              page = Page(path[1:] + 'index.html')
+              canonical = base if mode == 'telegram' else base + path[1:]
+              canonicals = [a.get('href') for t, a in page.tags if t == 'link' and a.get('rel') == 'canonical']
+              require(canonicals == [canonical], f'Wrong canonical at {path}')
+              require(page.has('link', rel='stylesheet', href='/style.css'), f'Missing CSS at {path}')
+              scripts = [a for t, a in page.tags if t == 'script']
+              sources = [a.get('src', '') for a in scripts]
+              if mode == 'season':
+                  require(page.has('link', rel='stylesheet', href='/season.css'), f'Missing season CSS at {path}')
+                  require(sources == ['/season.js'] and 'defer' in scripts[0] and 'async' not in scripts[0]
+                          and 'nomodule' not in scripts[0] and scripts[0].get('type', '') in ('', 'text/javascript', 'module'),
+                          f'Broken season script at {path}')
+                  require(page.has('a', href='/') and page.has('a', href=guide)
+                          and (path == tier or page.has('a', href=tier)), f'Broken season navigation at {path}')
+                  continue
+              if mode == 'guide':
+                  require(sources == ['/guide.js'] and page.has('input', id='cost') and page.has('a', href='/'),
+                          'Broken guide')
+                  continue
+              require(page.has('body', **{'data-mode': mode}) and page.has('button', id='method')
+                      and page.has('a', href=guide) and page.has('a', href=path + '?daily'),
+                      f'Broken game navigation at {path}')
+              if mode == 'telegram':
+                  require(page.has('meta', name='robots', content='noindex'), 'Missing Telegram noindex')
+                  require(scripts and 'async' in scripts[0] and re.fullmatch(
+                          r'https://telegram\.org/js/telegram-web-app\.js(?:\?\d+)?', sources.pop(0)),
+                          'Missing Telegram SDK')
+              require(sources == ['/boot.js', '/play.js', '/play-legacy.js'], f'Wrong script order at {path}')
+              boot, modern, legacy = scripts[-3:]
+              require('defer' in boot and 'async' not in boot and 'type' not in boot
+                      and modern.get('type') == 'module' and 'nomodule' not in modern
+                      and 'nomodule' in legacy, f'Broken game scripts at {path}')
+
+          output = Path('_site')
+          output.mkdir()
+          for name, data in assets.items():
+              target = output / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(data)
+          print(f'Staged {len(assets)} public files ({total} bytes)')
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: _site
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+        id: pages
+      - name: Confirm HTTPS destination
+        env:
+          ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: test "$ORIGIN" = 'https://goldbots.online'
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        id: deployment
