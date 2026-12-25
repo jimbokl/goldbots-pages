@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Does Midas fit a $1,000 account? XAUUSD sizing test | GoldBots</title>
+<meta name="description" content="Compare 11 Midas signals at a fixed $2.50 risk budget. See why a minimum order needed $3.84 and why filling every signal still produced a loss.">
+<link rel="canonical" href="https://goldbots.online/research/midas-account-fit/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/lab/">Account Lab</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/midas-account-fit/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/research/"><span itemprop="name">Research</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/research/midas-account-fit/" aria-current="page"><span itemprop="name">Midas account fit</span></a><meta itemprop="position" content="3"></li>
+</ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>XAUUSD test · 1–23 Dec 2026</p>
+<h1 itemprop="headline">Midas on <em>$1,000</em></h1>
+<p class="answer" itemprop="description">At 10 oz per lot, <strong>7 of 11 signals</strong> fit a fixed $2.50 risk budget. At 1 oz, all 11 fit, yet the simulated loss after fees grew from <span class="negative">$7.97</span> to <span class="negative">$16.016</span>. At 100 oz, just 2 fit.</p>
+<p><a href="#first">Why $2.50 fell short on Dec 7 ↓</a></p></div>
+<div itemprop="articleBody">
+<section id="runs">
+<h2>Three contracts, one budget</h2>
+<p>Only the ounces per lot change. Each signal has the same budget of <strong>0.25% of the initial $1,000</strong> in virtual cash.</p>
+<table class="results" id="contracts"><caption>Choose a hypothetical size to open its frozen Lab run.</caption>
+<thead><tr><th scope="col">Per lot</th><th scope="col">Fit</th><th scope="col">Fees</th><th scope="col">Net P&amp;L</th></tr></thead>
+<tbody><tr><th scope="row"><a href="/lab/#pin=a6l524&amp;v=df5b6abb2dcab71d&amp;bots=midas&amp;from=2026-12-01&amp;to=2026-12-23&amp;deposit=1000&amp;sizing=percent&amp;risk=0.25&amp;cap=5&amp;oz=10&amp;min=0.01&amp;step=0.01&amp;max=2&amp;fee=perLot&amp;rate=3.5&amp;metric=balance&amp;at=1796646600&amp;prices=oijbmy" aria-label="10 oz per lot · Open frozen Midas run in Account Lab">10 oz ↗</a></th><td>7/11</td><td>$2.03</td><td class="negative">−$7.97</td></tr><tr><th scope="row"><a href="/lab/#pin=cvzosw&amp;v=df5b6abb2dcab71d&amp;bots=midas&amp;from=2026-12-01&amp;to=2026-12-23&amp;deposit=1000&amp;sizing=percent&amp;risk=0.25&amp;cap=5&amp;oz=1&amp;min=0.01&amp;step=0.01&amp;max=2&amp;fee=perLot&amp;rate=3.5&amp;metric=balance&amp;at=1796646600&amp;prices=oijbmy" aria-label="1 oz per lot · Open frozen Midas run in Account Lab">1 oz ↗</a></th><td>11/11</td><td>$10.15</td><td class="negative">−$16.016</td></tr><tr><th scope="row"><a href="/lab/#pin=mocv28&amp;v=df5b6abb2dcab71d&amp;bots=midas&amp;from=2026-12-01&amp;to=2026-12-23&amp;deposit=1000&amp;sizing=percent&amp;risk=0.25&amp;cap=5&amp;oz=100&amp;min=0.01&amp;step=0.01&amp;max=2&amp;fee=perLot&amp;rate=3.5&amp;metric=balance&amp;at=1796646600&amp;prices=oijbmy" aria-label="100 oz per lot · Open frozen Midas run in Account Lab">100 oz ↗</a></th><td>2/11</td><td>$0.14</td><td class="negative">−$3.64</td></tr></tbody></table>
+<p>A signal fits if the stop risk on the smallest order plus both fees stays within $2.50. The 100 oz run skipped nine signals. Its smaller loss reflects just two fills.</p>
+</section>
+<section id="first" class="exercise" tabindex="-1">
+<h2>The first 10 oz skip</h2>
+<p>On <time datetime="2026-12-07T12:30:00Z">7 Dec at 12:30 UTC</time>, the Lab checked a short entry for Midas. The smallest allowed order, 0.01 lot, would have risked $3.77 before fees.</p>
+<p class="calculation">$3.77 + $0.07 = $3.84</p>
+<p>That was <strong>$1.34 over budget</strong>. Signal 3 was skipped. No position opened and no fee was charged.</p>
+<p>To check this skip, choose 10 oz in the <a href="#runs">contract table</a>. In Account Lab, select <strong>Skipped trades</strong>, then <strong>Open ledger signal 3</strong>.</p>
+<details><summary>Trace the $3.77 to the stop</summary>
+<p>The first six prices set a range of $3,780.70 to $3,794.50. Gold rose above it to $3,819.50, then returned inside at 12:00 UTC. That return triggered the reversal. The next sample at 12:30 set the entry price of $3,781.80.</p>
+<p>The stop at the earlier high was $37.70 away. At 10 oz per lot, 0.01 lot represents 0.10 oz. A move of $37.70 × 0.10 costs $3.77.</p>
+<p>Commission adds $3.50 × 0.01 lot × 2 sides = $0.07. Rounding down again would leave zero lots.</p></details>
+<details><summary>Compare signal 3 across contracts</summary>
+<p>At 1 oz per lot, the minimum needed $0.447 including fees. The model could fit 0.05 lots at $2.235 planned risk. The next step needed $2.682. The filled trade lost $1.275 after fees.</p>
+<p>At 100 oz per lot, the minimum needed $37.77. That run also skipped this signal.</p></details>
+</section>
+<section id="costs"><h2>Why the loss grew</h2>
+<p>At 1 oz the gross loss was $5.866, slightly smaller than the $5.94 loss at 10 oz. But the 1 oz run traded 1.45 lots in total against 0.29 lots at 10 oz. The same per-lot rate added <strong>$8.12 more commission</strong>.</p>
+<p class="calculation">1 oz · −$5.866 − $10.15 = −$16.016</p>
+<details><summary>Check all 11 signals side by side</summary>
+<table class="results" id="signals"><caption>December 2026 · Entry time in UTC · Net USD after both fees</caption>
+<thead><tr><th scope="col">Entry</th><th scope="col">10 oz</th><th scope="col">1 oz</th><th scope="col">100 oz</th></tr></thead>
+<tbody><tr><th scope="row"><time datetime="2026-12-01T09:00:00Z">1 Dec<small>09:00</small></time></th><td class="negative">−$11.64</td><td class="negative">−$4.80</td><td class="negative">−$9.07</td></tr><tr><th scope="row"><time datetime="2026-12-04T09:00:00Z">4 Dec<small>09:00</small></time></th><td class="positive">+$5.11</td><td class="positive">+$2.695</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-07T12:30:00Z">7 Dec<small>12:30</small></time></th><td>Skip</td><td class="negative">−$1.275</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-08T15:00:00Z">8 Dec<small>15:00</small></time></th><td>Skip</td><td class="negative">−$1.925</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-09T11:00:00Z">9 Dec<small>11:00</small></time></th><td class="positive">+$3.84</td><td class="negative">−$0.405</td><td class="positive">+$5.43</td></tr><tr><th scope="row"><time datetime="2026-12-10T11:30:00Z">10 Dec<small>11:30</small></time></th><td class="negative">−$3.46</td><td class="negative">−$3.272</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-14T13:00:00Z">14 Dec<small>13:00</small></time></th><td>Skip</td><td class="negative">−$2.58</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-15T09:30:00Z">15 Dec<small>09:30</small></time></th><td class="positive">+$4.16</td><td class="positive">+$2.32</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-17T09:30:00Z">17 Dec<small>09:30</small></time></th><td class="negative">−$3.66</td><td class="negative">−$3.198</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-22T15:00:00Z">22 Dec<small>15:00</small></time></th><td>Skip</td><td class="negative">−$1.07</td><td>Skip</td></tr><tr><th scope="row"><time datetime="2026-12-23T13:00:00Z">23 Dec<small>13:00</small></time></th><td class="negative">−$2.32</td><td class="negative">−$2.506</td><td>Skip</td></tr></tbody></table>
+<p>At 10 oz the minimum costs on the four skipped dates were $3.84 on 7 Dec, $2.72 on 8 Dec, $3.16 on 14 Dec and $3.63 on 22 Dec. All exceeded $2.50.</p></details>
+<details><summary>How could one loss exceed $2.50?</summary>
+<p>On 1 Dec the 10 oz run planned $2.40 of risk for 0.12 lots. The first sampled stop exit was $3,683.70, beyond the $3,676.00 stop on a short from $3,674.70. The loss reached $11.64 including $0.84 in fees. A planned budget cannot guarantee an exit price.</p></details>
+</section>
+<section id="screen"><h2>What about all 30 presets?</h2>
+<p>Each preset ran separately on the same dates with the same $2.50 budget. The 30 presets produced 420 signals. At 10 oz, none fit every signal.</p>
+<table id="universe"><caption>Signal counts and presets that filled all or none of their signals</caption>
+<thead><tr><th scope="col">Per lot</th><th scope="col">Filled</th><th scope="col">Skipped</th><th scope="col">All</th><th scope="col">None</th></tr></thead>
+<tbody><tr><th scope="row">10 oz</th><td>255</td><td>165</td><td>0</td><td>0</td></tr><tr><th scope="row">1 oz</th><td>420</td><td>0</td><td>30</td><td>0</td></tr><tr><th scope="row">100 oz</th><td>15</td><td>405</td><td>0</td><td>20</td></tr></tbody></table>
+<p>These are separate trials. The 420 signals can overlap, so the counts do not represent a combined account.</p>
+</section>
+<section id="method" class="method"><h2>How to reproduce the test</h2>
+<p>Open any <a href="#runs">frozen run</a> with the budget unchanged. Each link places the balance cursor at the same entry time and keeps the full 17-session window. Compare <strong>Filled / skipped</strong> and <strong>Commission</strong> across runs.</p>
+<p>For the 1 oz result, check <strong>Net after costs</strong>. That row retains the exact −$16.016 while the Net P&amp;L row rounds to −$16.02.</p>
+<p>This historical sizing check omits margin, executable spreads and forced liquidation. It cannot validate profitability, a broker specification or future fills.</p>
+<details><summary>Data, rules and exact terms</summary>
+<p>The corrected calendar includes all 17 expected sessions and 544 half-hour observations from XAUS gold bars. Each session runs from New York midnight to 15:30, or 05:00 to 20:30 UTC on these dates. The clock correction left this December window unchanged.</p>
+<p>GoldBots Midas v1 builds a range over the first three hours. After a move outside and back inside, it checks a reversal entry at the next sample. The target is 2.5 times the stop distance. The table shows UTC entry times. A skip leaves cash unchanged.</p>
+<p>Each account carries settled cash forward without compounding the risk base. The Lab rounds volume down from 2 lots or less in steps of 0.01, with a 0.01 minimum. Commission is $3.50 per lot per side. The $0.01 price tick is worth $0.10, $0.01 or $1.00 per lot for the 10, 1 or 100 oz illustrations respectively.</p>
+<p>Lab model <code>df5b6abb2dcab71d</code> · Price check <code>oijbmy</code>. The frozen links check the model, settings and observations on reopening. Calculations retain fractional cents.</p></details>
+</section>
+</div></article>
+<aside aria-label="Related evidence">
+<section><h2>When nothing fits</h2>
+<p><a href="/aurum-orb-guard/#run=2">Aurum ORB Guard · Standard $1,000 ↗</a></p>
+<p>In this separate tick simulation, all 65 eligible setups exceeded its $5 budget. Zero fills leave performance unknown. Its dates, rules and risk terms differ from Midas.</p></section>
+<section><h2>Related research</h2><ul><li><a href="/bots/midas/#period=2026-12&amp;vs=">Midas · December ranking ↗</a></li><li><a href="/research/">Research library</a></li></ul>
+<p>The ranking uses fractional sizing and can cover more dates.</p></section>
+</aside></div>
+<footer>GoldBots · Historical illustrations in USD · No broker recommendation</footer>
+</main></body></html>

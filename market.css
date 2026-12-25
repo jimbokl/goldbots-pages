@@ -465,6 +465,14 @@
 #floor a.guardSpot b{color:#91e9ff;font-size:15px}
 #floor a.guardSpot:hover strong{text-decoration:underline}
 #floor a.guardSpot:focus-visible{outline:2px solid #91e9ff;outline-offset:3px}
+
+#floor .deskAdvisors{display:flex;gap:0 16px;flex-wrap:wrap;align-items:center}
+#floor a.spectraSpot,#floor a.allPresets{display:inline-flex;align-items:center;gap:7px;min-height:44px;font:16px/1.35 Body,system-ui;color:#eff4ff;flex-wrap:wrap}
+#floor a.spectraSpot span{color:#ffca53;font-size:13px}
+#floor a.spectraSpot b{color:#91e9ff;font-size:15px}
+#floor a.allPresets{margin-top:4px;padding:8px 14px;background:#1a293c;border:1px solid #405470;border-radius:12px;color:#ffda8a}
+#floor a.allPresets span{color:#d4dfef}
+#floor :is(.spectraSpot,.allPresets):hover{text-decoration:underline;text-underline-offset:.2em}
 .gbAttribution{margin:8px 0 12px;border:1px solid #2e3b4e;background:#101722;padding:9px 13px;border-radius:10px;font:15px/1.35 Body;color:#c4cfe0}
 .gbAttribution summary{font-weight:bold;color:#b1dfe8}
 .gbAttribution p{margin:9px 0;max-width:84ch;color:#bac8dc}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gold trading presets and EA listings · GoldBots</title>
+<meta name="description" content="Search XAUUSD presets by name, settings and starting balance. Replay historical simulations or find untested MT4 and MT5 listings in the GoldBots directory.">
+<link rel="canonical" href="https://goldbots.online/presets/">
+<link rel="icon" href="/mark.svg">
+<meta property="og:url" content="https://goldbots.online/presets/">
+<meta property="og:title" content="Gold trading presets and EA listings · GoldBots">
+<meta property="og:image" content="https://goldbots.online/art/clash.jpg">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/presets.css">
+<script defer src="/presets.js"></script>
+</head>
+<body class="presetPage">
+<header><nav aria-label="Main">
+<a href="/" class="logo"><img alt="" width="30" height="30" src="/mark.svg"><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="pc-wide">Research</a><a href="/experts/">Directory</a><a href="/trade-history/">Trade history</a>
+</nav></header>
+<main>
+<div class="pc-hero">
+<p class="label"><i></i>XAUUSD <span aria-hidden="true">/</span> Library <span id="pcDate"></span></p>
+<h1>Gold <em>presets</em> <span>and EA listings</span></h1>
+<div id="pcSearch" role="search" hidden>
+<label for="pcQuery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span class="pc-sr">Search presets and listings</span></label>
+<input type="search" id="pcQuery" autocomplete="off" spellcheck="false" maxlength="120" placeholder="Name, setting or #ID">
+<button id="pcReset" type="button" aria-label="Reset search and filters">Reset</button>
+</div>
+</div>
+<noscript><p>Browse 2,100 historical simulation presets in three series below. The <a href="/experts/">EA directory</a> indexes 3,258 untested listings. Enable JavaScript to search and filter them here.</p></noscript>
+<div id="pcBrowser" hidden>
+<div class="pc-tabs" role="group" aria-label="Show results">
+<button type="button" data-view="all" aria-pressed="true">All</button>
+<button type="button" data-view="replays" aria-pressed="false"><b id="pcTotal">—</b> <span id="pcReplayLabel">Replays</span></button>
+<button type="button" data-view="listings" aria-pressed="false"><b id="pcListed">—</b> <span id="pcListingLabel">Listings</span></button>
+</div>
+<div class="pc-sr" id="pcLive" role="status" aria-atomic="true"></div>
+<section id="pcReplays" aria-labelledby="pcReplayTitle">
+<div class="pc-title"><h2 id="pcReplayTitle">Historical replays</h2><span id="pcReplayCount"></span></div>
+<p>Compare only within a series and starting balance. Dates and drawdown methods differ. A dash means unavailable or no fills.</p>
+<button id="pcToggle" type="button" aria-expanded="false" aria-controls="pcReplayTools">Filters and sort</button>
+<div class="pc-tools" id="pcReplayTools">
+<label>Series<select id="pcFamily" autocomplete="off"><option value="">All series</option><option value="range">Opening range</option><option value="aurum">Aurum ORB</option><option value="spectra">Spectra</option></select></label>
+<label>Starting balance<select id="pcDeposit" autocomplete="off"><option value="">Any balance</option></select></label>
+<label>Risk setting<select id="pcRisk" autocomplete="off"><option value="">Any risk</option></select></label>
+<label>Outcome<select id="pcResult" autocomplete="off"><option value="">Any outcome</option><option value="filled">With fills</option><option value="empty">No fills</option><option value="gain">Net gain</option><option value="loss">Net loss</option><option value="flat">Flat net</option></select></label>
+<label>Sort within group<select id="pcSort" autocomplete="off">
+<option value="name">Name · A to Z</option><option value="-name">Name · Z to A</option>
+<option value="risk">Lowest risk</option><option value="-risk">Highest risk</option>
+<option value="-net">Highest net</option><option value="net">Lowest net</option>
+<option value="dd">Lowest drawdown</option><option value="-dd">Highest drawdown</option>
+<option value="-trades">Most fills</option><option value="trades">Fewest fills</option>
+</select></label>
+</div>
+<div id="pcGroups"></div>
+</section>
+<section id="pcDirectory" aria-labelledby="pcListingTitle">
+<div class="pc-title"><h2 id="pcListingTitle">Untested listings</h2><span id="pcListingCount"></span></div>
+<p>These <a href="/experts/">EA directory</a> entries have no replay here. A listing or demo provides no verified trading results. You can <a href="/trade-history/">check your own closed trades</a>.</p>
+<div class="pc-tools pc-listTools">
+<label>Platform<select id="pcPlatform" autocomplete="off"><option value="">MT4 and MT5</option><option>MT5</option><option>MT4</option></select></label>
+<label>Source type<select id="pcKind" autocomplete="off"><option value="">All sources</option><option value="Code">Source code</option><option value="CodeBase">CodeBase</option><option value="Free">Free Market</option><option value="Paid">Paid Market</option><option value="Publisher">Publisher</option></select></label>
+<label>Listing evidence<select id="pcEvidence" autocomplete="off"><option value="">Any evidence</option><option>Attachment listed</option><option>Card only</option><option>Demo listed</option><option>Pinned source</option><option>Product page</option></select></label>
+</div>
+<div id="pcItems"></div>
+</section>
+</div>
+<section class="pc-guide" aria-labelledby="pcGuideTitle">
+<h2 id="pcGuideTitle">Explore the three series</h2>
+<div>
+<a href="/tier-list/"><strong>Opening range ↗</strong>30 rules · 489 New York sessions. Half-hour observations with a fresh $1,000 budget each month.</a>
+<a href="/aurum-orb-guard/"><strong>Aurum ORB Guard ↗</strong>2,067 settings · Recorded bid and ask ticks. Separate $1,000 and $10,000 simulations.</a>
+<a href="/spectra/"><strong>Spectra ↗</strong>3 risk variants · XAUUSD gap reversals from January through November 2026 on the UTC clock.</a>
+</div>
+<p>Historical simulations cannot establish live returns. <a href="/methodology/">Read the methodology</a></p>
+</section>
+</main></body></html>

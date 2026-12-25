@@ -460,7 +460,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       if (!open) return;
       const selected = keepSelection && list.children[active]?.getAttribute('href');
       const query = literal(input.value);
-      const catalog = query && root.id==='goldSearchBox' ? [entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...items] : items;
+      const catalog = query && root.id==='goldSearchBox' ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','M15 gap reversals · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...items] : items;
       const {rows, total} = query ? find(catalog, query) : {rows:[], total:0};
       exactPreset = ['preset','research'].includes(rows[0]?.type) && rows[0].key === query;
       select(-1);
