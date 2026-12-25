@@ -70,8 +70,11 @@
 <p class="plotFoot">30-minute marks · One continuous account per line · No monthly resets</p>
 </div></div>
 </div>
-<nav id="jump" aria-label="In this run"><button data-jump="summaryCard">Results</button><button data-jump="ledgerCard">Signals</button><button data-jump="advanced">Analytics</button><button data-jump="universe">All 30</button><button data-jump="methodLab">Method</button></nav>
+<nav id="jump" aria-label="In this run"><button data-jump="summaryCard">Results</button><button data-jump="barrier" hidden>Skipped trades</button><button data-jump="ledgerCard">Signals</button><button data-jump="advanced">Analytics</button><button data-jump="patterns">Patterns</button><button data-jump="pairs">Correlation</button><button data-jump="universe">All 30</button><button data-jump="methodLab">Method</button></nav>
 <div id="settled">
+<div id="follow" hidden></div>
+<details class="labCard" id="difference"></details>
+<div id="barrier" hidden></div>
 <section class="labCard" id="summaryCard"><div class="sectionLine"><h2>Head to head</h2><small>Independent accounts · USD</small></div>
 <p id="comparisonNote"></p><div id="matrix" class="tableScroll" tabindex="0" role="region" aria-label="Side-by-side comparison"></div></section>
 <section class="labCard" id="ledgerCard">
@@ -84,6 +87,8 @@
 <div id="logPager" class="sectionLine"><button id="prevLog">← Previous</button><span id="pageNo"></span><button id="nextLog">Next →</button></div>
 </section>
 <section id="advanced" aria-label="Advanced performance"></section>
+<section id="patterns" aria-label="Timing and concentration"></section>
+<section id="pairs" aria-label="Shared daily returns"></section>
 </div>
 <details id="universe" class="labCard"><summary>Screen all 30 presets <span>Same account rules</span></summary>
 <div class="screenTools">
