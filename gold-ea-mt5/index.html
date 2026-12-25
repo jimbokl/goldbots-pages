@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold EA Arena — Compare MT5 Gold Bot Backtests | GoldBots</title>
+<meta name="description" content="Compare two gold Expert Advisor test reports. Inspect XAUUSD quote history, account assumptions and drawdown. See how a fixed charge changes the result.">
+<link rel="canonical" href="https://goldbots.online/gold-ea-mt5/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><script defer src="/guide.js"></script></head>
+<body><header><nav><a href="/" class="logo">GOLD<em>BOTS</em></a><a href="/">Arena</a><a href="/?daily">Daily battle</a></nav></header>
+<main class="learn"><p class="label">Gold EA Arena &nbsp; / &nbsp; Field guide 01</p>
+<h1>Compare two <em>gold bots</em></h1>
+<p>An Expert Advisor (EA) is a program that can place trades in MetaTrader. Two MT5 reports can tell very different stories about XAUUSD, even when both show the same profit. Start with the price data, then look at what each bot risked to get there.</p>
+<h2>01 &nbsp; Check the <em>test</em></h2>
+<p>Match the dates, starting balance, account currency, leverage, symbol specification and position sizing. Keep the EA version and settings file with each report. An untuned default and the best of hundreds of trials deserve different labels.</p>
+<p>Look for <strong>Every tick based on real ticks</strong> in the tester. Check the history quality, coverage and logs too. MT5 can generate ticks where the history is missing or inconsistent. A bot that reacts to the spread can get different fills on those generated paths. See <a href="https://www.mql5.com/en/docs/runtime/testing" rel="noreferrer">MetaQuotes’ testing guide ↗</a>.</p>
+<h2>02 &nbsp; Count the <em>trades</em></h2>
+<p>Both fictional examples below made $100. One needed ten times as many trades. Add a cost missing from the original reports and see where the result turns negative.</p>
+<section class="lab"><div class="cards" id="pair"></div>
+<label for="cost">Extra USD per completed trade <output id="charge" for="cost"></output></label>
+<input id="cost" type="range" min="0" max="6" step=".05" value="0.50">
+<p class="minor">Adjusted net = reported net − trades × extra cost. This is a fixed-fill illustration. A commission per lot requires the actual traded volume. Avoid counting costs twice.</p>
+<button class="outline" id="reset">Reset example</button></section>
+<h2>03 &nbsp; Read the <em>drawdown</em></h2>
+<p>Compare relative equity drawdown alongside net profit and the number of trades. Balance can look steady while open positions are losing money. Check for margin stops, rejected orders, large overnight exposures and gaps in the test.</p>
+<h2>04 &nbsp; Try <em>unseen dates</em></h2>
+<p>Save the original rules before testing another period. Run both bots with the same risk limits on a period you have never optimized against. Record failed trials too. A short historical result cannot establish future performance.</p>
+<a class="cta" href="/">Play the practice duel →</a>
+<footer>GoldBots · Educational examples only · No live trading</footer>
+</main></body></html>
