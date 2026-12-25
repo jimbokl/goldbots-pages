@@ -9,6 +9,18 @@ const deck={"manifest":{"contract":"points-v1","deck_hash":"0097ede59ecdbd3af496
 // Public, unranked practice. Links encode a pair of finite rule IDs and ancestry.
 // No account ID, private API, names, prices, user code or externally supplied scores.
 const params=new URLSearchParams(location.search);
+const mini=location.pathname==='/telegram/';
+const home=mini?'/telegram/':'/';
+const tg=mini?window.Telegram?.WebApp:null;
+const telegramBase='https://t.me/GoldBotsOnlineBot?startapp=';
+const launch=mini?(params.get('tgWebAppStartParam')||new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam')):null;
+let badLink=false;
+if(launch){
+ const parsed=/^v1_([cr])_([0-9a-t]{2,64})$/.exec(launch);
+ if(launch==='v1_daily')params.set('daily','');
+ else if(parsed&&valid(parsed[2]))params.set(parsed[1],parsed[2]);
+ else badLink=true;
+}
 const route=params.has('daily')?'/daily':params.has('r')?'/r/':'/';
 const book=(()=>{try{return JSON.parse(localStorage.getItem('goldbots.v1'))||{}}catch{return {}}})();
 book.battles=Array.isArray(book.battles)?book.battles.filter(valid):[];
@@ -17,7 +29,15 @@ function remember(){
  try{localStorage.setItem('goldbots.v1',JSON.stringify(book))}
  catch{toast('Storage unavailable. Copy a result link to keep it.')}
 }
-function valid(key){return typeof key==='string'&&/^[0-9a-t]{2}(?:[0-9a-t]{2}){0,31}$/.test(key)}
+function valid(key){
+ if(typeof key!=='string'||!/^[0-9a-t]{2}(?:[0-9a-t]{2}){0,31}$/.test(key)||key[0]===key[1])return false;
+ for(let i=2;i<key.length;i+=2){
+  if(!key.slice(i-2,i).includes(key[i]))return false;
+  const [a,b]=[key[i],key[i+1]].map(v=>deck.rules[parseInt(v,30)].rules);
+  if(Object.keys(a).filter(field=>a[field]!==b[field]).length!==1)return false;
+ }
+ return true;
+}
 function code(n){return n.toString(30)}
 function seed(n){return code(deck.seeds[n])}
 function schedule(){
@@ -26,7 +46,7 @@ function schedule(){
 }
 const requested=params.get('r')||params.get('c')||params.get('b');
 const key=valid(requested)?requested:route==='/daily'?schedule():seed(0)+seed(1);
-const urlFor=(kind,k)=>'/?'+kind+'='+k;
+const urlFor=(kind,k)=>home+'?'+kind+'='+k;
 const config=(idx)=>deck.rules[parseInt(idx,30)];
 function player(idx,limit=22){
  const n=parseInt(idx,30),r=config(idx),face=deck.seeds.indexOf(n);
@@ -58,7 +78,7 @@ async function api(action,data={}){
   if(![0,1].includes(data.choice))throw Error('Pick a bot.');
   book.picks[key]??=data.choice;remember();return view(true);
  }
- if(action==='share')return {path:urlFor(data.kind,key)};
+ if(action==='share')return {path:'/?'+data.kind+'='+key};
  if(action==='entry'){
   const {base,field,value}=data;
   if(!key.slice(-2).includes(base)||!Object.hasOwn(deck.options,field)||
@@ -91,9 +111,48 @@ function describeEdition(){
 }
 function privacy(){
  present('<h2>Your <em>privacy</em></h2><p>Your predictions and last 100 entries stay in this browser. Challenge links contain the rules and recent ancestry. Send a result link back to show a friend your reply.</p><p>No sign-in or analytics scripts. GitHub Pages hosts this site and may log requests. Clearing site storage removes local history.</p><button id="forget" class="outline">Clear local game history</button>');
- $('forget').onclick=()=>{try{localStorage.removeItem('goldbots.v1');sessionStorage.clear()}catch{}location.assign('/')};
+ $('forget').onclick=()=>{
+  try{
+   localStorage.removeItem('goldbots.v1');
+   for(const name of Object.keys(sessionStorage))if(/^[0-9a-t]{2,64}:(round|edit)$/.test(name))sessionStorage.removeItem(name);
+  }catch{}
+  location.assign(home)
+ };
 }
 $('privacy').onclick=privacy;
+function telegramShare(kind){
+ const appLink=telegramBase+'v1_'+kind+'_'+key;
+ const caption=kind==='c'?'Eight rounds left. Pick the winner and challenge my bot.':'See the finish. Change one rule and send a rematch.';
+ const dest='https://t.me/share/url?'+new URLSearchParams({url:appLink,text:caption});
+ const send=document.createElement('a');
+ send.id='sendTelegram';send.className='sendTelegram';send.textContent='Send in Telegram ↗';
+ send.href=dest;send.target='_blank';send.rel='noopener noreferrer';
+ send.onclick=e=>{
+  if(tg?.openTelegramLink&&tg.isVersionAtLeast('6.1')){
+   try{tg.openTelegramLink(dest);e.preventDefault()}catch{}
+  }
+ };
+ $('link').before(send);
+}
+function startTelegram(){
+ if(!mini)return;
+ if(badLink){
+  document.querySelector('main').innerHTML='<h1>Match <em>unavailable</em></h1><p>This link could not be read.</p><a class="sendTelegram" href="/telegram/">Start a new duel →</a>';
+ }
+ if(!tg)return;
+ const back=tg.isVersionAtLeast('6.1')?tg.BackButton:null;
+ const sync=()=>{
+  if(!back)return;
+  if($('dialog')?.open||location.search)back.show();else back.hide();
+ };
+ if(back){
+  back.onClick(()=>{if($('dialog')?.open)$('dialog').close();else location.assign(home)});
+  if($('dialog'))new MutationObserver(sync).observe($('dialog'),{attributes:true,attributeFilter:['open']});
+  sync();
+ }
+ if(tg.isVersionAtLeast('6.9'))tg.setHeaderColor('#0b0e13');
+ tg.ready();tg.expand();
+}
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const labels={move:'Move',window:'Window',power:'Power'};
@@ -200,7 +259,7 @@ function prepareResult(){
   return '<span>'+direction+' '+Math.abs(val)+' · '+(bot.hits[i]?'+'+bot.hits[i]:bot.rules.move!==direction?'wrong move':'too weak')+'</span>';
  }).join('')+'</div>').join('');
  $('manifest').textContent=JSON.stringify({...state.manifest,battle:state.battle,versions:state.bots.map(({hits,score,...v})=>v)},null,2);
- $('ancestry').innerHTML=state.parent?'<a href="/?b='+html(state.parent)+'">← Open parent battle</a>':'';
+ $('ancestry').innerHTML=state.parent?'<a href="'+html(urlFor('b',state.parent))+'">← Open parent battle</a>':'';
 }
 function chooseBase(i,stored){
  base=i;const r=state.bots[i].rules;
@@ -238,6 +297,7 @@ window.addEventListener('resize',plot);
 async function share(kind){
  const link=location.origin+(await api('share',{kind})).path;
  present('<h2>'+(kind==='c'?'Challenge a <em>friend</em>':'Share the <em>result</em>')+'</h2><p>'+(kind==='c'?'Your friend picks after round 14. The link preview hides the winner.':'This link opens the finished match.')+'</p><input readonly aria-label="Share URL" id="link" value="'+html(link)+'"><div><button class="outline" id="copy">Copy link</button>'+(navigator.share?'<button class="outline" id="native">Share…</button>':'')+'<button class="outline" id="download">Save card</button></div><p class="minor">Send this link to a friend. Ask them to share their result with you.</p>');
+ telegramShare(kind);
  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('copy').textContent='Copied'}catch{$('link').select();$('copy').textContent='Selected'}};
  if($('native'))$('native').onclick=()=>navigator.share({title:'GoldBots',text:kind==='c'?'Think you can beat my bot?':'Replay my battle',url:link}).catch(()=>{});
  $('download').onclick=()=>saveCard(kind);
@@ -292,5 +352,7 @@ async function start(){
  if(state.revealed&&round!==22)play();
 }
 $('invite').disabled=$('mine').disabled=true;
-if(document.visibilityState==='hidden')document.addEventListener('visibilitychange',()=>start().catch(e=>showError(e.message)),{once:true});
+startTelegram();
+if(badLink){}
+else if(document.visibilityState==='hidden')document.addEventListener('visibilitychange',()=>start().catch(e=>showError(e.message)),{once:true});
 else start().catch(e=>showError(e.message));
