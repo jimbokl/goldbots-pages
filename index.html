@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/style.css"><script defer src="/calendar.js"></script><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script></head>
+<link rel="stylesheet" href="/style.css"><script defer src="/calendar.js"></script><script defer src="/playback.js"></script><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script><link rel="stylesheet" href="/playback.css"></head>
 <body data-mode="static">
 <div id="gameShell" hidden><header><nav>
 <a href="/" class="logo"><svg width="37" height="27" viewBox="0 0 58 40" aria-hidden="true"><path fill="#f3b12b" d="M1 1h16l16 16L55 39H39L25 25 12 39H0l19-20Z"/><path fill="#ffda67" d="m0 39 38-38h19L19 39H0Zm1-38h16l11 11-8 7Z"/></svg>GOLD<em>BOTS</em></a>
@@ -76,7 +76,7 @@
 <div class="deskTitle">
 <div><h1>Gold Trading Bots <em>Dashboard</em></h1>
 <p>2 strategy families · 30 tested presets <a class="moreEA" href="/experts/">3,258 external EA listings ↗</a></p></div>
-<a class="tryMidas" href="/bots/midas/#settings"><i class="botImage face0" aria-hidden="true"></i>Test Midas settings <span>↗</span></a>
+<div class="deskTools"><a class="tryLab" href="/lab/">Account lab ↗</a><a class="tryMidas" href="/bots/midas/#settings"><i class="botImage face0" aria-hidden="true"></i>Test Midas settings <span>↗</span></a></div>
 </div>
 <div class="periodRow">
 <div class="deskTabs" role="group" aria-label="Simulation period">
@@ -93,6 +93,7 @@
 <div class="watchHead"><h2>Preset <em>rankings</em> <small id="totalBots">30</small></h2>
 <button id="moreDesk">Method ↓</button></div>
 <p id="watchCaption">$1,000 virtual capital each · $5 planned risk</p>
+<details class="gbAttribution" id="whyDesk" hidden></details>
 <p id="waitingDesk" hidden>Awaiting paper trades. <button id="switchHistory">View this month’s backtest →</button></p>
 <div class="deskFilters">
 <input type="search" id="findBot" placeholder="Search" aria-label="Find a bot">

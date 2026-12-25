@@ -1,4 +1,56 @@
 if(window.goldMarketHome){
+// Cost attribution for the historical calendar only. Entries and exits stay fixed.
+;(()=>{
+ 'use strict';
+ const dollars=cents=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
+ function breakdown(row){
+   if(!row?.trades||row.events?.length!==row.trades)return null;
+   let net=0,stops=0,beyond=0,extra=0;
+   for(const e of row.events){
+     if(!e.close||!Number.isFinite(e.pnl))return null;
+     const c=Math.round(e.pnl*100);
+     net+=c;
+     if(e.reason==='Stop'){
+       stops++;
+       if(c< -520){beyond++;extra+=-520-c}
+     }
+   }
+   if(Math.abs(row.gain*1000-net)>.0001)return null;
+   const fee=20*row.trades;
+   return {net,fee,gross:net+fee,stops,beyond,extra};
+ }
+ function render(root,rows,focus){
+   if(!root)return;
+   const group=rows.map(breakdown).filter(Boolean);
+   const item=breakdown(focus);
+   root.hidden=!item||!group.length;
+   if(root.hidden){root.replaceChildren();return}
+   const green=group.filter(r=>r.net>0).length;
+   const gross=group.filter(r=>r.gross>0).length;
+   const label=green+' of '+group.length+' profitable after fees';
+   const add=(tag,text,cls)=>{
+     const n=document.createElement(tag);n.textContent=text;
+     if(cls)n.className=cls;
+     root.append(n);
+     return n;
+   };
+   root.replaceChildren();
+   add('summary',label+' · See why');
+   add('p','These are GoldBots opening-range presets. External MT5 advisors use their own code and do not enter these standings.');
+   add('p',gross+' of '+group.length+' traded presets were positive before modeled fees. '+green+' remained positive after $0.20 per round trip. The comparison holds fills fixed.');
+   add('strong',focus.name+' · '+focus.trades+' trades');
+   const bridge=add('div','', 'gbBridge');
+   for(const [name,value] of [['Before fees',item.gross],['Modeled fees',-item.fee],['After fees',item.net]]){
+     const n=document.createElement('span');n.textContent=name;
+     const b=document.createElement('b');b.textContent=dollars(value);n.append(b);bridge.append(n);
+   }
+   if(item.stops)add('p',item.beyond+' of '+item.stops+' stop exits lost more than $5 before fees. The excess totaled '+dollars(item.extra)+' and is already included.');
+   add('p','Exits use 30-minute observations. A stop can fill beyond the planned level, while a target caps a gain. Prices between samples are unknown. Tick-by-tick testing can give different results.');
+   const a=add('a','Check a report from MT5 ↗');a.href='/gold-ea-mt5/#compare';
+ }
+ window.GoldAttribution={breakdown,render};
+})();
+
 (() => {
   'use strict';
   const root = document.getElementById('goldChart');
@@ -411,10 +463,12 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   target.dataset.slug=b.slug;target._key=key;
   target.innerHTML='<div class="botHero"><div class="botImage face'+b.face+'"></div><span class="symbol">'+(historical?periods[book]:replay?'Dec 21–23':'Paper account')+'</span><h2>'+b.name+'</h2><p>'+b.rule+'</p></div>'+
    '<div class="botStats"><div>Equity<b>'+usd(b.equity)+'</b></div><div>Return<b class="'+color(b.gain)+'">'+pct(b.gain)+'</b></div><div>Position<b class="'+b.side+'">'+b.side+'</b></div><div>Max DD<b>'+b.dd.toFixed(2)+'%</b></div></div>'+
-   '<div class="botActions"><a href="'+profile(b.slug)+'">Profile ↗</a><a class="testSettings" href="/bots/'+b.slug+'/#period='+(historical?book:'mtd')+'&settings=1">Test settings ↗</a><a href="/stress/">Stress test ↗</a></div>'+
+   '<div class="botActions"><a href="'+profile(b.slug)+'">Profile ↗</a><a class="testSettings" href="/bots/'+b.slug+'/#period='+(historical?book:'mtd')+'&settings=1">Test settings ↗</a><button id="deskRun" title="Replay a historical backtest">▶ Backtest</button></div>'+
    (log?'<details '+(wasOpen?'open':'')+'><summary>Trade log · '+(b.events.length>20?'Last 20 of ':'')+b.events.length+' · UTC</summary><ol>'+log+'</ol></details>':
     '<button id="reviewLast">'+(replay?'Back to live market':'See 3-day replay →')+'</button>')+
    (b.skipped?'<small>'+b.skipped+' skipped · gaps or invalid entry</small>':'');
+  $('deskRun').hidden=!window.GoldPlayback;
+  $('deskRun').onclick=()=>GoldPlayback.ranking(b.slug,GoldPeriods.get(historical?book:'mtd'));
   if($('reviewLast'))$('reviewLast').onclick=()=>navigate(b.slug,replay?'live':'replay');
  }
  function merge(...sets){
@@ -449,12 +503,14 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   $('spotChange').textContent=view.length>1?(move>0?'+':'')+usd(move)+' · '+book.toUpperCase():'';
   $('asof').textContent=end?fullStamp(end.t)+' UTC':'Awaiting data';
   $('deskStatus').textContent=(data&&data.coverage||'No historical coverage yet.')+(end?' · '+data.source:'');
+  GoldAttribution.render($('whyDesk'),all,all.filter(b=>b.trades).sort(byReturn)[0]);
   $('watchCaption').textContent=periods[book]+' · Historical · $1,000 per month · $5 risk';
   $('sortNote').textContent='Select a preset for its last 20 trades. Ranks follow overall return.';
   GoldChart.update(view,[],'Daily gold',true);
   panel(bot);table();
  }
  function display(){
+  if(!historical)$('whyDesk').hidden=true;
   $('deskFeed').hidden=historical;
   $('dailyQuote').hidden=!historical;
   let month,period;

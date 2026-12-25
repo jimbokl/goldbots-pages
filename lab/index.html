@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>XAUUSD Account Simulator &amp; Gold Bot Comparison · GoldBots</title>
+<meta name="description" content="Compare up to four gold trading strategies on the same virtual deposit. Inspect lot sizing, commissions, missed signals and 30-minute equity drawdown.">
+<link rel="canonical" href="https://goldbots.online/lab/"><link rel="icon" href="/mark.svg">
+<meta property="og:title" content="Would your account fit the strategy? · GoldBots">
+<meta property="og:image" content="https://goldbots.online/art/clash.jpg">
+<meta property="og:description" content="Replay gold trading presets with your own lot sizes, costs and risk limits. Historical simulation only.">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/lab.css">
+<script defer src="/calendar.js"></script><script defer src="/playback.js"></script><script defer src="/lab.js"></script>
+<link rel="stylesheet" href="/playback.css"></head><body class="laboratory">
+<header><nav><a href="/" class="logo"><img src="/mark.svg" width="32" height="32" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/" class="wideNav">Dashboard</a><a href="/tier-list/">Tier list</a><a class="current" aria-current="page" href="/lab/">Account lab</a>
+<a href="/experts/" class="wideNav">EA directory</a><a class="wideNav" href="/?play">Play duel ↗</a></nav></header>
+<main>
+<div class="labHeading"><div><p class="label"><i></i>XAUUSD &nbsp; / &nbsp; Historical simulation</p>
+<h1>Account <em>lab</em></h1></div>
+<p class="introCopy">Compare up to four strategies on identical terms. Each starts with its own virtual deposit.</p>
+<div class="labActions"><button id="openVault" class="outline">Save / open</button><button id="copyRun" class="labGold" disabled>Copy link ↗</button></div></div>
+<div id="labProblem" role="alert" hidden><span></span> <a href="/lab/">New simulation ↗</a></div>
+<noscript>Enable JavaScript to calculate results on this device.</noscript>
+<div id="labApp" hidden>
+<div id="timeRow">
+<div id="timeChoices" class="labSegments" role="group" aria-label="Time window">
+<button value="today">Today</button><button value="7d">7D</button><button value="30d">30D</button><button value="90d">90D</button><button value="mtd">MTD</button><button value="ytd">YTD</button><button value="6m">6M</button><button value="1y">1Y</button><button value="3y">3Y</button><button value="all">All</button></div>
+<button id="toggleDates" aria-expanded="false" aria-controls="dateBox" class="outline">Dates</button>
+<form id="dateBox"><label>From<input type="date" id="startDay" required></label><label>To<input type="date" id="endDay" required></label><button class="outline">Apply</button></form>
+</div>
+<details id="coverageBox"><summary><span id="dateLine"></span> <span id="coverageLine"></span></summary>
+<p id="sourceLine"></p><p id="missingLine"></p>
+<p>Expected sessions count weekdays except December 25 and January 1 using the New York calendar. Other holidays and unfinished sessions can appear as missing. Only complete sessions enter the calculation. A gap carries no inferred trade.</p></details>
+<p id="savedNotice" hidden>Saved window · Prices and model match this run. <button id="newData">Extend through today ↗</button></p>
+<div class="labLayout">
+<aside class="labCard" id="terms">
+<div class="sectionLine"><h2>Account rules</h2><button id="restoreTerms">Reset</button></div>
+<button id="toggleTerms" aria-expanded="false" aria-controls="termsForm"><span id="termSummary"></span><b>Edit rules</b></button>
+<form id="termsForm" novalidate>
+<label class="termField">Starting deposit · USD<input name="deposit" id="depositUsd" inputmode="decimal" autocomplete="off"></label>
+<div id="quickCash" class="labSegments" role="group" aria-label="Deposit presets"><button type="button" value="100">$100</button><button type="button" value="500">$500</button><button type="button" value="1000">$1k</button><button type="button" value="5000">$5k</button></div>
+<div id="riskGroup">
+<label class="termField">Position sizing<select name="sizing"><option value="percent">% of deposit</option><option value="fixedUsd">Fixed USD</option><option value="fixedLots">Fixed lots</option></select></label>
+<label class="termField"><span id="sizeLabel">Risk · %</span><input name="risk" inputmode="decimal"></label></div>
+<label class="termField" id="capField" hidden>Risk cap · USD<input name="cap" inputmode="decimal"></label>
+<p id="budget" class="termNote"></p>
+<details id="contractDetails"><summary>Contract &amp; fees <span id="contractHint"></span></summary>
+<div class="termGrid">
+<label class="termField">Ounces / lot<input name="oz" inputmode="decimal"></label>
+<label class="termField">Min lots<input name="min" inputmode="decimal"></label>
+<label class="termField">Lot step<input name="step" inputmode="decimal"></label>
+<label class="termField">Max lots<input name="max" inputmode="decimal"></label></div>
+<p id="tickNote" class="termNote"></p>
+<label class="termField">Commission<select name="fee"><option value="perLot">Per lot · each side</option><option value="fixed">Per order · each side</option></select></label>
+<label class="termField">One-way charge · USD<input name="rate" inputmode="decimal"></label>
+<p class="termNote">Illustrative GoldBots contract v1 · Dec 25, 2026. Enter your own assumptions. No broker connection.</p>
+</details>
+<p id="editError" role="alert" hidden></p>
+<button class="labGold" id="applyTerms">Run simulation →</button>
+<p id="editNote" aria-live="polite"></p>
+</form>
+</aside>
+<div id="arenaPanel" class="labCard">
+<div class="sectionLine"><h2>Strategy comparison</h2><button id="addPreset">+ Add preset</button></div>
+<div id="roster"></div>
+<p id="inactive" hidden></p>
+<div id="plotWrap">
+<div class="labSegments" id="metricChoices" role="group" aria-label="Chart metric">
+<button value="equity">Equity</button><button value="balance">Balance</button><button value="return">Return</button><button value="drawdown">Drawdown</button></div>
+<div id="plotRoot"></div>
+<p class="plotFoot">30-minute marks · One continuous account per line · No monthly resets</p>
+</div></div>
+</div>
+<nav id="jump" aria-label="In this run"><button data-jump="summaryCard">Results</button><button data-jump="ledgerCard">Signals</button><button data-jump="advanced">Analytics</button><button data-jump="universe">All 30</button><button data-jump="methodLab">Method</button></nav>
+<div id="settled">
+<section class="labCard" id="summaryCard"><div class="sectionLine"><h2>Head to head</h2><small>Independent accounts · USD</small></div>
+<p id="comparisonNote"></p><div id="matrix" class="tableScroll" tabindex="0" role="region" aria-label="Side-by-side comparison"></div></section>
+<section class="labCard" id="ledgerCard">
+<div class="sectionLine"><h2>Signal log</h2><div class="logTools">
+<select id="logBot" aria-label="Strategy log"></select>
+<select id="logShow" aria-label="Signal filter"><option value="all">All signals</option><option value="filled">Trades</option><option value="skipped">Skipped</option></select>
+<button class="outline" id="download" title="Export all signals for this strategy">CSV ↓</button></div></div>
+<p id="logInfo"></p>
+<div id="ledger"></div>
+<div id="logPager" class="sectionLine"><button id="prevLog">← Previous</button><span id="pageNo"></span><button id="nextLog">Next →</button></div>
+</section>
+<section id="advanced" aria-label="Advanced performance"></section>
+</div>
+<details id="universe" class="labCard"><summary>Screen all 30 presets <span>Same account rules</span></summary>
+<div class="screenTools">
+<label>Strategy<select id="filterRule"><option value="">All families</option><option value="break">Breakout</option><option value="fade">Reversal</option></select></label>
+<label>Account fit<select id="filterFit"><option value="">All outcomes</option><option value="all">Every signal fits</option><option value="some">At least one fits</option><option value="none">All skipped</option></select></label>
+<label>Max DD · %<input type="text" inputmode="decimal" id="filterDD" placeholder="Any" list="ddOptions"></label>
+<datalist id="ddOptions"><option value="5"></option><option value="10"></option><option value="20"></option></datalist>
+<label>Sort by<select id="filterSort"><option value="gain">Highest return</option><option value="dd">Lowest drawdown</option><option value="trades">Most trades</option><option value="time">Longest exposure</option><option value="fees">Lowest fees</option></select></label></div>
+<p id="screenText" role="status"></p><div id="screenTable" class="tableScroll" tabindex="0" role="region" aria-label="Screening results"></div>
+</details>
+</div>
+<section id="vaultCard" class="labCard"><div id="vaultRoot"></div></section>
+<details class="labCard" id="methodLab"><summary>How the replay works</summary>
+<p><b>Signal first.</b> A preset measures gold for 2, 3 or 4 hours after New York midnight. Breakouts follow the first move beyond that range with a stop at its opposite edge. Reversals wait for a return inside and use the excursion extreme. Entry is at the next observation. An invalid stop or a missing signal can leave a session without an order.</p>
+<p><b>One continuous run.</b> Each line starts with the same deposit once. Gains and losses carry across months. Percentage risk always uses the initial deposit. The minimum lot anchors the grid. Size rounds down, with both commission sides reserved inside risk. A gap past a stop can lose more. Fixed lots must fit the cap and available cash. No simulated top-ups.</p>
+<p><b>Execution assumptions.</b> XAUUSD in USD. Price tick $0.01. Entry and stop prices round to cents. Targets cap favorable exits and round toward entry on the tick grid. All costs shown here come from your inputs. Prices are observations, without a bid/ask or intrabar fill model. Margin, financing, latency, taxes and liquidity are excluded.</p>
+<p><b>Balance and equity.</b> Floating P&amp;L includes both commissions while open. At close the net result enters balance once. Drawdown uses the highest equity seen so far, sampled every 30 minutes. Larger intrabar declines can go unseen. Displayed amounts use rounded USD. Check the CSV for greater precision.</p>
+<p><b>Compare with care.</b> The <a href="/tier-list/">monthly rankings</a> restart at $1,000 and use fractional size. A lab result can differ even with a $1,000 deposit. Selecting strategies on these dates can overfit them. Historical simulations do not predict future returns.</p>
+<p>Calculations run on this device. A run link includes your hypothetical account terms and selections. Anyone with the link can see them. Names remain local unless you export saved runs.</p>
+</details>
+<footer>GoldBots · XAUUSD simulation · No real funds or orders</footer>
+</main></body></html>

@@ -1,3 +1,55 @@
+// Cost attribution for the historical calendar only. Entries and exits stay fixed.
+;(()=>{
+ 'use strict';
+ const dollars=cents=>(cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(2);
+ function breakdown(row){
+   if(!row?.trades||row.events?.length!==row.trades)return null;
+   let net=0,stops=0,beyond=0,extra=0;
+   for(const e of row.events){
+     if(!e.close||!Number.isFinite(e.pnl))return null;
+     const c=Math.round(e.pnl*100);
+     net+=c;
+     if(e.reason==='Stop'){
+       stops++;
+       if(c< -520){beyond++;extra+=-520-c}
+     }
+   }
+   if(Math.abs(row.gain*1000-net)>.0001)return null;
+   const fee=20*row.trades;
+   return {net,fee,gross:net+fee,stops,beyond,extra};
+ }
+ function render(root,rows,focus){
+   if(!root)return;
+   const group=rows.map(breakdown).filter(Boolean);
+   const item=breakdown(focus);
+   root.hidden=!item||!group.length;
+   if(root.hidden){root.replaceChildren();return}
+   const green=group.filter(r=>r.net>0).length;
+   const gross=group.filter(r=>r.gross>0).length;
+   const label=green+' of '+group.length+' profitable after fees';
+   const add=(tag,text,cls)=>{
+     const n=document.createElement(tag);n.textContent=text;
+     if(cls)n.className=cls;
+     root.append(n);
+     return n;
+   };
+   root.replaceChildren();
+   add('summary',label+' · See why');
+   add('p','These are GoldBots opening-range presets. External MT5 advisors use their own code and do not enter these standings.');
+   add('p',gross+' of '+group.length+' traded presets were positive before modeled fees. '+green+' remained positive after $0.20 per round trip. The comparison holds fills fixed.');
+   add('strong',focus.name+' · '+focus.trades+' trades');
+   const bridge=add('div','', 'gbBridge');
+   for(const [name,value] of [['Before fees',item.gross],['Modeled fees',-item.fee],['After fees',item.net]]){
+     const n=document.createElement('span');n.textContent=name;
+     const b=document.createElement('b');b.textContent=dollars(value);n.append(b);bridge.append(n);
+   }
+   if(item.stops)add('p',item.beyond+' of '+item.stops+' stop exits lost more than $5 before fees. The excess totaled '+dollars(item.extra)+' and is already included.');
+   add('p','Exits use 30-minute observations. A stop can fill beyond the planned level, while a target caps a gain. Prices between samples are unknown. Tick-by-tick testing can give different results.');
+   const a=add('a','Check a report from MT5 ↗');a.href='/gold-ea-mt5/#compare';
+ }
+ window.GoldAttribution={breakdown,render};
+})();
+
 ;(() => {
   'use strict';
   const metrics = [
@@ -659,6 +711,9 @@
   }
   function paint(){
    const same=pick.slug===base.slug;
+   const lab=new URLSearchParams({period:current.locked?periodKey(period):period,bots:same?slug:slug+','+pick.slug});
+   if(current.locked)lab.set('until',current.data.through);
+   $('labLink').href='/lab/#'+lab;
    for(const [field,key] of [['mode','rule'],['hours','hours'],['target','target']]){
     for(const option of document.querySelectorAll('#presetMaker [data-'+key+']'))
       option.setAttribute('aria-pressed',String(option.dataset[key]===String(pick[field])));
@@ -742,7 +797,7 @@
  const $=id=>document.getElementById(id);
  const listing=$('results');
  const graph=$('graph'), select=$('compare'), cursor=$('cursor');
- const entries=listing?Array.from(listing.children):[];
+ const entries=listing?Array.from(listing.querySelectorAll('a.entry')):[];
  const formatDay=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
  const labelDay=iso=>formatDay.format(new Date(iso+'T00:00:00Z'));
  const cash=v=>(v<-.004?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -765,9 +820,12 @@
   element.className='grade '+value;
   element.title=value==='U'?'Unranked':'Tier '+value;
  };
- function boards(){
+ function boards(data){
   for(const entry of entries){
    const b=bySlug.get(entry.dataset.bot);
+   const play=entry.parentElement.querySelector('.miniRun');
+   play.hidden=!b||!window.GoldPlayback;
+   play.onclick=()=>GoldPlayback.ranking(b.slug,data);
    const get=cls=>entry.querySelector('.'+cls);
    Object.assign(entry.dataset,{rank:b?b.rank:0,tier:b?b.tier:'U',trades:b?b.trades:0,dd:b?b.dd:0});
    get('rank').textContent=b&&b.trades?String(b.rank).padStart(2,'0'):'—';
@@ -796,7 +854,8 @@
   for(const item of entries){
    const text=item.querySelector('.identity').textContent.toLowerCase();
    item.hidden=(grade && grade!==item.dataset.tier)||!search.every(t=>text.includes(t));
-   listing.appendChild(item);
+   item.parentElement.hidden=item.hidden;
+   listing.appendChild(item.parentElement);
    if(!item.hidden)count++;
   }
   $('count').textContent=count+(count===1?' preset':' presets');
@@ -902,6 +961,12 @@
   }
   return '#'+params;
  }
+ function syncLabPeer(){
+  if(editor.editing||!active)return;
+  const peer=select.value;
+  const bots=peer&&peer!==slug&&bySlug.has(peer)?slug+','+peer:slug;
+  $('labLink').href='/lab/#'+new URLSearchParams({period,bots});
+ }
  function restore(){
   const hash=new URLSearchParams(location.hash.slice(1));
   const get=k=>hash.getAll(k).length===1?hash.get(k):null;
@@ -928,7 +993,12 @@
   $('range').textContent=labels[period]+(days.length?' · '+labelDay(days[0])+(startYear===endYear?'':', '+startYear)+' – '+labelDay(data.through)+', '+endYear:' · No coverage yet');
   $('source').textContent=data.source||'';
   $('notes').textContent=data.coverage||'';
-  if(listing){boards();return}
+  const labQuery=new URLSearchParams({period});
+  if(slug)labQuery.set('bots',slug);
+  $('labLink').href='/lab/#'+labQuery;
+  $('labLink').hidden=!!view?.problem;
+  GoldAttribution.render($('whyRanking'),rows,listing?rows[0]:bySlug.get(slug));
+  if(listing){boards(data);return}
   active=bySlug.get(slug);
   const candidate=get('vs'),metric=get('metric');
   const options=Array.from(select.options);
@@ -941,12 +1011,17 @@
    pinned=index<0?days.length:index+1;
    $('expired').hidden=index>=0;
   }
+  $('profileRun').hidden=!active||view.months||!window.GoldPlayback;
+  $('profileRun').onclick=()=>GoldPlayback.ranking(editor.choice||slug,data);
   editor.show(view,period,active);
   details(rows);
+  syncLabPeer();
  }
  function load(){
   try{restore()}
   catch(error){
+   $('whyRanking').hidden=true;
+   if(!listing)$('profileRun').hidden=true;
    console.error(error);
    active=null;
    $('range').textContent='Current results unavailable';
@@ -983,7 +1058,7 @@
   };
  }else{
   for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>{mode=button.dataset.mode;draw()};
-  select.onchange=draw;
+  select.onchange=()=>{syncLabPeer();draw()};
   cursor.oninput=()=>{pinned=+cursor.value;inspect()};
   graph.onpointerdown=graph.onpointermove=e=>{
    cursor.value=Math.round((e.clientX-graph.getBoundingClientRect().left-6)*days.length/(right-6));

@@ -7,7 +7,7 @@
 <meta property="og:url" content="https://goldbots.online/tier-list/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/season.css">
-<script defer src="/calendar.js"></script><script defer src="/season.js"></script></head>
+<script defer src="/calendar.js"></script><script defer src="/playback.js"></script><script defer src="/season.js"></script><link rel="stylesheet" href="/playback.css"></head>
 <body class="season"><header><nav>
 <a href="/" class="logo"><img alt="" width="33" height="33" src="/mark.svg"><span>GOLD<em>BOTS</em></span></a>
 <a href="/" class="wide">Market</a><a href="/tier-list/" class="current" data-keep>Tier list</a>
@@ -15,7 +15,7 @@
 </nav></header><main>
 <section class="hero"><p class="label"><i></i>XAUUSD &nbsp; / &nbsp; 2 families · 30 tested presets</p>
 <h1>Gold bot <em>rankings</em></h1>
-<p>Open a preset to test settings and compare results.</p>
+<p>Open a preset to test settings or press ▶ to replay its trades.</p>
 <small>Historical simulation · $1,000 start · $5 risk</small>
 <p><a href="/experts/">Looking for a MetaTrader EA? Browse 3,258 listings ↗</a></p></section>
 <div class="periodBar">
@@ -24,10 +24,11 @@
 <button data-period="ytd" aria-pressed="false" title="Year to date">YTD</button>
 <button data-period="all" aria-pressed="false">All time</button>
 </div>
-<div class="seasonLinks"><a href="/">Live market ↗</a><a href="/seasons/">Season winners ↗</a><a href="/stress/#weeks">Weekly results ↗</a><a href="/stress/">Stress test ↗</a><a href="/experts/">EA directory ↗</a></div>
+<div class="seasonLinks"><a id="labLink" href="/lab/">Account lab ↗</a><a href="/">Live market ↗</a><a href="/seasons/">Season winners ↗</a><a href="/stress/#weeks">Weekly results ↗</a><a href="/stress/">Stress test ↗</a><a href="/experts/">EA directory ↗</a></div>
 </div>
 <div id="coverage" role="status"><b id="range"></b><span id="source"></span><span id="notes"></span>
 <noscript>Enable JavaScript to calculate the current results.</noscript></div>
+<details class="gbAttribution" id="whyRanking" hidden></details>
 <details id="tiers"><summary>How tiers work</summary><ul><li><span class="grade A">A</span>Up 1% or more.</li><li><span class="grade B">B</span>Other positive returns.</li><li><span class="grade C">C</span>Flat or down less than 1%.</li><li><span class="grade D">D</span>Down 1% or more.</li><li><span class="grade U">U</span>Unranked until a trade closes.</li></ul>
 <p>Higher return ranks first. Lower daily drawdown, more trades and then the bot name break ties. Small charts use independent scales. Grades use unrounded returns. One percent equals $10 on $1,000. <a href="#methodology">Read the method ↓</a></p></details>
 <div id="listing" hidden>
@@ -38,127 +39,157 @@
 <span id="count" role="status"></span></div>
 <div class="board"><div class="entry columns"><span class="rank">#</span><span>Tier</span><span>Preset</span><span class="spark">Equity</span>
 <span class="net">Return</span><span class="dip">Max DD</span><span class="trades">Trades</span><span></span></div>
-<div id="results"><a href="/bots/aurum/" class="entry" data-bot="aurum" data-keep>
+<div id="results"><div class="rankItem"><a href="/bots/aurum/" class="entry" data-bot="aurum" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Aurum</b><small>Reversal · 4h · 2R</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Aurum"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/aurum-ii/" class="entry" data-bot="aurum-ii" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Aurum" title="Run backtest for Aurum" hidden>▶</button></div><div class="rankItem"><a href="/bots/aurum-ii/" class="entry" data-bot="aurum-ii" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Aurum II</b><small>Reversal · 4h · 1.5R</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Aurum II"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-1r/" class="entry" data-bot="breakout-2h-1r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Aurum II" title="Run backtest for Aurum II" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-2h-1r/" class="entry" data-bot="breakout-2h-1r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 1R</b><small>2h range · 1R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 1R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-2-5r/" class="entry" data-bot="breakout-2h-2-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 2h 1R" title="Run backtest for Breakout 2h 1R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-2h-2-5r/" class="entry" data-bot="breakout-2h-2-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 2.5R</b><small>2h range · 2.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 2.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-2r/" class="entry" data-bot="breakout-2h-2r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 2h 2.5R" title="Run backtest for Breakout 2h 2.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-2h-2r/" class="entry" data-bot="breakout-2h-2r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 2R</b><small>2h range · 2R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 2R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-2h-3r/" class="entry" data-bot="breakout-2h-3r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 2h 2R" title="Run backtest for Breakout 2h 2R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-2h-3r/" class="entry" data-bot="breakout-2h-3r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face3"></span><span><b>Breakout 2h 3R</b><small>2h range · 3R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 2h 3R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-1-5r/" class="entry" data-bot="breakout-3h-1-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 2h 3R" title="Run backtest for Breakout 2h 3R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-3h-1-5r/" class="entry" data-bot="breakout-3h-1-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 1.5R</b><small>3h range · 1.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 1.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-1r/" class="entry" data-bot="breakout-3h-1r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 3h 1.5R" title="Run backtest for Breakout 3h 1.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-3h-1r/" class="entry" data-bot="breakout-3h-1r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 1R</b><small>3h range · 1R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 1R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-2-5r/" class="entry" data-bot="breakout-3h-2-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 3h 1R" title="Run backtest for Breakout 3h 1R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-3h-2-5r/" class="entry" data-bot="breakout-3h-2-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 2.5R</b><small>3h range · 2.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 2.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-2r/" class="entry" data-bot="breakout-3h-2r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 3h 2.5R" title="Run backtest for Breakout 3h 2.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-3h-2r/" class="entry" data-bot="breakout-3h-2r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 2R</b><small>3h range · 2R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 2R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-3h-3r/" class="entry" data-bot="breakout-3h-3r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 3h 2R" title="Run backtest for Breakout 3h 2R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-3h-3r/" class="entry" data-bot="breakout-3h-3r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Breakout 3h 3R</b><small>3h range · 3R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 3h 3R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-1-5r/" class="entry" data-bot="breakout-4h-1-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 3h 3R" title="Run backtest for Breakout 3h 3R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-4h-1-5r/" class="entry" data-bot="breakout-4h-1-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 1.5R</b><small>4h range · 1.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 1.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-1r/" class="entry" data-bot="breakout-4h-1r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 4h 1.5R" title="Run backtest for Breakout 4h 1.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-4h-1r/" class="entry" data-bot="breakout-4h-1r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 1R</b><small>4h range · 1R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 1R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-2-5r/" class="entry" data-bot="breakout-4h-2-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 4h 1R" title="Run backtest for Breakout 4h 1R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-4h-2-5r/" class="entry" data-bot="breakout-4h-2-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 2.5R</b><small>4h range · 2.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 2.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/breakout-4h-3r/" class="entry" data-bot="breakout-4h-3r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 4h 2.5R" title="Run backtest for Breakout 4h 2.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/breakout-4h-3r/" class="entry" data-bot="breakout-4h-3r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face5"></span><span><b>Breakout 4h 3R</b><small>4h range · 3R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Breakout 4h 3R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/helios/" class="entry" data-bot="helios" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Breakout 4h 3R" title="Run backtest for Breakout 4h 3R" hidden>▶</button></div><div class="rankItem"><a href="/bots/helios/" class="entry" data-bot="helios" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face4"></span><span><b>Helios</b><small>Breakout · 4h · 2R</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Helios"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/midas/" class="entry" data-bot="midas" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Helios" title="Run backtest for Helios" hidden>▶</button></div><div class="rankItem"><a href="/bots/midas/" class="entry" data-bot="midas" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Midas</b><small>Reversal · 3h · 2.5R</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Midas"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/onyx/" class="entry" data-bot="onyx" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Midas" title="Run backtest for Midas" hidden>▶</button></div><div class="rankItem"><a href="/bots/onyx/" class="entry" data-bot="onyx" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Onyx</b><small>Breakout · 2h · 1.5R</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Onyx"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-1-5r/" class="entry" data-bot="reversal-2h-1-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Onyx" title="Run backtest for Onyx" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-2h-1-5r/" class="entry" data-bot="reversal-2h-1-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 1.5R</b><small>2h range · 1.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 1.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-1r/" class="entry" data-bot="reversal-2h-1r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 2h 1.5R" title="Run backtest for Reversal 2h 1.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-2h-1r/" class="entry" data-bot="reversal-2h-1r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 1R</b><small>2h range · 1R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 1R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-2-5r/" class="entry" data-bot="reversal-2h-2-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 2h 1R" title="Run backtest for Reversal 2h 1R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-2h-2-5r/" class="entry" data-bot="reversal-2h-2-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 2.5R</b><small>2h range · 2.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 2.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-2r/" class="entry" data-bot="reversal-2h-2r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 2h 2.5R" title="Run backtest for Reversal 2h 2.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-2h-2r/" class="entry" data-bot="reversal-2h-2r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 2R</b><small>2h range · 2R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 2R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-2h-3r/" class="entry" data-bot="reversal-2h-3r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 2h 2R" title="Run backtest for Reversal 2h 2R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-2h-3r/" class="entry" data-bot="reversal-2h-3r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face0"></span><span><b>Reversal 2h 3R</b><small>2h range · 3R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 2h 3R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-1-5r/" class="entry" data-bot="reversal-3h-1-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 2h 3R" title="Run backtest for Reversal 2h 3R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-3h-1-5r/" class="entry" data-bot="reversal-3h-1-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 1.5R</b><small>3h range · 1.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 1.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-1r/" class="entry" data-bot="reversal-3h-1r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 3h 1.5R" title="Run backtest for Reversal 3h 1.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-3h-1r/" class="entry" data-bot="reversal-3h-1r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 1R</b><small>3h range · 1R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 1R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-2r/" class="entry" data-bot="reversal-3h-2r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 3h 1R" title="Run backtest for Reversal 3h 1R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-3h-2r/" class="entry" data-bot="reversal-3h-2r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 2R</b><small>3h range · 2R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 2R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-3h-3r/" class="entry" data-bot="reversal-3h-3r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 3h 2R" title="Run backtest for Reversal 3h 2R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-3h-3r/" class="entry" data-bot="reversal-3h-3r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face1"></span><span><b>Reversal 3h 3R</b><small>3h range · 3R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 3h 3R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-1r/" class="entry" data-bot="reversal-4h-1r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 3h 3R" title="Run backtest for Reversal 3h 3R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-4h-1r/" class="entry" data-bot="reversal-4h-1r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 1R</b><small>4h range · 1R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 4h 1R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-2-5r/" class="entry" data-bot="reversal-4h-2-5r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 4h 1R" title="Run backtest for Reversal 4h 1R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-4h-2-5r/" class="entry" data-bot="reversal-4h-2-5r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 2.5R</b><small>4h range · 2.5R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 4h 2.5R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a><a href="/bots/reversal-4h-3r/" class="entry" data-bot="reversal-4h-3r" data-keep>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 4h 2.5R" title="Run backtest for Reversal 4h 2.5R" hidden>▶</button></div><div class="rankItem"><a href="/bots/reversal-4h-3r/" class="entry" data-bot="reversal-4h-3r" data-keep>
 <span class="rank"></span><span class="grade"></span>
 <span class="identity"><span aria-hidden="true" class="avatar face2"></span><span><b>Reversal 4h 3R</b><small>4h range · 3R target</small></span></span>
 <svg class="spark" viewBox="0 -2 110 33" role="img" aria-label="Daily equity for Reversal 4h 3R"></svg>
-<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a></div><p id="empty" hidden>No matching models. <a id="findEA" href="/experts/">Search the EA directory ↗</a> · <button id="clear">Reset filters</button></p></div>
+<b class="net"></b><span class="dip"></span><span class="trades"></span><span class="chev" aria-hidden="true">›</span></a>
+<button class="miniRun" aria-label="Run backtest for Reversal 4h 3R" title="Run backtest for Reversal 4h 3R" hidden>▶</button></div></div><p id="empty" hidden>No matching models. <a id="findEA" href="/experts/">Search the EA directory ↗</a> · <button id="clear">Reset filters</button></p></div>
 <p class="hint">DD is peak-to-trough drawdown. Open a bot to compare its daily equity with another strategy.</p></div>
 <details id="methodology"><summary>Simulation method &amp; limits</summary>
 <p>Each monthly season starts with $1,000 of virtual capital and $5 of planned risk per trade. Longer windows add monthly dollar results to a single $1,000 starting amount without compounding. Each reset restores the monthly budget, so cumulative losses can exceed 100% of one budget. The model uses fractional size and charges $0.20 of illustrative round-trip costs. It omits funding, margin and broker lot limits. Stops can slip. A profit target caps favorable exits.</p>

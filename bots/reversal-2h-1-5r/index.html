@@ -7,13 +7,13 @@
 <meta property="og:url" content="https://goldbots.online/bots/reversal-2h-1-5r/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/season.css">
-<script defer src="/calendar.js"></script><script defer src="/season.js"></script></head>
+<script defer src="/calendar.js"></script><script defer src="/playback.js"></script><script defer src="/season.js"></script><link rel="stylesheet" href="/playback.css"></head>
 <body class="season"><header><nav>
 <a href="/" class="logo"><img alt="" width="33" height="33" src="/mark.svg"><span>GOLD<em>BOTS</em></span></a>
 <a href="/" class="wide">Market</a><a href="/tier-list/" class="current" data-keep>Tier list</a>
 <a href="/gold-ea-mt5/">Cost lab</a><a href="/?daily" class="push">Daily battle ↗</a>
 </nav></header><main>
-<div class="crumb"><a href="/tier-list/" data-keep>‹ All 30 presets</a><button id="copyProfile" hidden>Copy chart link ↗</button></div>
+<div class="crumb"><a href="/tier-list/" data-keep>‹ All 30 presets</a><button id="profileRun" hidden>▶ Run backtest</button><button id="copyProfile" hidden>Copy chart link ↗</button></div>
 <section class="bio" data-profile="reversal-2h-1-5r">
 <span aria-hidden="true" class="avatar face0"></span><div><p class="label">XAUUSD &nbsp; / &nbsp; Historical simulation</p>
 <h1>Reversal 2h 1.5R</h1><p class="rules">Reversal · 2h · 1.5R</p><small class="versionLabel">GoldBots Reversal v1 · Tested preset</small>
@@ -32,7 +32,7 @@
 <button data-period="ytd" aria-pressed="false" title="Year to date">YTD</button>
 <button data-period="all" aria-pressed="false">All time</button>
 </div>
-<div class="seasonLinks"><a href="/#book=live&amp;bot=reversal-2h-1-5r">Live market ↗</a><a href="/seasons/">Season winners ↗</a><a href="/stress/#weeks">Weekly results ↗</a><a href="/stress/">Stress test ↗</a><a href="/experts/">EA directory ↗</a></div>
+<div class="seasonLinks"><a id="labLink" href="/lab/">Account lab ↗</a><a href="/#book=live&amp;bot=reversal-2h-1-5r">Live market ↗</a><a href="/seasons/">Season winners ↗</a><a href="/stress/#weeks">Weekly results ↗</a><a href="/stress/">Stress test ↗</a><a href="/experts/">EA directory ↗</a></div>
 </div>
 <div id="coverage" role="status"><b id="range"></b><span id="source"></span><span id="notes"></span>
 <noscript>Enable JavaScript to calculate the current results.</noscript></div>
@@ -82,6 +82,7 @@
 <p id="summary"></p><dl class="slices"><div><dt>Balance</dt><dd id="balance"></dd></div>
 <div><dt>Equity</dt><dd id="equity"></dd></div>
 <div><dt>Net result</dt><dd id="net"></dd></div></dl></section></div>
+<details class="gbAttribution" id="whyRanking" hidden></details>
 <details id="history" hidden><summary id="historyTitle">Daily equity</summary>
 <table><thead><tr><th>Session</th><th>Daily change</th><th>Equity</th></tr></thead><tbody id="historyRows"></tbody></table></details>
 <div class="related"><a href="/tier-list/" data-keep>‹ Tier list</a><a id="next"></a></div>
