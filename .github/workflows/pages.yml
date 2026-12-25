@@ -82,7 +82,8 @@ jobs:
           hourly = ['/hourly/'] + [f'/hourly/{name}/' for name in ('ema','rsi','channel','bands','regime')]
           limits.update({p[1:]+'index.html':12*1024 for p in hourly})
           limits.update({'hourly.js':144*1024, 'hourly.css':26*1024})
-          require(len(limits) == 139, 'Incorrect public file count')
+          limits.update({'hourly/lab/index.html':12*1024,'bench.js':184*1024,'bench.css':28*1024})
+          require(len(limits) == 142, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -126,7 +127,7 @@ jobs:
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
           total = sum(map(len, assets.values()))
-          require(total <= 8192 * 1024, 'Release exceeds 8 MiB')
+          require(total <= 9216 * 1024, 'Release exceeds 9 MiB')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -169,6 +170,7 @@ jobs:
           pages.extend((p,'permalinks') for p in archive)
           pages.extend((p,'discovery') for p in guides)
           pages.extend((p,'hourly') for p in hourly)
+          pages.append(('/hourly/lab/', 'bench'))
           pages.append(('/optimizer/', 'optimizer'))
           pages.append(('/trade-history/', 'history'))
           pages.extend([('/presets/','presets'),('/spectra/','spectra')])
@@ -182,6 +184,13 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
+                  continue
+              if mode == 'bench':
+                  require(sources == ['/bench.js'] and 'defer' in scripts[0] and page.has('h1')
+                          and page.has('link', rel='stylesheet', href='/bench.css')
+                          and page.has('form', id='hbForm') and page.has('div', id='hbTickets')
+                          and page.has('input', id='hbRisk') and page.has('input', id='hbDeposit')
+                          and b"connect-src 'none'" in assets['hourly/lab/index.html'], 'Invalid H1 account lab')
                   continue
               if mode == 'hourly':
                   require(sources == ['/hourly.js'] and 'defer' in scripts[0] and page.has('h1')

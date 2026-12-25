@@ -518,3 +518,5 @@ body.hour {
 #hrFlat {flex-wrap:wrap}
 #hrFlat span {flex:1 1 270px}
 #hrFlat .hrSwitch {margin:0;padding:0 12px;color:#171206;background:var(--gold);border:0}
+
+.hrContext #hrLab {display:inline-flex;align-items:center;min-height:44px;margin-right:12px}

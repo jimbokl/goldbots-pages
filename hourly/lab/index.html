@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gold strategy backtester with custom risk and fees | GoldBots</title>
+<meta name="description" content="Test five XAUUSD strategies on a virtual account. Edit deposit, sizing, lot minimum and commission. See why each trade filled or was blocked on recorded history.">
+<link rel="canonical" href="https://goldbots.online/hourly/lab/">
+<meta property="og:url" content="https://goldbots.online/hourly/lab/">
+<meta property="og:title" content="What would five gold bots do on your account?">
+<meta property="og:image" content="https://goldbots.online/art/roster.jpg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/hourly.css"><link rel="stylesheet" href="/bench.css">
+<script defer src="/bench.js"></script>
+</head>
+<body class="hour bench">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt="">Gold<em>Bots</em></a>
+<a href="/hourly/">Hourly race</a><a href="/presets/">Bot library</a><a href="/lab/">Range lab</a><a href="/research/">Research</a></nav></header>
+<main>
+<div class="hbIntro">
+<div><p class="hrLabel">XAUUSD &nbsp; / &nbsp; H1 &nbsp; / &nbsp; JAN – NOV 2026 UTC</p>
+<h1>Gold backtest lab</h1>
+<p>Run five gold strategies on the same virtual budget.</p></div>
+<div class="hbLinks" hidden id="hbLinks"><button id="hbShare" type="button">Copy link</button><button type="button" id="hbSave">Save</button><button type="button" id="hbReset">Reset</button></div>
+</div>
+<p id="hbLoading">Preparing the in-browser simulation. If it does not load, <a href="/hourly/">view the recorded accounts</a>.</p>
+<div id="hbMessage" role="status" hidden></div>
+<input class="hbManual" id="hbManual" readonly hidden aria-label="Copy this test link">
+<div id="hbTool" hidden>
+<div class="hbTop">
+<details id="hbConfig" open><summary><span>Account settings</span><b id="hbEdit">Edit</b></summary>
+<form id="hbForm" autocomplete="off" novalidate>
+<div class="hbFormTitle"><h2>Account</h2><span id="hbFlag">Applied</span></div>
+<div class="hbFields">
+<label>Sizing<select id="hbMode"><option value="fixed">Initial deposit %</option><option value="compound">Closed balance %</option><option value="cash">Fixed USD</option></select></label>
+<label>Deposit · USD<input id="hbDeposit" type="text" inputmode="numeric" maxlength="6" required value="1000" aria-describedby="hbHint"></label>
+<label><span id="hbRiskLabel">Risk per trade · %</span><input id="hbRisk" type="text" inputmode="decimal" maxlength="7" required value="0.50" aria-describedby="hbHint"></label>
+<label>Min lot &amp; step<select id="hbStep"><option value="1">0.001 lot</option><option value="10">0.01 lot</option></select></label>
+<label class="hbCost">Round-trip fee · USD/lot<input id="hbFee" type="text" inputmode="decimal" maxlength="5" required value="7.00" aria-describedby="hbHint"></label>
+</div>
+<p id="hbHint">The risk budget includes both sides of commission. A gap can increase a loss.</p>
+<output id="hbBudget" for="hbDeposit hbMode hbRisk"></output>
+<p id="hbError" role="alert" hidden></p>
+<button type="submit" class="hbRun">Run backtest <span aria-hidden="true">→</span></button>
+<button type="button" id="hbUndo" hidden>Discard edits</button>
+<p class="hbSmall">Fees are round trip. 100 oz per lot · 1 lot maximum. No margin, swap or added slippage.</p>
+</form></details>
+<section class="hbVisual" aria-label="Applied test" tabindex="-1" id="hbResult">
+<p id="hbTerms"></p>
+<div id="hbBlocked" hidden><span id="hbBlockReason"></span><button type="button" id="hbExplain">Inspect a decision</button></div>
+<div id="hbRace"></div>
+</section>
+</div>
+<nav class="hbJump" aria-label="Review this simulation">
+<button type="button" data-to="hbStandings">Results</button>
+<button type="button" data-to="hbExplore">Risk map</button>
+<button type="button" data-to="hbDetail">Decisions</button>
+<button type="button" data-to="hbMethod">Assumptions</button>
+</nav>
+<div id="hbReview">
+<section id="hbStandings" tabindex="-1">
+<div class="hbHead"><h2>Results after fees</h2><label>Sort by <select id="hbSort"><option value="net">Net P&amp;L</option><option value="closed">Closed drawdown</option><option value="fills">Trades</option><option value="fees">Fees paid</option></select></label></div>
+<p>Choose a strategy to inspect its decisions. Drawdown here uses closed balances. Losses during open trades can be larger.</p>
+<div id="hbScores"></div>
+</section>
+<section id="hbExplore" tabindex="-1"><h2>Explore the risk budget</h2>
+<p>Each cell runs the strategy again with a different risk budget. Some choices change which later signals can be taken.</p>
+<div id="hbMap"></div></section>
+<section id="hbDetail" tabindex="-1">
+<div class="hbHead"><h2 id="hbStrategy">Strategy details</h2><a href="/hourly/" id="hbProfile">Trading rules ↗</a></div>
+<p id="hbRule"></p>
+<div id="hbCosts"></div><div id="hbTickets" tabindex="-1"></div>
+<div class="hbJump" id="hbTicketActions"><button type="button" id="hbEditTest">Edit account ↑</button><button type="button" id="hbCopyDecision">Copy link</button><button type="button" id="hbSaveDecision">Save</button></div>
+</section>
+</div>
+<div id="hbVault" tabindex="-1"></div>
+</div>
+<section id="hbMethod" tabindex="-1">
+<h2>How does this backtest work?</h2>
+<div class="hbArticle">
+<div><h3>Recorded decisions</h3>
+<p>Five fixed rules produced 1,214 candidate signals on 5,409 observed hours. We checked each entry and exit on 88,831,097 archived XAUUSD bid and ask ticks, interpreted as UTC. The browser receives times, directions and cash outcomes at unit size. Each account chooses its own trades and sizes from that history.</p>
+<p>The simulator waits for the hourly close, skips entries delayed more than a minute and keeps one position per strategy. A signal on the same tick as a close is blocked. A favorable gap stops at the target. An adverse gap can exceed the planned stop.</p></div>
+<div><h3>Account limits</h3>
+<p>Percentage risk uses the initial deposit or the balance after the last close. Fixed cash risk stays constant. We round down to a valid lot size and include commission once. If the planned loss exceeds available cash, the order is skipped. A negative balance stops further entries.</p>
+<p>For example, the $1,000 account at 0.50% has a $5 budget. The 0.01 lot minimum blocked every timely signal on all five strategies. The 0.001 lot example admitted 207 Channel Breakout trades. <a href="/hourly/channel/">Inspect the corresponding tick drawdown</a>.</p></div>
+</div>
+<p>All figures are historical simulations on previously studied data. Trading costs, quote gaps, margin rules and availability vary. No broker account is connected. Test links contain the applied settings and any selected decision. Anyone with the link can read them.</p>
+</section>
+</main>
+<footer><a href="/methodology/">Methodology</a><a href="/hourly/">Hourly race</a><a href="/spectra/">Spectra</a><a href="/aurum-orb-guard/">Aurum ORB Guard</a></footer>
+</body></html>
