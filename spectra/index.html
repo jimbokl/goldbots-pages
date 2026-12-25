@@ -51,6 +51,19 @@
 <p id="spNotice" role="status"></p>
 <div id="spSummary" class="spLine" aria-live="polite"></div>
 <details id="outcomes"><summary>Session outcomes</summary><p>Each session counts once. A missing session has no known result.</p><dl id="counts"></dl><div id="spRefusal"></div></details>
+<details id="spDays" hidden>
+<summary>Why did it trade or skip?</summary>
+<div class="spDayControls">
+<label for="spDay">Check a date in UTC</label>
+<select id="spDay"></select>
+<button id="spChange" type="button">First difference</button>
+<button id="spLock" type="button">First lockout</button>
+</div>
+<div aria-live="polite">
+<p id="spNeed"></p><div id="spChoices"></div>
+</div>
+<p class="spDayNote">Compare three independent accounts across 238 weekdays. Select Replay to jump to a fill. A trade can fit the budget and still lose money.</p>
+</details>
 </section>
 <div class="spDesk">
 <div id="cinema" tabindex="-1"></div>

@@ -452,3 +452,26 @@
 #spActual[data-over="true"] b{color:var(--gold)}
 #spRefusal p{margin:8px 0 0;line-height:1.5}
 #otherRuns b.spReason{font-size:13px;font-weight:600;margin-top:3px}
+
+#spDays{padding:0 12px;margin:0 0 16px;border:1px solid var(--edge);border-radius:12px;background:var(--deep);font-size:15px}
+#spDays summary{cursor:pointer;font-weight:700;color:var(--cyan);padding:13px 0}
+.spDayControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spDayControls button,.spDayControls select{font:inherit;color:var(--ink);border:1px solid #53697e;border-radius:8px;padding:8px 10px;background:#1a293b;min-height:44px}
+#spDays button:hover,#spChoices a:hover{border-color:var(--gold)}
+#spDays :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#spChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#spChoices>*{display:grid;gap:4px;padding:12px;background:#0a131e;border:1px solid var(--edge);border-radius:10px;color:var(--sub)}
+#spChoices a{background:#152538;border-color:#416478}
+#spChoices b{color:var(--ink)}
+#spChoices a b{color:var(--gold)}
+.spDayNote{font-size:14px;color:var(--sub)}
+@media(max-width:680px){
+#spChoices{grid-template-columns:1fr}
+#spChoices>*{grid-template-columns:1fr auto;align-items:center;gap:2px 6px}
+#spChoices span:last-child{grid-column:1/-1}
+.spDayControls>*{flex-grow:1}
+}
+
+#spDays #spNeed,#spDays .spDayNote{margin:14px 0;line-height:1.55}
+#spDays summary{line-height:1.4}
+#spDays select{color-scheme:dark}
