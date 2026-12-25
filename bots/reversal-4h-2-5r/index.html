@@ -13,12 +13,19 @@
 <a href="/" class="wide">Market</a><a href="/tier-list/" class="current" data-keep>Tier list</a>
 <a href="/gold-ea-mt5/">Cost lab</a><a href="/?daily" class="push">Daily battle ↗</a>
 </nav></header><main>
-<div class="crumb"><a href="/tier-list/" data-keep>‹ All 30 bots</a><button id="copyProfile" hidden>Copy chart link ↗</button></div>
+<div class="crumb"><a href="/tier-list/" data-keep>‹ All 30 presets</a><button id="copyProfile" hidden>Copy chart link ↗</button></div>
 <section class="bio" data-profile="reversal-4h-2-5r">
-<span aria-hidden="true" class="avatar face2"></span><div><p class="label">XAUUSD &nbsp; / &nbsp; Simulation</p>
-<h1>Reversal 4h 2.5R</h1><p class="rules">Reversal · 4h · 2.5R</p>
+<span aria-hidden="true" class="avatar face2"></span><div><p class="label">XAUUSD &nbsp; / &nbsp; Historical simulation</p>
+<h1>Reversal 4h 2.5R</h1><p class="rules">Reversal · 4h · 2.5R</p><small class="versionLabel">GoldBots Reversal v1 · Tested preset</small>
 <p class="byline" id="position" hidden><span class="grade"></span><span id="place"></span></p></div>
 </section>
+<div class="workbar" aria-label="Profile views" role="group">
+<button id="showOverview" aria-pressed="true">Overview</button>
+<button id="editPreset" aria-pressed="false">Settings</button>
+<button id="showMonths" aria-pressed="false">Monthly history</button>
+</div>
+<div id="settingsProblem" role="alert" hidden><span></span> <button id="startOver">Open current settings</button></div>
+<div id="monthPanel" hidden></div>
 <div class="periodBar">
 <div id="periods" class="selects" role="group" aria-label="Results period" hidden>
 <button data-period="mtd" aria-pressed="true" title="Month to date">MTD</button>
@@ -29,20 +36,46 @@
 </div>
 <div id="coverage" role="status"><b id="range"></b><span id="source"></span><span id="notes"></span>
 <noscript>Enable JavaScript to calculate the current results.</noscript></div>
+<div id="lockedNote" hidden><span></span> <button id="latestData">Use latest data</button></div>
 <p hidden id="expired" class="hint">The shared date is outside current coverage. Showing the latest available session.</p><div id="performance" hidden>
 <dl class="stats"><div><dt>Return</dt><dd id="gain"></dd></div><div><dt>Max DD</dt><dd id="drawdown"></dd></div>
 <div><dt>Trades</dt><dd id="trades"></dd></div><div><dt>Win rate</dt><dd id="wins"></dd></div></dl>
+<div id="workbench">
+<aside id="presetMaker" hidden aria-labelledby="settingHeading">
+<div class="makerTitle"><h2 id="settingHeading">Test <em>settings</em></h2><button id="resetPreset">Reset to default</button></div>
+<p class="makerCaption">Preset comparison · Opening range v1</p>
+<div id="phoneDelta" aria-live="polite"></div>
+<div class="controlTitle">Entry rule</div>
+<div class="choices" role="group" aria-label="Entry rule"><button data-rule="fade">Reversal</button><button data-rule="break">Breakout</button></div>
+<p id="stopExplain"></p>
+<div class="controlTitle">Opening range</div>
+<div class="choices" role="group" aria-label="Opening range in hours"><button data-hours="2">2h</button><button data-hours="3">3h</button><button data-hours="4">4h</button></div>
+<p>Hours from midnight in New York used to set the range.</p>
+<div class="controlTitle">Take profit</div>
+<div class="choices" role="group" aria-label="Take profit in risk multiples"><button data-target="1">1R</button><button data-target="1.5">1.5R</button><button data-target="2">2R</button><button data-target="2.5">2.5R</button><button data-target="3">3R</button></div>
+<p id="targetExplain"></p>
+<details><summary>Fixed inputs and limits</summary><p>Each month starts at $1,000. Each trade risks a planned $5 with fractional sizing and a $0.20 round-trip fee. Decisions use 30-minute observations and one attempt per session. The usual exit is 15:30 New York time, or 12:30 on December 24. A gap can exceed the planned stop.</p>
+<p>Choose one of 30 tested presets. Custom deposits, lot steps, margin and broker execution are unavailable here. A third-party EA may have different or undisclosed rules.</p></details>
+</aside>
+
 <section class="chart">
 <div class="titlebar"><h2>Daily performance</h2>
 <div id="modes" class="selects" role="group" aria-label="Chart metric">
 <button data-mode="gain" aria-pressed="true">Return</button><button data-mode="balance" aria-pressed="false">Equity</button><button data-mode="dd" aria-pressed="false">Drawdown</button>
 </div></div>
-<div class="legend"><span><i></i>Reversal 4h 2.5R</span><label id="compareBox"><i></i><select aria-label="Compare with" id="compare"><option value="">No comparison</option><option value="aurum" selected>Aurum</option><option value="aurum-ii">Aurum II</option><option value="breakout-2h-1r">Breakout 2h 1R</option><option value="breakout-2h-2-5r">Breakout 2h 2.5R</option><option value="breakout-2h-2r">Breakout 2h 2R</option><option value="breakout-2h-3r">Breakout 2h 3R</option><option value="breakout-3h-1-5r">Breakout 3h 1.5R</option><option value="breakout-3h-1r">Breakout 3h 1R</option><option value="breakout-3h-2-5r">Breakout 3h 2.5R</option><option value="breakout-3h-2r">Breakout 3h 2R</option><option value="breakout-3h-3r">Breakout 3h 3R</option><option value="breakout-4h-1-5r">Breakout 4h 1.5R</option><option value="breakout-4h-1r">Breakout 4h 1R</option><option value="breakout-4h-2-5r">Breakout 4h 2.5R</option><option value="breakout-4h-3r">Breakout 4h 3R</option><option value="helios">Helios</option><option value="midas">Midas</option><option value="onyx">Onyx</option><option value="reversal-2h-1-5r">Reversal 2h 1.5R</option><option value="reversal-2h-1r">Reversal 2h 1R</option><option value="reversal-2h-2-5r">Reversal 2h 2.5R</option><option value="reversal-2h-2r">Reversal 2h 2R</option><option value="reversal-2h-3r">Reversal 2h 3R</option><option value="reversal-3h-1-5r">Reversal 3h 1.5R</option><option value="reversal-3h-1r">Reversal 3h 1R</option><option value="reversal-3h-2r">Reversal 3h 2R</option><option value="reversal-3h-3r">Reversal 3h 3R</option><option value="reversal-4h-1r">Reversal 4h 1R</option><option value="reversal-4h-3r">Reversal 4h 3R</option></select></label></div>
-<div id="graph"></div>
+<div class="legend"><span><i></i><b id="baselineTitle">Reversal 4h 2.5R</b></span><span id="candidateTitle" hidden><i></i><b id="customName"></b></span><label id="compareBox"><i></i><select aria-label="Compare with" id="compare"><option value="">No comparison</option><option value="aurum" selected>Aurum</option><option value="aurum-ii">Aurum II</option><option value="breakout-2h-1r">Breakout 2h 1R</option><option value="breakout-2h-2-5r">Breakout 2h 2.5R</option><option value="breakout-2h-2r">Breakout 2h 2R</option><option value="breakout-2h-3r">Breakout 2h 3R</option><option value="breakout-3h-1-5r">Breakout 3h 1.5R</option><option value="breakout-3h-1r">Breakout 3h 1R</option><option value="breakout-3h-2-5r">Breakout 3h 2.5R</option><option value="breakout-3h-2r">Breakout 3h 2R</option><option value="breakout-3h-3r">Breakout 3h 3R</option><option value="breakout-4h-1-5r">Breakout 4h 1.5R</option><option value="breakout-4h-1r">Breakout 4h 1R</option><option value="breakout-4h-2-5r">Breakout 4h 2.5R</option><option value="breakout-4h-3r">Breakout 4h 3R</option><option value="helios">Helios</option><option value="midas">Midas</option><option value="onyx">Onyx</option><option value="reversal-2h-1-5r">Reversal 2h 1.5R</option><option value="reversal-2h-1r">Reversal 2h 1R</option><option value="reversal-2h-2-5r">Reversal 2h 2.5R</option><option value="reversal-2h-2r">Reversal 2h 2R</option><option value="reversal-2h-3r">Reversal 2h 3R</option><option value="reversal-3h-1-5r">Reversal 3h 1.5R</option><option value="reversal-3h-1r">Reversal 3h 1R</option><option value="reversal-3h-2r">Reversal 3h 2R</option><option value="reversal-3h-3r">Reversal 3h 3R</option><option value="reversal-4h-1r">Reversal 4h 1R</option><option value="reversal-4h-3r">Reversal 4h 3R</option></select></label></div>
+<div id="quickDelta" hidden aria-live="polite"></div><div id="graph"></div>
 <div id="scrub"><input type="range" min="0" step="1" id="cursor" aria-label="Inspect session">
 <div class="readout"><b id="date"></b><span id="today"></span><strong id="mineValue"></strong><strong id="peerValue"></strong></div>
 <p class="hint">Slide to inspect a session. <a id="openPeer">View peer ↗</a></p></div>
 </section></div>
+<div id="settingsResults" hidden>
+<div class="workActions"><button id="goSave" class="cta">Save settings</button><button id="sharePreset" class="outline">Copy comparison link ↗</button><button id="goMap" class="outline">Settings heatmap ↓</button></div>
+<div id="deltaPanel"></div>
+<div id="heatPanel"></div>
+<div class="afterMap"><button id="viewSelection"></button></div>
+</div></div>
+<div id="experiments" hidden></div>
 <div class="analysis"><section><h2>Trading rule</h2>
 <p>Reversal 4h 2.5R tracks the first 4 hours after midnight in New York. It waits for the price to move outside the range and then back inside. It trades against the break and sets the stop at the excursion extreme. The 2.5R target is $12.50 on $5 of planned risk.</p></section>
 <section id="breakdown" hidden><h2>Period results</h2>

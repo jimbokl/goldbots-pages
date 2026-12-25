@@ -41,32 +41,32 @@
 #floor nav,#floor main{max-width:1390px}
 #floor nav{font-size:16px;gap:26px}
 #goPlay{margin-left:auto;background:#ffca53;color:#19140a;border-radius:8px;padding:9px 16px}
-#floor .deskTitle,#floor .deskTabs,#floor .ticker,#floor .watchTop,#floor .deskFilters,#floor .tickerNote,#floor .botActions,#floor .rowbot{display:flex;align-items:center;justify-content:space-between}
+#floor .deskTitle,#floor .deskTabs,#floor .ticker,#floor .deskFilters,#floor .botActions,#floor .rowbot{display:flex;align-items:center;justify-content:space-between}
 #floor .deskTitle{margin:22px 0 16px}
 #floor h1{font-size:clamp(35px,4vw,48px);margin:0}
 #floor h2{font-size:31px}
 .deskTabs{padding:4px;background:#131821;border-radius:10px;border:1px solid #29313d}
-.deskTabs button{font-weight:bold;font-size:15px;min-height:35px;color:#acb9cc;padding:5px 16px;border-radius:6px}
+.deskTabs button{font-weight:bold;font-size:15px;min-height:38px;color:#acb9cc;padding:5px 16px;border-radius:6px}
 .deskTabs button[aria-pressed=true]{color:#ffdc8c;background:#342b19;box-shadow:inset 0 0 0 1px #584522}
-.deskTop{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,26vw,355px);gap:16px;scroll-margin-top:12px}
+
 .spotpanel,#focusBot,.tableShell{background:linear-gradient(170deg,#121821,#0c1017);border:1px solid #293342;border-radius:16px;min-width:0}
-.spotpanel{padding:18px 22px 10px}
+.spotpanel{padding:13px 15px 5px}
 #floor .symbol{font-weight:bold;color:#d9e3f2;font-size:14px;letter-spacing:1.55px;text-transform:uppercase}
 #fresh{color:#ffcd62;background:#ffcf5615;padding:4px 9px;border-radius:6px;margin-left:6px;font-weight:bold;font-size:13px}
 #fresh.live,.plus,.Long{color:#53e6c6}#fresh.live{background:#45efd619}
 .minus,.Short{color:#ff998b}
-#spot{font-size:36px;font-weight:bold;letter-spacing:-.7px}#spotChange{font-size:15px;margin-left:7px}
-.marketAt{text-align:right;font-size:14px;color:#bac6d8}.marketAt a{display:block;color:#9daabf;margin-top:3px}
+#spot{font-size:30px;font-weight:bold;letter-spacing:-.7px}#spotChange{font-size:13px;margin-left:7px}
+.marketAt{text-align:right;font-size:12px;color:#bac6d8}.marketAt a{display:block;color:#9daabf;margin-top:3px}
 #focusBot{overflow:hidden;padding-bottom:14px;align-self:stretch}
 #floor .botImage{display:block;background-image:url(/art/roster.jpg);background-size:300% 200%;background-repeat:no-repeat;aspect-ratio:4/3;width:46px;flex-shrink:0;border-radius:7px}
 #floor .face1{background-position:50% 0}#floor .face2{background-position:100% 0}#floor .face3{background-position:0 100%}#floor .face4{background-position:50% 100%}#floor .face5{background-position:100% 100%}
-.botHero{height:173px;position:relative;overflow:hidden;padding:0 20px 14px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;border-bottom:1px solid #2d3440}
-#floor .botHero .botImage{position:absolute;z-index:-2;top:-8%;right:-8%;width:94%;border-radius:0}
+.botHero{height:128px;position:relative;overflow:hidden;padding:0 20px 14px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;border-bottom:1px solid #2d3440}
+#floor .botHero .botImage{position:absolute;z-index:-2;top:-32%;right:0;width:67%;border-radius:0}
 .botHero:after{content:'';position:absolute;inset:0;background:linear-gradient(10deg,#111720 4%,#0f141dda 24%,transparent 65%),linear-gradient(90deg,#121821 15%,transparent 76%);z-index:-1}
 #floor .botHero .symbol{font-size:11px;color:#ffca53;margin-bottom:auto;padding-top:16px}
 #floor .botHero h2{font-size:clamp(27px,2.6vw,36px);text-shadow:0 2px 6px #000}
 .botHero p{font-size:14px;color:#cfdaeb}
-.botStats{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;padding:14px 20px;font-size:13px;color:#a5b2c5}
+.botStats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 20px;font-size:13px;color:#a5b2c5}
 .botStats b{display:block;font-size:19px}.botStats b:not(.plus,.minus,.Long,.Short){color:#ebf0fb}
 #floor .botActions,#focusBot>button,#focusBot details,#focusBot>small{margin:0 20px;font-size:15px}
 #floor .botActions a,#floor #moreDesk,#floor td a,#floor details a,#resetFind{color:#ffce66}
@@ -75,9 +75,9 @@
 #focusBot>small{display:block;font-size:13px;color:#adbbcf;margin-top:5px}
 #focusBot ol{padding:0;max-height:160px;overflow:auto;list-style:none}#focusBot li{padding:9px 0;border-top:1px solid #2d3440;font-size:14px}
 #focusBot li small{display:block;color:#c1cada}#focusBot li b{float:right}
-#floor .tickerNote{font-size:15px;color:#aab8ca;gap:16px;margin:12px 0 24px}
+
 #moreDesk{flex-shrink:0}
-#floor .watchTop{gap:12px;flex-wrap:wrap;margin-bottom:14px}
+
 #totalBots{font:16px Body;color:#b1bed1;vertical-align:middle;border:1px solid #354153;border-radius:7px;padding:2px 7px}
 #watchCaption,.watch .muted{color:#a6b3c5;font-size:15px;margin-top:4px}
 #floor .deskFilters{gap:8px}
@@ -111,93 +111,124 @@
  .spotpanel{padding:12px 15px 4px}
  #spot{font-size:30px}
 }
-@media(max-width:820px){
- #floor nav a:nth-child(2),#floor nav a:nth-child(5),#floor nav a:nth-child(6),#floor nav a:nth-child(7){display:none}
- .deskTop{display:block}
- #floor .deskTitle{margin:16px 0 10px}
- #floor #focusBot{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:0}
- .botHero{height:113px;grid-row:span 2;padding:8px 12px;border:0}
- #floor .botHero h2{font-size:22px}
- #floor .botHero p{font-size:12px}
- #floor .botHero .symbol{padding-top:0;font-size:10px}
- #floor .botStats{font-size:12px;padding:7px 8px;gap:6px 12px}
- #floor .botStats b{font-size:15px}
- #floor .botActions{margin:0 9px 6px;font-size:13px}
- #floor #focusBot>button,#floor #focusBot>details,#floor #focusBot>small{grid-column:span 2;margin:0;padding:9px 12px;width:100%;border-radius:0;border:none;border-top:1px solid #303947;font-size:14px}
- #floor .tickerNote{font-size:13px;margin:8px 0 18px}
-}
-@media(max-width:600px){
- #floor nav,#floor main{padding-inline:10px}
- #floor nav{font-size:14px;gap:13px;justify-content:space-between}
- #floor nav .logo{margin:0;gap:5px}
- #floor nav .logo img{width:23px;height:23px}
- #goPlay{margin:0;padding:8px 10px}
- #floor .deskTitle{margin:12px 0}
- #floor h1{font-size:clamp(23px,6.6vw,34px)}
- #floor h2{font-size:26px}
- .deskTabs button{font-size:13px;padding:4px 9px;min-height:31px}
- .deskTabs{padding:2px}
- .spotpanel{padding:11px 11px 4px}
- #floor .symbol{font-size:12px}
- #fresh{font-size:12px;padding:3px 6px;margin-left:1px}
- #spot{font-size:27px}
- #spotChange{font-size:12px;margin-left:2px}
- .marketAt{font-size:12px}
- #floor .deskFilters{width:100%;gap:5px}
- #floor .deskFilters>*{height:40px;padding:6px;font-size:14px}
- #floor #findBot{width:28%;font-size:16px}
- #deskSort{flex:1}
- #deskFilter{max-width:32%}
- #floor table{font-size:14px}
- #floor td,#floor th{padding:8px}
- #floor .rowbot{font-size:14px}
- #floor .rowbot small{font-size:11px}
- #floor .rowbot i{display:none}
- #floor td:nth-child(2),#floor th:nth-child(2){min-width:122px}
- #floor td:nth-child(4),#floor th:nth-child(4){display:none}
- #floor table tr{display:flex;align-items:stretch}
- #floor td,#floor th{display:flex;align-items:center;justify-content:flex-end;flex:none;width:85px}
- #floor td:first-child,#floor th:first-child{justify-content:center;width:27px}
- #floor td:nth-child(2),#floor th:nth-child(2){justify-content:flex-start;width:137px}
- #floor td:nth-child(6),#floor th:nth-child(6),#floor td:nth-child(7),#floor th:nth-child(7){order:1;width:74px}
- #floor td:nth-child(n+3):not(:nth-child(6),:nth-child(7)),#floor th:nth-child(n+3):not(:nth-child(6),:nth-child(7)){order:2}
- #floor td:nth-child(8),#floor th:nth-child(8){width:111px}
- #floor td:nth-child(11),#floor th:nth-child(11){width:109px}
-}
-@media(max-width:375px){
- #floor nav{gap:7px}#floor nav .logo img{display:none}
- #floor .deskTabs button{padding-inline:6px}
- #floor .botActions a:last-child{display:none}
- #floor #spotChange{display:block}
- #floor .botStats{gap:5px}
- #floor th:nth-child(6),#floor td:nth-child(6),#floor th:nth-child(7),#floor td:nth-child(7){width:67px}
-}
-@media(min-width:376px) and (max-width:470px){#floor .botActions{gap:4px;font-size:12px;white-space:nowrap}#floor .botHero h2{font-size:20px}}
-@media(max-width:600px){#floor #findBot{font-size:15px}#floor #findBot::placeholder{font-size:13px}}
-.seasonBar{display:flex;align-items:center;gap:12px;background:linear-gradient(100deg,#221d14,#10151d 74%);border:1px solid #443925;border-radius:10px;padding:10px 16px;margin-bottom:14px;font-size:16px}
+.deskTitle p{margin-top:5px;color:#b9c5d5;font-size:16px}
+#floor .deskTitle .moreEA{margin-left:10px;padding-left:13px;border-left:1px solid #444d5c}
+.tryMidas{display:flex;align-items:center;gap:13px;padding:5px 16px 5px 6px;border-radius:12px;background:linear-gradient(100deg,#191710,#352814);border:1px solid #83642a;color:#ffda8c;font-weight:bold}
+.tryMidas span{font-size:20px}
+#floor .tryMidas .botImage{width:53px}
+.periodRow,.researchGrid,.watchHead,.seasonBar{display:flex;align-items:center;gap:18px}
+.periodRow{margin-bottom:20px}
+.seasonBar{flex:auto;gap:10px;background:linear-gradient(100deg,#221d14,#10151d 74%);border:1px solid #443925;border-radius:10px;padding:0 16px;font-size:16px;min-height:48px}
 #seasonTitle{letter-spacing:1px;font-size:12px;text-transform:uppercase;font-weight:bold;color:#ffca53}
 .seasonBar b{margin-left:auto;color:var(--gold)}
 #seasonGain{font-weight:bold}
-.awaiting{padding:24px;color:var(--muted)}
-.awaiting a{color:var(--gold)}
-#dailyQuote{display:block;color:#a6b3c5;font-size:inherit;margin-top:3px}
-#floor .deskTabs button{min-height:37px}
-@media(max-width:930px){
+.researchGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(355px,32vw,440px);align-items:start}
+.watch,.deskTop{min-width:0}
+.watchHead{justify-content:space-between}
+#floor .watchHead h2{margin:0;white-space:nowrap}
+#waitingDesk{font-size:15px;color:#cbd4df;margin:5px 0}
+#moreDesk{font-size:15px}
+#waitingDesk button,#backRanks,.awaiting a,#emptyPeriod a{color:var(--gold)}
+#floor .deskFilters{display:grid;grid-template-columns:1.55fr 1fr 1fr auto;margin:13px 0 11px}
+#floor #findBot{width:100%}
+.tableShell{max-height:540px;scroll-padding-top:42px;scroll-padding-left:245px}
+#floor table,#floor thead,#floor tbody{display:block;width:max-content;min-width:100%}
+#floor thead{position:sticky;top:0;z-index:3;background:#171e29}
+#floor tr{display:flex}
+#floor th,#floor td{display:flex;align-items:center;justify-content:flex-end;flex:none;width:89px;padding:8px;order:9}
+#floor tr>:first-child{order:0;width:36px}
+#floor tr>:nth-child(2){order:1;width:245px;justify-content:flex-start}
+#floor th:nth-child(2){background:#171e29;padding-left:33px}
+#floor tr>:nth-child(6){order:2;width:84px}
+#floor tr>:nth-child(7){order:3;width:80px}
+#floor tr>:nth-child(4){order:4;width:114px}
+#floor tr>:nth-child(9){order:5;width:65px}
+#floor tr>:nth-child(10){order:6;width:78px}
+#floor tr>:last-child{order:7;width:88px}
+#floor tr>:nth-child(8){width:117px}
+#floor tr>:nth-child(12){width:145px}
+#floor .rowbot .rowRank{width:17px;text-align:center;font-weight:bold;color:#dbc598}
+#deskRows .picked td:nth-child(2){box-shadow:inset 3px 0 var(--gold)}
+#floor #sortNote,#deskStatus{font-size:14px;color:#adbbce;margin-top:8px}
+#floor .botActions .testSettings{font-weight:bold;padding:9px 13px;border-radius:8px;background:linear-gradient(110deg,#ffdf82,#ffbb3c);color:#171208}
+#focusBot{scroll-margin-top:12px}
+#floor #goldChart{height:226px}
+#dailyQuote{display:block;font-size:inherit;color:#b3c1d5}
+.spotpanel{margin-top:13px}
+#backRanks{display:none}
+.awaiting,#emptyPeriod{padding:18px;color:#b6c2d5}
+@media(max-width:1150px){
  #floor .deskTabs button{padding-inline:10px}
- #floor .deskTitle{gap:9px;flex-wrap:wrap}
+ .seasonBar{gap:8px;font-size:14px;padding-inline:10px}
+ #floor tr>:nth-child(2){width:223px}
+ #floor .rowbot{font-size:15px;gap:7px}
 }
-@media(max-width:740px){
- #floor .deskTitle{margin-block:12px}
- #floor .deskTabs{width:100%}
- #floor .deskTabs button{padding-inline:5px;flex:auto;font-size:14px}
- .seasonBar{gap:5px 9px;display:grid;grid-template-columns:1fr auto;font-size:14px;padding:8px 11px;margin-bottom:10px}
+@media(max-width:930px){
+ .researchGrid{grid-template-columns:minmax(0,1fr)}
+ #floor nav .current,#floor nav a:nth-child(5),#floor nav a:nth-child(6),#floor nav a:nth-child(7){display:none}
+ .tableShell{max-height:clamp(282px,44vh,410px);scroll-padding-left:191px}
+ #backRanks{display:block;margin:auto;min-height:44px}
+ .periodRow{display:grid;grid-template-columns:1fr;gap:8px}
+ .deskTabs button{flex:auto}
+ #floor .deskTitle{margin-block:16px;gap:12px}
+ #floor .deskTitle .moreEA{margin:3px 0 0;padding:0;display:block;border:none}
+ .botHero{height:125px}
+ #floor .botHero .botImage{width:250px;top:-18%}
+ .botStats{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:700px){
+ #floor nav,#floor main{padding-inline:12px}
+ #floor nav{font-size:14px;gap:10px;justify-content:space-between}
+ #floor nav .logo{margin:0;gap:4px}
+ #floor nav .logo img{width:23px;height:23px}
+ #goPlay{margin:0;padding:8px}
+ #floor .deskTitle{display:grid;grid-template-columns:1fr;margin:15px 0 12px;gap:10px}
+ #floor h1{font-size:clamp(23px,6.65vw,38px)}
+ .deskTitle p{font-size:14px}
+ #floor .deskTitle .moreEA{font-size:14px}
+ .tryMidas{font-size:15px;width:100%;padding:3px 14px 3px 4px;gap:10px}
+ .tryMidas span{margin-left:auto}
+ #floor .tryMidas .botImage{width:44px}
+ #floor .deskTabs{padding:2px}
+ #floor .deskTabs button{padding-inline:3px;font-size:14px}
+ .periodRow{gap:7px;margin-bottom:14px}
+ .seasonBar{display:grid;grid-template-columns:1fr auto;gap:3px 6px;font-size:14px;padding:7px 10px}
  #seasonTitle{grid-column:1;grid-row:1;font-size:11px}
  .seasonBar b{grid-column:2;grid-row:1;font-size:12px}
  #seasonGain{justify-self:end}
+ #floor .watchHead h2{font-size:24px}
+ #floor #totalBots{font-size:13px;padding:1px 5px}
+ .watchHead{gap:3px}
+ #floor #moreDesk,#watchCaption,#waitingDesk,#floor #sortNote{font-size:13px}
+ #floor .deskFilters{gap:4px;grid-template-columns:1.05fr 1fr 1fr auto;margin:9px 0}
+ #floor .deskFilters>*{padding:4px;font-size:14px;height:39px}
+ #floor .deskFilters .sortDir{width:35px}
+ #floor #findBot{font-size:16px}
+ #floor #findBot::placeholder{font-size:13px}
+ #floor th,#floor td{padding:7px 6px;font-size:14px}
+ #floor th{font-size:12px}
+ #floor tr>:first-child{width:31px}
+ #floor tr>:nth-child(2){width:191px}
+ #floor tr>:nth-child(6),#floor tr>:nth-child(7){width:68px}
+ #floor .rowbot{font-size:14px;gap:6px}
+ #floor .rowbot i{width:36px}
+ #floor .rowbot small{font-size:11px}
+ #floor .rowbot .rowRank{width:13px}
+ #floor th:nth-child(2){padding-left:25px}
+ #floor .botActions{margin:0 12px;font-size:14px}
+ #floor .botActions .testSettings{padding:9px}
+ .botStats{grid-template-columns:1fr 1fr}
+ #floor #spotChange{display:block;margin:0}
 }
-@media(max-width:420px){
- #floor .deskTabs button{padding-inline:3px;font-size:13px}
- #floor .ticker{gap:3px}
- .marketAt{font-size:11px}
- #floor #spotChange{display:block}
+@media(max-width:385px){
+ #floor nav{gap:6px}
+ #floor nav .logo img,#floor .rowbot i{display:none}
+ #floor .deskTabs button{font-size:13px}
+ .tableShell{scroll-padding-left:143px}
+ #floor tr>:nth-child(2){width:143px}
+ #floor tr>:nth-child(6),#floor tr>:nth-child(7){width:58px}
+ #floor td{font-size:13px}
+ #floor .deskFilters>*{font-size:13px}
+ #floor .botActions{font-size:13px}
+ #floor .watchHead h2{font-size:22px}
 }
