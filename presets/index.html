@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Gold trading presets and EA listings · GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script>
-<meta name="description" content="Search XAUUSD presets by name, settings and starting balance. Replay historical simulations or find MT4 and MT5 advisors in the GoldBots directory.">
+<title>Gold advisors and historical replays · GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script>
+<meta name="description" content="Find a gold EA by name, ID or product link. Check MT4 and MT5 evidence or explore separate historical simulations.">
 <link rel="canonical" href="https://goldbots.online/presets/">
 <link rel="icon" href="/mark.svg">
 <meta property="og:url" content="https://goldbots.online/presets/">
-<meta property="og:title" content="Gold trading presets and EA listings · GoldBots">
+<meta property="og:title" content="Gold advisors and historical replays · GoldBots">
 <meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/presets.css">
@@ -19,27 +19,40 @@
 <main>
 <div class="pc-hero">
 <p class="label"><i></i>XAUUSD <span aria-hidden="true">/</span> Library <span id="pcDate"></span></p>
-<h1>Gold <em>presets</em> <span>and EA listings</span></h1>
+<h1>Gold <em>advisors</em></h1>
 <div id="pcSearch" role="search" hidden>
-<label for="pcQuery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span class="pc-sr">Search presets and listings</span></label>
-<input type="search" id="pcQuery" autocomplete="off" spellcheck="false" maxlength="120" placeholder="Name, setting or #ID">
+<label for="pcQuery"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><span class="pc-sr">Find an advisor, product URL or replay setting</span></label>
+<input type="search" id="pcQuery" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Name, #ID or URL">
 <button id="pcReset" type="button" aria-label="Reset search and filters">Reset</button>
 </div>
 </div>
-<noscript><p>Browse 2,130 historical simulation presets in four series below. The <a href="/experts/">EA directory</a> indexes 3,258 listings. Enable JavaScript to search and filter them here.</p></noscript>
+<noscript><p>Browse <a href="/experts/mt5/">MT5</a> and <a href="/experts/mt4/">MT4</a> advisors or <a href="/tier-list/">see the rankings</a>. Historical simulations appear below.</p></noscript>
 <div id="pcBrowser" hidden>
 <div class="pc-tools" id="pcScope">
-<label>Availability<select id="pcPlatform" autocomplete="off"><option value="">All formats</option><option value="MT5">MT5 listings</option><option value="MT4">MT4 listings</option><option value="browser">Browser only</option></select></label>
-<label>Test evidence<select id="pcProof" autocomplete="off"><option value="">All evidence</option><option value="history">Backtest fills</option><option value="empty">No fills</option><option value="untested">Without a verified report</option></select></label>
-<p><a href="/tier-list/">All EA rankings →</a> Check the tested version and account before comparing returns.</p>
+<label>Platform<select id="pcPlatform" autocomplete="off"><option value="">All formats</option><option value="MT5">MT5 listings</option><option value="MT4">MT4 listings</option><option value="browser">Browser only</option></select></label>
+<label>Test result<select id="pcProof" data-reports='[[11,0],[2423,0],[946,0],[2404,90],[2205,0],[1567,0],[7,0],[2327,null],[1578,0],[10,17205],[4,0],[1088,14],[817,149],[1767,118],[1163,0],[2406,39],[2478,142],[1156,382],[2405,170],[1985,0],[894,null],[12,80],[2,17],[33,121],[667,3875],[492,1967],[1,0],[1286,0],[6,0],[101,235],[312,61],[355,0],[369,0],[478,5071],[496,0],[497,0],[623,0],[772,78],[777,943],[900,181],[1039,8],[1146,0],[1148,14],[1174,1],[1176,0],[1191,0],[1192,0],[1193,0],[1195,0],[1197,45],[1199,0],[1208,80],[1243,0],[1244,79],[1303,38],[1319,0],[1354,0],[1355,0],[1356,0],[1361,0],[1377,0],[1404,160],[1455,0],[1468,83],[1514,130],[1647,5],[1702,45],[1741,1016],[1905,0],[2196,65],[2201,19],[2359,3761],[2428,0],[2431,0],[2445,0],[2451,8],[2452,6],[2453,6],[2454,22],[2455,0],[2460,7],[2476,808],[2490,38],[2509,2635]]' autocomplete="off"><option value="">All results</option><option value="active">Dec trades</option><option value="noDec">Dec no trades</option><option value="history">Past trades</option><option value="empty">Past no fills</option><option value="untested">Unverified</option></select></label>
+<p><a href="/tier-list/">EA rankings →</a><a id="pcOpenDirectory" href="/experts/">Full directory →</a></p>
 </div>
 <div class="pc-tabs" role="group" aria-label="Show results">
 <button type="button" data-view="all" aria-pressed="true">All</button>
-<button type="button" data-view="replays" aria-pressed="false"><b id="pcTotal">—</b> <span id="pcReplayLabel">Replays</span></button>
 <button type="button" data-view="listings" aria-pressed="false"><b id="pcListed">—</b> <span id="pcListingLabel">Listings</span></button>
+<button type="button" data-view="replays" aria-pressed="false"><b id="pcTotal">—</b> <span id="pcReplayLabel">Replays</span></button>
 </div>
 <div class="pc-sr" id="pcLive" role="status" aria-atomic="true"></div>
 <div id="pcConflict" class="pc-empty" hidden></div>
+<section id="pcDirectory" aria-labelledby="pcListingTitle">
+<div class="pc-sr"><h2 id="pcListingTitle">EA listings</h2><span id="pcListingCount"></span></div>
+<details id="pcSources">
+<summary>Source filters</summary>
+<p id="pcRecords"></p>
+<p><span id="pcAdvice"></span> <a href="/trade-history/">Check your trades</a></p>
+<div class="pc-tools pc-listTools">
+<label>Source type<select id="pcKind" autocomplete="off"><option value="">All sources</option><option value="Code">Source code</option><option value="CodeBase">CodeBase</option><option value="Free">Free Market</option><option value="Paid">Paid Market</option><option value="Publisher">Publisher</option></select></label>
+<label>Listing record<select id="pcEvidence" autocomplete="off"><option value="">Any record</option><option>Attachment listed</option><option>Card only</option><option>Demo listed</option><option>Pinned source</option><option>Product page</option></select></label>
+</div>
+</details>
+<div id="pcItems"></div>
+</section>
 <section id="pcReplays" aria-labelledby="pcReplayTitle">
 <div class="pc-title"><h2 id="pcReplayTitle">Historical replays</h2><span id="pcReplayCount"></span></div>
 <p>Compare within one series and starting balance. <span id="pcHourlyNote" hidden>For H1, match risk and lot step too. </span>Dates and drawdown methods differ. A dash means no data or no fills.</p>
@@ -60,16 +73,6 @@
 </div>
 <div id="pcGroups"></div>
 </section>
-<section id="pcDirectory" aria-labelledby="pcListingTitle">
-<div class="pc-title"><h2 id="pcListingTitle">EA listings</h2><span id="pcListingCount"></span></div>
-<p id="pcRecords"></p>
-<p><span id="pcAdvice"></span> <a id="pcOpenDirectory" href="/experts/">Open directory</a> · <a href="/trade-history/">Check your trades</a></p>
-<div class="pc-tools pc-listTools">
-<label>Source type<select id="pcKind" autocomplete="off"><option value="">All sources</option><option value="Code">Source code</option><option value="CodeBase">CodeBase</option><option value="Free">Free Market</option><option value="Paid">Paid Market</option><option value="Publisher">Publisher</option></select></label>
-<label>Listing record<select id="pcEvidence" autocomplete="off"><option value="">Any record</option><option>Attachment listed</option><option>Card only</option><option>Demo listed</option><option>Pinned source</option><option>Product page</option></select></label>
-</div>
-<div id="pcItems"></div>
-</section>
 </div>
 <section class="pc-guide" id="pcGuide" aria-labelledby="pcGuideTitle">
 <h2 id="pcGuideTitle">Explore the series</h2>
@@ -77,7 +80,7 @@
 <a href="/seasons/all-time/"><strong>Opening range ↗</strong>489 New York sessions. Half-hour observations with a fresh $1,000 budget each month.</a>
 <a href="/experts/mt5/aurum-orb-guard/"><strong>Aurum ORB Guard ↗</strong>2,067 settings · Recorded bid and ask ticks. Separate $1,000 and $10,000 simulations.</a>
 <a href="/experts/mt5/spectra/"><strong>Spectra ↗</strong>3 risk variants · XAUUSD gap reversals from January through November 2026 on the UTC clock.</a>
-<a href="/hourly/" id="pcHourlyGuide"><strong>Hourly strategies ↗</strong>30 settings · Five H1 models, three fixed risk budgets and two minimum lot sizes. January–November 2026 UTC.</a>
+<a href="/hourly/" id="pcHourlyGuide"><strong>Hourly strategies ↗</strong>Five H1 models, three fixed risk budgets and two minimum lot sizes. January–November 2026 UTC.</a>
 </div>
 <p>Historical simulations cannot establish live returns. <a href="/methodology/">Read the methodology</a></p>
 </section>

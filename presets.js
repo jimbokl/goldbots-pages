@@ -4,6 +4,52 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
   'use strict';
   if(document.getElementById('board')) return;
   const $ = id => document.getElementById('pc' + id);
+  // Compare keys in memory. Persist only a uniquely resolved catalog ID.
+function sourceKey(value) {
+  if (typeof value !== 'string' || value.length > 4096 || /[\\\0-\x1f\x7f]/.test(value)) return null;
+  const match = /^https:\/\/([\w.-]+)(\/[^?#]*)?(?:\?([^#]*))?(#.*)?$/i.exec(value.trim());
+  if (!match) return null;
+  let [, host, path = '', query, hash = ''] = match;
+  host = host.toLowerCase();
+  if (!'ea-bank.com eabuild.app fansdeltrading.com forexflexea.com forexstore.com gist.github.com github.com gitlab.com gogold.me goldcatalyst-ea.com goldscalpers.com goldtriengine.com hotmart.com jayucapitallabs.com trexa.id www.fxautomater.com www.gogojungle.co.jp www.happyforex.de www.metatraderkit.com www.mql5.com mql5.com www.wallstreet-forex.com xaurfor.com'.split(' ').includes(host)) return null;
+
+  // Decode one layer without turning data into path separators or dot segments.
+  if (/%2f/i.test(path)) return null;
+  try { path = decodeURIComponent(path); } catch { return null; }
+  if (/[\\?#\0-\x1f\x7f]|\/\/|\/\.{1,2}(\/|$)/.test(path)) return null;
+  path = path.replace(/\/$/, '');
+  // Prepend the actual delimiter so a second '?' stays part of the key.
+  const params = new URLSearchParams(query && '?' + query);
+  if (host === 'www.mql5.com' || host === 'mql5.com') {
+    if (params.has('id')) return null;
+    const m = /^\/(?:(?:en|ru|zh|es|pt|ja|de|ko|fr|it|tr)\/)?((?:market\/product|code)\/[1-9]\d*)$/.exec(path);
+    return m && m[1];
+  }
+
+  if (host === 'gist.github.com') {
+    if (!/^#file-[\w-]+$/.test(hash)) return null;
+    path += hash;
+  }
+  if (host === 'www.metatraderkit.com' && path === '/product.php') {
+    const ids = params.getAll('id');
+    if (ids.length !== 1 || !/^[1-9]\d*$/.test(ids[0]) || query.includes(';')) return null;
+    path += '?id=' + ids[0];
+    params.delete('id');
+  }
+  for (const key of params.keys())
+    if (!/^(utm(_\w+)?|source|ref|src|gclid|fbclid|campaign|tracking|raw|plain)$/i.test(key)) return null;
+  return host + path;
+}
+
+  const sourceIds = new Map();
+  function searchLink() {
+    const raw = controls.q.value.trim().normalize('NFKC');
+    if (!/\/\/|^[a-z][\w+.-]*:|(?:^|\s)[\w.-]+\.[a-z]{2,}[/?#]/i.test(raw)) return false;
+    const url = raw.replace(/^([\w.-]+\.[a-z]{2,}\/)/i,'https://$1');
+    const id = typeof sourceKey==='function' && sourceIds.get(sourceKey(url));
+    if (id) controls.q.value = '#'+id;
+    return !id;
+  }
   const families = {
     range: ['Opening range', '489 sessions · Daily drawdown'],
     aurum: ['Aurum ORB Guard', 'Recorded ticks · Source clock'],
@@ -18,6 +64,8 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
   const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s_./–—-]+/g,' ').trim();
   const controls = {q:$('Query'), family:$('Family'), deposit:$('Deposit'), risk:$('Risk'), step:$('Step'),
     outcome:$('Result'), sort:$('Sort'), platform:$('Platform'), kind:$('Kind'), evidence:$('Evidence'), proof:$('Proof')};
+  const reports = new Map(JSON.parse($('Proof').dataset.reports || '[]'));
+  const latest = () => ['active','noDec'].includes(controls.proof.value);
   const listingFilters = ['platform','kind','evidence'];
   const advice = {
     'Demo listed':'A demo offer was indexed. Check the version, restrictions and current terms.',
@@ -30,7 +78,7 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
   const kinds = new Map(Array.from($('Kind').options, o=>[o.value,o.text]));
   const tabs = document.querySelectorAll('.pc-tabs button');
   const pages = new Map();
-  let view = 'all', directory, loading = false;
+  let view = 'all', directory, loading = false, unmatchedLink = false;
 
   function add(parent, tag, text, cls) {
     const node = document.createElement(tag);
@@ -125,9 +173,15 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
       const data = await response.json();
       if (!Array.isArray(data) || !data.length) throw Error();
       directory = data.map(listing).sort((a,b)=>byName(a.name,b.name) || a.id-b.id);
+      sourceIds.clear();
+      if (typeof sourceKey==='function') data.forEach((row,i)=>{
+        const key = sourceKey(row[4]);
+        if (key) sourceIds.set(key,sourceIds.has(key) ? null : i+1);
+      });
     } catch { directory = null; }
     loading = false;
-    drawDirectory();
+    if (unmatchedLink) update(false);
+    else drawDirectory();
   }
 
   function compare(a,b) {
@@ -142,8 +196,8 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
   function scope() {
     const format = controls.platform.value, proof = controls.proof.value;
     return {
-      replays:(!format || format==='browser') && proof!=='untested',
-      listings:format!=='browser' && (!proof || proof==='untested' || (format!=='MT4' && !!window.GoldTestStatus))
+      replays:!latest() && (!format || format==='browser') && proof!=='untested',
+      listings:format!=='browser' && (!proof || proof==='untested' || (format!=='MT4' && (latest() ? reports.size>0 : !!window.GoldTestStatus)))
     };
   }
   function explain(allowed) {
@@ -154,13 +208,16 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
     const format = controls.platform.value;
     let message = 'No results in this view. The selected filters only apply to '+(replays?'replays.':'listings.');
     if (!replays && !listings) message = format==='browser' ?
-      'All browser presets here are historical simulations.' :
+      (latest()?'December reports are available for MT5 advisors.':'All browser presets here are historical simulations.') :
       'No '+format+' listing has a matched historical test here. A demo or source link supplies no trading evidence.';
     box.append(message+' ');
     const show = replays || listings ? (replays?'replays':'listings') :
-      format==='browser' ? 'browser replays' : 'untested '+format+' listings';
+      latest() ? 'MT5 advisors' : format==='browser' ? 'browser replays' : 'untested '+format+' listings';
     action(box,'Show '+show,()=>{
-      if (!replays && !listings) controls.proof.value = '';
+      if (!replays && !listings) {
+        if (latest()) controls.platform.value = 'MT5';
+        else controls.proof.value = '';
+      }
       view = 'all'; pages.clear(); update(true);
       controls.proof.focus();
     });
@@ -202,7 +259,11 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
     const item = add(list,'li',null,'pc-entry');
     const info = add(item,'div');
     add(info,'strong',r.name);
-    add(info,'small',[r.platform,kinds.get(r.kind),r.evidence,...(r.proof?[{history:'MT5 backtest',empty:'Tested · no trades',incomplete:'Incomplete test'}[r.proof]]:[]),'#'+r.id].join(' · '));
+    const n = ['history','empty'].includes(controls.proof.value) ? null : reports.get(r.id);
+    const test = n!=null ? (n ? number(n)+(n===1?' trade':' trades') : 'No trades')+' · Dec 1–24, 2026' :
+      {history:'March 2026 · With trades',empty:'March 2026 · No trades',incomplete:'Incomplete test'}[r.proof];
+    add(info,'small',[r.platform,kinds.get(r.kind),r.evidence,'#'+r.id].join(' · '));
+    if (test) add(info,'small',test,'pc-test');
     link(item,'Listing ↗',window.GoldEAPath?.(r.id)||'/experts/#id='+r.id,'Listing for '+r.name+' · '+r.platform+' #'+r.id);
     link(item,'Check trades','/trade-history/#ea='+r.id,'Check trades from your own history for '+r.name);
   }
@@ -288,7 +349,10 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
 
   function search() {
     const q = normalize(controls.q.value), words = q.split(' ');
+    if (unmatchedLink) return () => false;
     if (/^#\d+$/.test(q)) return row => row.id === +q.slice(1);
+    if (/^[1-9]\d*$/.test(q) && view!=='replays' && scope().listings && !controls.family.value)
+      return row => row.id === +q;
     // Token matching alone would find "0.01" inside "0.001", and "0.5%"
     // inside "0.25%". Compare these hourly inputs as exact numbers.
     const raw = controls.q.value;
@@ -315,6 +379,10 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
     // On a directory-only search, put the matches immediately below the counts.
     // Keep active replay controls reachable even when their selection is empty.
     const listingSearch = allowed.listings && view==='all' && controls.q.value.trim() && !found.length && !filters.length;
+    // A replay-specific fragment keeps its destination. A fresh visit starts with advisors.
+    const replayFirst = Boolean(exact || filters.length || [...pages.keys()].some(id=>id!=='listings'));
+    if (replayFirst && $('Directory').nextElementSibling===$('Replays')) $('Directory').before($('Replays'));
+    else if (!replayFirst && $('Replays').nextElementSibling===$('Directory')) $('Directory').after($('Replays'));
     $('Replays').hidden = view === 'listings' || !allowed.replays || Boolean(listingSearch);
     $('Toggle').textContent = 'Filters and sort' + (filters.length ? ' · '+filters.length+' active' : '');
     const series = new Set(found.map(r=>r.family)).size;
@@ -351,11 +419,17 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
       'A demo label records an offer. Pinned links identify code revisions. Check the version and license.';
     $('Records').textContent = $('ListingCount').textContent = '';
     $('ListingLabel').textContent = 'Listings';
+    const extra = ['kind','evidence'].filter(key=>controls[key].value);
+    $('Sources').querySelector('summary').textContent = 'Source filters'+(extra.length?' · '+extra.length:'');
+    if (extra.length && !extra.some(key=>document.activeElement===controls[key])) $('Sources').open = true;
     // The directory has different page sizes. Carry only its shared filters.
     const allowed = scope().listings, state = new URLSearchParams();
     if (allowed) {
       for (const key of ['q',...listingFilters]) if (controls[key].value) state.set(key,controls[key].value);
     }
+    if (latest() && allowed && !controls.evidence.value)
+      state.set('evidence',controls.proof.value==='active'?'active':'empty');
+    if (unmatchedLink) state.delete('q');
     $('OpenDirectory').href = '/experts/'+(state.size ? '#'+state : '');
     if (!allowed) {
       $('Listed').textContent = '0';
@@ -365,12 +439,25 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
       if (!loading) action(note,'Retry directory',load);
     } else {
       const find = search();
-      const items = directory.filter(r=>find(r) && (!controls.proof.value||
-        (controls.proof.value==='untested'?(!r.proof||r.proof==='incomplete'):r.proof===controls.proof.value)) && listingFilters.every(k=>!controls[k].value || controls[k].value===r[k]));
+      const evidence = r => {
+        switch (controls.proof.value) {
+          case 'active': return reports.get(r.id)>0;
+          case 'noDec': return reports.get(r.id)===0;
+          case 'untested': return !r.proof || r.proof==='incomplete';
+          case '': return true;
+          default: return r.proof===controls.proof.value;
+        }
+      };
+      const items = directory.filter(r=>find(r) && evidence(r) &&
+        listingFilters.every(k=>!controls[k].value || controls[k].value===r[k]));
+      if (!items.length && controls.q.value.trim() && !$('Replays').hidden && $('Total').textContent!=='0' &&
+          $('Directory').nextElementSibling===$('Replays')) $('Directory').before($('Replays'));
       $('Listed').textContent = number(items.length);
       $('ListingLabel').textContent = items.length===1 ? 'Listing' : 'Listings';
       $('ListingCount').textContent = number(items.length)+(items.length===1 ? ' listing' : ' listings');
-      if (!items.length) add($('Items'),'p','No matching listings. Try a name, #ID or another platform.', 'pc-empty');
+      if (!items.length) add($('Items'),'p',unmatchedLink ?
+        'This URL did not match a catalog entry. Search by product name or #ID.' :
+        'No matching listings. Try a name, #ID or another platform.', 'pc-empty');
       else if (!$('Directory').hidden) {
         const total = (type,label)=>{
           const n = items.filter(r=>r.evidence===type).length;
@@ -379,7 +466,8 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
         if (!controls.evidence.value) $('Records').textContent =
           total('Demo listed','demo offer')+' · '+total('Pinned source','pinned link')+' · '+
           total('Attachment listed','attachment')+' listed';
-        block($('Items'),'listings','EA directory',items,'Alphabetical · Open a profile to inspect evidence');
+        const period = latest() ? 'Dec 1–24, 2026' : ['history','empty'].includes(controls.proof.value) ? 'March 2026' : 'Advisor profiles';
+        block($('Items'),'listings',period,items,null);
       }
     }
     $('Live').textContent = !$('Conflict').hidden ? $('Conflict').textContent : [$('Replays').hidden ? '' : $('ReplayCount').textContent,
@@ -402,9 +490,11 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
   }
   function update(push) {
     syncHourly();
+    unmatchedLink = searchLink();
+    if (!unmatchedLink && controls.q.value.length>120) controls.q.value = controls.q.value.slice(0,120);
     const params = new URLSearchParams();
     if (view !== 'all') params.set('view',view);
-    for (const [key,el] of Object.entries(controls)) if (el.value !== initial[key]) params.set(key,el.value);
+    for (const [key,el] of Object.entries(controls)) if (el.value !== initial[key] && !(key==='q' && unmatchedLink)) params.set(key,el.value);
     for (const [key,page] of pages) if (page > 1) params.set(key,page);
     const path = location.pathname + (params.size ? '#'+params : '');
     if (path !== location.pathname+location.hash) history[push ? 'pushState' : 'replaceState'](null,'',path);
@@ -424,7 +514,10 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
       const page = params.get(id);
       if (/^[1-9]\d{0,5}$/.test(page)) pages.set(id,+page);
     }
-    draw();
+    const prior = controls.q.value;
+    unmatchedLink = searchLink();
+    if (unmatchedLink || controls.q.value!==prior || prior.length>120) update(false);
+    else draw();
   }
   for (const [key,el] of Object.entries(controls)) el[key === 'q' ? 'oninput' : 'onchange'] = ()=>{
     if (key==='platform' || key==='proof') {
@@ -442,6 +535,7 @@ window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"inc
   };
   $('Reset').onclick = ()=>{
     for (const [key,el] of Object.entries(controls)) el.value = initial[key];
+    $('Sources').open = false;
     view = 'all'; pages.clear(); update(true); controls.q.focus();
   };
   window.addEventListener('hashchange',restore);
