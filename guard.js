@@ -632,7 +632,10 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
   const mounted = new WeakMap();
   const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
   const money = cents => usd.format(cents / 100);
-  const percent = value => value.toLocaleString('en-US', {maximumFractionDigits: 2}) + '%';
+  const percent = value => {
+    const rounded = value.toLocaleString('en-US', {maximumFractionDigits: 2});
+    return value > 0 && rounded === '0' ? '<0.01%' : rounded + '%';
+  };
   const frequency = (hits, total) => {
     const pct = 100 * hits / total;
     if (hits && pct < 0.1) return '<0.1%';

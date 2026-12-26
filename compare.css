@@ -70,8 +70,9 @@
  #board .boardTop{gap:6px}
  #board .boardTop:has(#count) button{font-size:14px}
  #board #tools{display:block;margin:20px auto}
+ #board #loadMobile{width:100%;margin:4px 0 8px;color:#ffcf6b}
 }
-@media(min-width:551px){#board #tools{display:none}}
+@media(min-width:551px){#board :is(#tools,#loadMobile){display:none}}
 
 #board:has(#boardSample)>:not(:first-child,#boardSample,details){display:none}
 #boardSample{max-width:740px;margin:26px 0}

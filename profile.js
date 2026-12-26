@@ -1108,7 +1108,10 @@ return parseDeals;
   const mounted = new WeakMap();
   const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
   const money = cents => usd.format(cents / 100);
-  const percent = value => value.toLocaleString('en-US', {maximumFractionDigits: 2}) + '%';
+  const percent = value => {
+    const rounded = value.toLocaleString('en-US', {maximumFractionDigits: 2});
+    return value > 0 && rounded === '0' ? '<0.01%' : rounded + '%';
+  };
   const frequency = (hits, total) => {
     const pct = 100 * hits / total;
     if (hits && pct < 0.1) return '<0.1%';
@@ -1652,7 +1655,7 @@ function replay(){
   if(!(start>0&&cost>=0)){
     return invalidField(!(start>0)?'eaStart':'eaFee','Use a positive deposit and nonnegative cost with at most two decimal places.');
   }
-  let balance=start,peak=start,dd=0n,wins=0,extras=0;
+  let balance=start,peak=start,dd=0n,declined=false,wins=0,extras=0;
   const points=[{time:'Start',cash:start}];
   worst=1;
   for(const r of rows){
@@ -1667,13 +1670,15 @@ function replay(){
     // even at exact boundaries like $10.15 below a $1,000 high.
     const top=BigInt(peak);
     const decline=((top-BigInt(balance))*20000n+top)/(2n*top);
+    if(balance<peak)declined=true;
     if(decline>dd)dd=decline;
     if(net>0)wins++;
     points.push({time:iso(r.closed),cash:balance,net,extra,side:r.side,lots:r.lots});
     if(net<points[worst].net)worst=points.length-1;
   }
   $('eaStatus').textContent='Local file · unverified EA identity · source clock · '+rows.length+' closed positions. Clear removes the file from this view.';
-  show(points,[['Full net',usd(balance-start)],['Closed DD',(dd/100n)+'.'+String(dd%100n).padStart(2,'0')+'%'],['Winners',wins+' / '+rows.length],['Extra costs',usd(extras)]]);
+  const depth=declined&&dd===0n?'<0.01%':(dd/100n)+'.'+String(dd%100n).padStart(2,'0')+'%';
+  show(points,[['Full net',usd(balance-start)],['Closed DD',depth],['Winners',wins+' / '+rows.length],['Extra costs',usd(extras)]]);
   disposeCost=EACosts.mount($('eaCostsReview'),rows,start,cost);
   const adjusted=rows.map((r,i)=>({closed:r.closed,netCents:points[i+1].net}));
   disposeMonths=EAMonthly.mount($('eaCalendar'),adjusted,start,n=>{

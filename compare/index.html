@@ -20,6 +20,7 @@
 <small>Enable JavaScript for filters and side-by-side comparisons.</small></section>
 <div class="boardTop secondary"><a href="/tier-list/">30 range presets</a><a href="/experts/">EA directory</a><a href="/trade-history/">Inspect a statement</a>
 <button id="load">Open MT5 benchmark pack</button><input id="pack" type="file" accept=".json" hidden></div>
+<button id="loadMobile">Open MT5 benchmark pack</button>
 <p role="status" id="fileStatus"></p>
 <div class="filters">
 <label>Compare<select id="series"><option value="directory">All 3,258 listings</option><option value="signals">Linked accounts</option><option value="rated">Market ratings</option><option value="reference">Return · 37 reference setups</option><option value="all">All 2,130 setups</option><option value="range">Opening range</option><option value="hourly">Hourly bots</option><option value="spectra">Spectra 1.24</option><option value="aurum">Aurum ORB Guard</option><option value="sources">Source available</option></select></label>
@@ -37,7 +38,7 @@
 <section id="pairView" hidden aria-label="Compare two" tabindex="-1"></section>
 <div id="list"></div>
 <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
-<div id="tools"><button id="loadMobile">Open MT5 benchmark pack</button><p><a href="/hourly/martingale/">Try a multiplier ↗</a></p></div>
+<div id="tools"><p><a href="/hourly/martingale/">Try a multiplier ↗</a></p></div>
 <details><summary>Which results are comparable?</summary>
 <p>The comparison sorts simple net return on the starting deposit. Different dates, risk limits, sizing, fees and drawdown methods can change the order. The range simulations sum monthly results after resets. Hourly, Aurum and Spectra use separate account rules. Use one series with matching conditions for a closer comparison. Repeated settings share signals. An empty test cannot rank.</p>
 <p>The optional local benchmark file is the GoldBots research export. It is read only in this tab. Changing a recorded input selects a saved test. The browser never launches an advisor. A source link does not establish licensing, file safety or trading results. <a href="/methodology/">Methodology →</a></p></details>
