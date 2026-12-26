@@ -218,3 +218,23 @@ body{font-variant-numeric:tabular-nums}
 @media (max-width: 480px) {
   #listing-evidence .evidence-row > div:last-child { grid-template-columns: 1fr }
 }
+
+.gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
+.gbPortrait.art0{background-position:0.000% 0.00%}
+.gbPortrait.art1{background-position:33.333% 0.00%}
+.gbPortrait.art2{background-position:66.667% 0.00%}
+.gbPortrait.art3{background-position:100.000% 0.00%}
+.gbPortrait.art4{background-position:0.000% 32.60%}
+.gbPortrait.art5{background-position:33.333% 32.60%}
+.gbPortrait.art6{background-position:66.667% 32.60%}
+.gbPortrait.art7{background-position:100.000% 32.60%}
+.gbPortrait.art8{background-position:0.000% 65.20%}
+.gbPortrait.art9{background-position:33.333% 65.20%}
+.gbPortrait.art10{background-position:66.667% 65.20%}
+.gbPortrait.art11{background-position:100.000% 65.20%}
+.gbPortrait.art12{background-position:0.000% 97.80%}
+.gbPortrait.art13{background-position:33.333% 97.80%}
+.gbPortrait.art14{background-position:66.667% 97.80%}
+.gbPortrait.art15{background-position:100.000% 97.80%}
+
+.listing .symbol{position:relative;overflow:hidden}.listing .symbol img,.listing .symbol .gbPortrait{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}

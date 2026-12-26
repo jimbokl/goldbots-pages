@@ -461,3 +461,68 @@ header nav a:not(.logo){white-space:nowrap;justify-content:center}
   .hMonths .hm-layout { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 22px; }
   .hMonths .hm-panel { padding: 0 0 0 22px; border-top: none; border-left: 1px solid #33475e; }
 }
+
+/* The dynamically mounted picker inherits a gold background from #hOpen.
+   Keep its gold and gray labels readable after the scope checkbox is ticked. */
+#hist #hOpen.hi-zone {background:#123043;border-color:#5e91a8}
+#hist #hOpen.hi-zone:hover, #hist [data-drag] #hOpen.hi-zone {background:#16394a;border-color:#68ecff}
+#hist #buyerReference {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:0 16px;
+  color:#c6d4e5;
+}
+#buyerReference a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-weight:bold;
+}
+#buyerRisk {
+  padding:20px 0;
+  border-bottom:1px solid #33475e;
+  overflow-wrap:anywhere;
+}
+#buyerRisk h3 {
+  margin:0;
+  color:var(--ink);
+  text-transform:none;
+  font:700 clamp(21px,3vw,26px)/1.2 Body,system-ui;
+}
+#hist #buyerRisk p {margin:10px 0}
+#buyerRisk .buyerFields, #buyerRisk dl {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));
+  gap:10px;
+  margin:16px 0;
+}
+#buyerRisk .buyerFields {max-width:510px}
+#buyerRisk label {display:grid;gap:6px;color:#dce8f7}
+#buyerRisk input {
+  width:100%;
+  min-height:44px;
+  padding:8px 12px;
+  font:16px Body,system-ui;
+  color:var(--ink);
+  background:#0b1521;
+  border:1px solid #688198;
+  border-radius:8px;
+}
+#buyerRisk input::placeholder {color:#b5c3d6}
+#buyerRisk input[aria-invalid=true] {border-color:#ff988c}
+#buyerRisk dl div {display:flex;flex-direction:column;justify-content:space-between;padding:12px;background:#0b1521;border-radius:10px}
+#buyerRisk dt {font-size:15px;color:#bbcee3}
+#buyerRisk dd {font-size:22px;font-weight:bold;margin:4px 0 0}
+#hist #buyerRisk [role=status] {color:var(--gold);font-weight:bold}
+#buyerRisk details {padding:0}
+#buyerRisk summary {min-height:44px;color:var(--cyan);padding:11px 0}
+@media (max-width:970px) {
+  #buyerRisk dl {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:500px) {
+  #buyerRisk dl {gap:8px}
+  #buyerRisk dl div {padding:10px}
+  #buyerRisk dt {font-size:14px}
+  #buyerRisk dd {font-size:18px}
+}

@@ -733,35 +733,11 @@ const GoldHome = (() => {
   const get=id=>document.getElementById(id);
   const scope=get('home'), toggle=get('homeToggle');
   if(!scope || !toggle) return {show(){},quote(){}};
-  const narrow=matchMedia('(max-width:780px)');
-  const menuOpen=()=>toggle.getAttribute('aria-expanded')==='true';
-  function menu(visible) {
-    toggle.setAttribute('aria-expanded',String(visible));
-    toggle.setAttribute('aria-label',visible?'Close navigation':'Open navigation');
-  }
   scope.classList.add('enhanced');
   get('marketLink').href='/#book=live&bot=midas';
   const midas=scope.querySelector('.midasSpot');
   midas.href='/bots/midas/#settings';
   midas.querySelector('.homeTask').firstChild.nodeValue='Test settings ';
-  menu(false);
-  toggle.hidden=false;
-  toggle.addEventListener('click',()=>menu(!menuOpen()));
-  document.addEventListener('click',e=>{
-    if(!menuOpen() || toggle.contains(e.target)) return;
-    if(!get('homeNav').contains(e.target) || e.target.closest('a')) menu(false);
-  });
-  document.addEventListener('focusin',e=>{
-    if(menuOpen() && !scope.querySelector('nav').contains(e.target)) menu(false);
-  });
-  document.addEventListener('keydown',e=>{
-    if(e.defaultPrevented || scope.hidden || !window.goldMarketHome || e.isComposing) return;
-    if(e.key==='Escape' && menuOpen()) {
-      menu(false);
-      toggle.focus();
-    }
-  });
-  narrow.addEventListener?.('change',()=>menu(false));
   const price=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
   const time=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',hour:'2-digit',
     minute:'2-digit',timeZone:'UTC'});
@@ -789,7 +765,7 @@ const GoldHome = (() => {
     line.setAttribute('d',path);
   }
   function show(desk){
-    menu(false);
+    toggle.setAttribute("aria-expanded","false");
     if(scope.hidden===desk) return;
     const hadFocus=(!desk?get('marketDesk'):scope).contains(document.activeElement);
     scope.hidden=desk;

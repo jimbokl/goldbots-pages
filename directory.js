@@ -1,7 +1,19 @@
+window.directoryProfiles=true;
 ;(() => {
  'use strict';
  const $=id=>document.getElementById(id);
  const size=24;
+ let images=[];
+ function portrait(box,i){
+   box.replaceChildren();
+   element(box,'span','gbPortrait art'+(i%16));
+   if(images[i-1]){
+     const image=element(box,'img','');
+     image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
+     image.onerror=()=>image.remove();
+     image.src=images[i-1];
+   }
+ }
  const num=n=>n.toLocaleString('en-US');
  const title=document.title;
  const hosts=new Set(('ea-bank.com eabuild.app fansdeltrading.com forexflexea.com forexstore.com gist.github.com github.com gitlab.com gogold.me goldcatalyst-ea.com goldscalpers.com goldtriengine.com hotmart.com jayucapitallabs.com trexa.id www.fxautomater.com www.gogojungle.co.jp www.happyforex.de www.metatraderkit.com www.mql5.com www.wallstreet-forex.com xaurfor.com').split(' '));
@@ -85,10 +97,15 @@
  function listing(b){
   const item=element($('results'),'div','listing');
   const row=element(item,'a','row');
-  row.href=idLink(b.id);
+  const from=state().split('#')[1];
+  row.href=window.directoryProfiles?'/experts/'+b.id+'/'+(from?'#from='+encodeURIComponent(from):''):idLink(b.id);
   row.title=b.name;
   const name=element(row,'span','identity');
   element(name,'i','symbol tone'+(b.id%8),monogram(b.name)).setAttribute('aria-hidden','true');
+  if(window.directoryProfiles){
+    name.firstChild.dataset.profile=b.id;
+    portrait(name.firstChild,b.id);
+  }
   const block=element(name,'span','name');
   element(block,'b','',b.name);
   element(block,'small','','#'+b.id+' · '+b.domain);
@@ -175,6 +192,9 @@
   $('directory').hidden=q.has('id');
   $('detail').hidden=!chosen;
   $('missing').hidden=!q.has('id')||!!chosen;
+  if(chosen&&window.directoryProfiles){
+    location.replace('/experts/'+chosen.id+'/');return;
+  }
   if(chosen){openItem(chosen);window.scrollTo(0,0)}
   if(q.has('id'))return;
   $('search').value=(q.get('q')||'').slice(0,120);
@@ -240,6 +260,13 @@
    layout(read(viewKey));
    readFavorites();
    $('status').hidden=true;route();
+   if(window.directoryProfiles&&!location.hash.startsWith('#id=')){
+     fetch('/profile-images.json',{credentials:'omit'}).then(r=>r.json()).then(data=>{
+       if(data.length!==items.length||data.some(u=>u&&!/^https:\/\/c\.mql5\.com\/\d+\/\d+\/[a-z0-9-]+\.png$/.test(u)))return;
+       images=data;
+       for(const box of $('results').querySelectorAll('[data-profile]'))portrait(box,Number(box.dataset.profile));
+     }).catch(()=>{});
+   }
   }catch{
    $('status').hidden=false;
    $('status').querySelector('p').textContent='The directory could not load. Check your connection and try again.';

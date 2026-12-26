@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090c12"><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — Find and Test Gold Trading Bots for Your Account</title>
+<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>GoldBots — Find and Test Gold Trading Bots for Your Account</title><script defer src="/navigation.js"></script>
 <meta name="description" content="Find a gold trading bot for your account. Search 3,258 MT4 and MT5 listings, replay XAUUSD strategies and check which trades fit your risk limit."><meta property="og:title" content="GoldBots — Find and Test Gold Trading Bots for Your Account">
 <meta property="og:description" content="Find a gold trading bot for your account. Search 3,258 MT4 and MT5 listings, replay XAUUSD strategies and check which trades fit your risk limit."><meta property="og:type" content="website">
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
@@ -10,11 +10,7 @@
 <link rel="preload" href="/art/BarlowSemiCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/style.css"><script defer src="/calendar.js"></script><script defer src="/playback.js"></script><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script><link rel="stylesheet" href="/playback.css"></head>
 <body data-mode="static">
-<div id="gameShell" hidden><header><nav>
-<a href="/" class="logo"><svg width="37" height="27" viewBox="0 0 58 40" aria-hidden="true"><path fill="#f3b12b" d="M1 1h16l16 16L55 39H39L25 25 12 39H0l19-20Z"/><path fill="#ffda67" d="m0 39 38-38h19L19 39H0Zm1-38h16l11 11-8 7Z"/></svg>GOLD<em>BOTS</em></a>
-<a id="arena" href="/?play">Arena</a><a class="tiers" href="/tier-list/">Tier list</a><a id="daily" href="/?daily">Daily battle</a>
-<button id="how">How to play</button><button class="outline" id="mine"><span>◈</span> My bots</button>
-</nav></header>
+<div id="gameShell" hidden><header class="gbBar" id="duelBar"><nav aria-label="Main"><a class="homeLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="duelToggle" aria-expanded="false" aria-controls="duelNav" hidden>Menu</button><div class="gbLinks" id="duelNav"><a href="/compare/">Rankings</a><a href="/presets/">Bot library</a><a href="/hourly/martingale/">Martingale</a><a href="/lab/">Account lab</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/research/">Research</a></div><a class="homeNavPlay" href="/?play">Play duel</a></nav></header><div class="gbLocal" role="navigation" aria-label="Page tools"><a id="arena" href="/?play">Arena</a><a class="tiers" href="/tier-list/">Range tiers</a><a id="daily" href="/?daily">Daily battle</a><button id="how">How to play</button><button class="outline" id="mine"><span>◈</span> My bots</button></div>
 <main><section id="recovery" role="status" hidden><p id="waitReason">Still loading your duel…</p>
 <button id="retry" hidden class="outline">Retry</button> <a id="webFallback" href="/" target="_blank" rel="noopener noreferrer" hidden>Open in browser ↗</a></section>
 <section id="intro"><div><p class="label"><i></i><span id="mode">XAU Battles · Practice</span> <b>/</b> 22 rounds</p>
@@ -69,18 +65,7 @@
 <div id="toast" role="status" hidden></div></div><div id="floor">
 <div id="home">
 <a class="homeSkip" href="#finder">Skip to bots</a>
-<header class="homeBar">
-<nav aria-label="Main">
-<a class="homeLogo" href="/" aria-label="GoldBots home"><img alt="" width="34" height="34" src="/mark.svg">Gold<span>Bots</span></a>
-<button id="homeToggle" type="button" aria-expanded="false" aria-controls="homeNav" hidden>
-<span>Menu</span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 7h16"/><path d="M2 13h16"/></svg></button>
-<div id="homeNav">
-<a href="/presets/">Bot library</a><a href="/tier-list/">Rankings</a>
-<a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/lab/">Account lab</a><a href="/research/">Research</a>
-</div>
-<a class="homeNavPlay" href="/?play"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l4 1 11 11-3 3L4 7zM14 19l5-5m-2 3 4 4M14.5 8.5 19 4l2-1-1 4-3 3m-8 9-5-5m2 3-4 4m7-7-3 3"/></svg>Play duel</a>
-</nav>
-</header>
+<header class="gbBar" id="homeBar"><nav aria-label="Main"><a class="homeLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="homeToggle" aria-expanded="false" aria-controls="homeNav" hidden>Menu</button><div class="gbLinks" id="homeNav"><a href="/compare/">Rankings</a><a href="/presets/">Bot library</a><a href="/hourly/martingale/">Martingale</a><a href="/lab/">Account lab</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/research/">Research</a></div><a class="homeNavPlay" href="/?play">Play duel</a></nav></header>
 <main id="homeMain">
 <section id="finder" tabindex="-1" aria-labelledby="finderTitle">
 <div class="homeArtwork" aria-hidden="true">
@@ -91,7 +76,7 @@
 <p>Replay historical trades and see which ones fit your risk limit.</p>
 <div id="goldSearchBox"><a href="/presets/">Browse gold trading bots →</a></div>
 <div class="homeBrowse">
-<a class="allPresets" href="/presets/">2,130 setups</a><span aria-hidden="true"></span><a href="/experts/">3,258 EA listings</a>
+<a class="allPresets" href="/compare/">Rank 3,258 listings</a><span aria-hidden="true"></span><a href="/compare/#all">Top returns ↗</a>
 </div>
 </div>
 <a id="marketLink" href="/seasons/all-time/">
@@ -138,11 +123,7 @@
 </div>
 
 <div id="marketDesk" hidden>
-<header><nav>
-<a href="/" class="logo"><img alt="" src="/mark.svg" width="32" height="32">GOLD<em>BOTS</em></a>
-<a class="current" href="/optimizer/">Optimizer</a><a href="/tier-list/">Tier list</a>
-<a class="browseEA" href="/experts/">EA directory</a><a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a>
-<a id="goPlay" href="/?play">Play duel ↗</a></nav></header>
+<header class="gbBar" id="deskBar"><nav aria-label="Main"><a class="homeLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="deskToggle" aria-expanded="false" aria-controls="deskNav" hidden>Menu</button><div class="gbLinks" id="deskNav"><a href="/compare/">Rankings</a><a href="/presets/">Bot library</a><a href="/hourly/martingale/">Martingale</a><a href="/lab/">Account lab</a><a href="/#book=live&amp;bot=midas" aria-current="page">Dashboard</a><a href="/research/">Research</a></div><a class="homeNavPlay" href="/?play">Play duel</a></nav></header><div class="gbLocal" role="navigation" aria-label="Page tools"><a class="current" href="/optimizer/">Optimizer</a><a href="/tier-list/">Range tiers</a><a class="browseEA" href="/experts/">EA directory</a><a href="/studio/">Studio</a><a href="/stress/">Stress test</a><a href="/gold-ea-mt5/">Cost lab</a><a id="goPlay" href="/?play">Play duel ↗</a></div>
 <main>
 <div class="deskTitle" id="marketTable" tabindex="-1">
 <div><h2>Gold bot <em>dashboard</em></h2>

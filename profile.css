@@ -1,0 +1,155 @@
+#profile {
+  --copy: #c2ccdb;
+  --gutter: clamp(16px, 4vw, 48px);
+  max-width: 1080px;
+  padding: 4px var(--gutter) 32px;
+  font: 16px/1.5 Body, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.profileBar, .profileActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.profileBar {justify-content: space-between; color: var(--copy); font-size: 15px}
+.profileBar :is(a, button), .profileActions :is(a, button), .profileChecks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: bold;
+}
+.profileBar :is(a, button):hover, .profileChecks a:hover {color: var(--gold)}
+.profileBar svg, .profileActions svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#copyStatus {text-align: right}
+#copyStatus, #manualCopy, #favoriteStatus {color: var(--gold); font-size: 15px}
+#manualCopy input {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--muted);
+  font: 16px Body, system-ui;
+}
+.profileIntro {
+  --size: clamp(76px, 20vw, 112px);
+  display: grid;
+  grid-template-columns: var(--size) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px 24px;
+}
+.profileArt {margin: 0; align-self: start}
+.profileArt div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 15%;
+  background: repeating-linear-gradient(118deg, transparent 0 11px, #ffffff0a 11px 12px),
+              linear-gradient(125deg, #67451c, #1d1b1a 72%);
+  box-shadow: inset 0 0 0 1px #ffcf6833;
+  color: #ffda80;
+  font: calc(var(--size) * .46)/1 Race, Impact, sans-serif;
+}
+.profileArt img, :where(.profileArt) .gbPortrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:where(.profileArt .gbPortrait) {background-size: cover}
+.profileArt img {object-fit: contain; opacity: 0}
+.profileArt img.loaded {opacity: 1; background: var(--panel)}
+.profileArt figcaption {text-align: center; margin-top: 6px; font-size: 13px; color: var(--muted)}
+.profileArt:has(.gbPortrait) figcaption span:first-child,
+.profileArt:not(:has(.gbPortrait)) figcaption span:last-child {display: none}
+@media (scripting: none) {
+  .profileArt img {opacity: 1}
+  .profileArt:has(img) figcaption {display: none}
+}
+#identity {color: var(--gold); font-size: 14px; font-weight: bold}
+#name, .profileChecks h2 {
+  margin: 8px 0 0;
+  font: bold clamp(26px, 5vw, 48px)/1.08 Body, system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.profileIntro > :is(.profileTags, .profileSummary, .profileActions, #favoriteStatus) {grid-column: 1 / -1}
+.profileTags {display: flex; flex-wrap: wrap; gap: 6px}
+.profileTags:empty, #favoriteStatus:empty {display: none}
+.profileTags span {
+  color: #c0dcfd;
+  background: #182436;
+  border: 1px solid #2b415a;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 14px;
+}
+.profileSummary {max-width: 68ch; color: var(--copy)}
+.profileActions :is(a, button) {padding: 8px 12px; border-radius: 9px; min-height: 46px; flex: auto}
+#official {background: var(--gold); color: #171107}
+#detailFavorite {border: 1px solid #4d596b}
+#detailFavorite:is(:hover, [aria-pressed=true]) {border-color: var(--gold); color: var(--gold)}
+#detailFavorite[aria-pressed=true] svg {fill: currentColor}
+.profileChecks {
+  display: grid;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px;
+  color: var(--copy);
+}
+.profileChecks h2 {margin: 0; font-size: 22px; color: var(--ink); letter-spacing: -.015em}
+.profileChecks p {margin-top: 12px}
+.profileChecks a {margin-top: 8px; color: var(--cyan)}
+.profileChecks section + section {margin-top: 20px; border-top: 1px solid var(--line); padding-top: 20px}
+#profile > .profileBar:last-child {margin-top: 12px}
+@media (min-width: 640px) {
+  #profile {padding-top: 16px; font-size: 17px}
+  .profileBar, #identity {font-size: 16px}
+  .profileIntro {--size: 144px; padding-block: 32px 40px; column-gap: 32px}
+  .profileArt {grid-row: 1 / span 5}
+  .profileIntro > :is(.profileTags, .profileSummary, .profileActions, #favoriteStatus) {grid-column: 2}
+  .profileSummary {font-size: 18px}
+  .profileActions :is(a, button) {flex: none; padding-inline: 20px}
+  .profileChecks {grid-template-columns: 1fr 1fr; padding: 28px; gap: 24px}
+  .profileChecks section + section {margin-top: 0; border-top: none; padding: 0 0 0 24px; border-left: 1px solid var(--line)}
+}
+.gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
+.gbPortrait.art0{background-position:0.000% 0.00%}
+.gbPortrait.art1{background-position:33.333% 0.00%}
+.gbPortrait.art2{background-position:66.667% 0.00%}
+.gbPortrait.art3{background-position:100.000% 0.00%}
+.gbPortrait.art4{background-position:0.000% 32.60%}
+.gbPortrait.art5{background-position:33.333% 32.60%}
+.gbPortrait.art6{background-position:66.667% 32.60%}
+.gbPortrait.art7{background-position:100.000% 32.60%}
+.gbPortrait.art8{background-position:0.000% 65.20%}
+.gbPortrait.art9{background-position:33.333% 65.20%}
+.gbPortrait.art10{background-position:66.667% 65.20%}
+.gbPortrait.art11{background-position:100.000% 65.20%}
+.gbPortrait.art12{background-position:0.000% 97.80%}
+.gbPortrait.art13{background-position:33.333% 97.80%}
+.gbPortrait.art14{background-position:66.667% 97.80%}
+.gbPortrait.art15{background-position:100.000% 97.80%}
+#profile #listing-extra:not(:empty){border-radius:16px;border:1px solid #354354;background:#101824;padding:clamp(16px,3vw,26px);margin:18px 0}
+#profile #listing-extra h2{font:700 23px/1.3 Body,system-ui;text-transform:none;margin:0 0 12px}
+#profile #listing-extra p{margin:12px 0;line-height:1.55}
+#profile #listing-extra a{color:#ffcb5b;text-decoration:underline;text-underline-offset:4px;padding-block:6px;display:inline-block}
+#basket select{font:inherit;margin:4px 12px 4px 4px;padding:10px 24px;border:1px solid #66778d;border-radius:8px;min-height:44px;background:#1a293b;color:#fff}
+#lots{color:#77f2d3;font-size:18px}
+#profile .profileArt .gbPortrait{background-size:400% 406%}

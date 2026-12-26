@@ -234,3 +234,38 @@ body:has(.studio-grid, main.learn, #directory, #leaders, #stressReport) > header
 #listing-extra:empty{display:none}
 #listing-extra{margin:12px auto;font:16px/1.5 Body,system-ui;color:#bdcfe4}
 #listing-extra a{color:#80dff3;display:inline-flex;align-items:center;min-height:44px}
+
+/* Deliberately scope the common bar above legacy page-specific nav styles. */
+body header.gbBar[id] {position:relative;inset:auto;z-index:6;width:100%;height:auto;margin:0;padding:0;background:#0b0e14;color:#f7f9ff;border:0;border-bottom:1px solid #252b35;backdrop-filter:none}
+body header.gbBar[id] nav {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;margin:auto;padding:0 clamp(16px,4vw,48px);width:100%;max-width:1320px;height:auto;min-height:74px;gap:22px;font:16px/1.2 Body,system-ui;letter-spacing:normal;text-transform:none;flex-wrap:nowrap}
+body .gbBar[id] nav :is(a,button) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin:0;padding:0;color:#d4dbe6;text-decoration:none;white-space:nowrap;font:inherit;letter-spacing:normal;background:none;border:0;border-radius:6px;opacity:1;cursor:pointer}
+body .gbBar[id] nav .homeLogo {font:700 25px/1 Body,system-ui;color:white;letter-spacing:-.8px;gap:0}
+body .gbBar[id] .homeLogo img {display:block;width:31px;height:31px;margin-right:8px}
+body .gbBar[id] nav .homeLogo span,body .gbBar[id] nav a:is(:hover,[aria-current]),body .gbBar[id] nav button:hover {color:#ffca53}
+body .gbBar[id] nav :focus-visible,.gbLocal :focus-visible {outline:3px solid #66efff;outline-offset:2px}
+body .gbBar[id] nav .gbLinks {display:flex;align-items:center;gap:clamp(16px,2.4vw,38px);margin:0;order:0}
+body .gbBar[id] nav .homeNavPlay {padding:0 16px;font-weight:bold;color:white;border:1px solid #465162;border-radius:24px}
+body .gbBar[id] nav .gbToggle {display:none}
+body .gbLocal {display:flex;align-items:center;flex-wrap:wrap;gap:0 21px;max-width:1320px;padding:2px clamp(16px,4vw,48px);margin:auto;font:15px/1.2 Body,system-ui}
+body .gbLocal :is(a,button) {display:inline-flex;align-items:center;min-height:44px;color:#c0ccdf;margin:0}
+body .gbLocal a:hover {color:#ffca53}
+@media(max-width:930px) {
+ body header.gbBar[id] nav {min-height:62px;gap:10px;flex-wrap:wrap}
+ body .gbBar[id] nav .homeLogo {font-size:21px;margin-right:auto}
+ body .gbBar[id] .homeLogo img {width:26px;height:26px;margin-right:5px}
+ body .gbBar[id] nav .gbToggle:not([hidden]) {display:flex;order:3}
+ body .gbBar[id] nav .gbLinks {flex:1 0 100%;order:4;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-bottom:12px}
+ body .gbBar[id] nav .gbLinks a {background:#151c26}
+ body .gbBar[id] nav .gbToggle:not([hidden])[aria-expanded=false]+.gbLinks {display:none}
+ body .gbBar[id] nav .homeNavPlay {font-size:15px;padding:0 12px}
+ body .gbLocal {gap:0 14px;font-size:14px}
+}
+@media(max-width:370px) {
+ body header.gbBar[id] nav {padding:0 10px;gap:6px}
+ body .gbBar[id] nav .homeLogo {font-size:19px}
+ body .gbBar[id] nav .homeNavPlay {padding:0 9px}
+ body .gbBar[id] nav .gbLinks {font-size:15px}
+ body .gbLocal {padding-inline:10px}
+}
+
+body header.gbBar[id] nav .gbLinks a {display:inline-flex!important}

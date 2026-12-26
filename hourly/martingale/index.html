@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Gold Martingale calculator and drawdown test | GoldBots</title><script defer src="/navigation.js"></script>
+<meta name="description" content="Test 41 Martingale multipliers on five hourly gold strategies. Compare fixed lots, inspect losses and reopen the exact historical trade on a virtual account.">
+<link rel="canonical" href="https://goldbots.online/hourly/martingale/">
+<meta property="og:url" content="https://goldbots.online/hourly/martingale/">
+<meta property="og:title" content="How many losses could your gold bot take?">
+<meta property="og:description" content="Compare Martingale sizing against fixed lots and inspect the first close that depleted a virtual account.">
+<meta property="og:image" content="https://goldbots.online/art/roster.jpg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/recovery.css">
+<script defer src="/h1-books.js" integrity="sha256-wwuZLZQ3tiYctvAzukYeHqmbKyF0TgxnHpM49OZgs/A="></script>
+<script defer src="/recovery.js"></script>
+</head>
+<body class="rc">
+<header class="gbBar" id="siteBar"><nav aria-label="Main"><a class="homeLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="siteToggle" aria-expanded="false" aria-controls="siteNav" hidden>Menu</button><div class="gbLinks" id="siteNav"><a href="/compare/">Rankings</a><a href="/presets/">Bot library</a><a href="/hourly/martingale/" aria-current="page">Martingale</a><a href="/lab/">Account lab</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/research/">Research</a></div><a class="homeNavPlay" href="/?play">Play duel</a></nav></header>
+<main>
+<div class="rcLine rcIntro">
+<div>
+<p class="rcKicker">XAUUSD &nbsp; / &nbsp; H1 &nbsp; / &nbsp; Jan – Nov 2026 UTC</p>
+<h1>Martingale <em>stress test</em></h1>
+<p>Replay historical losses with larger trades. Margin and open losses are excluded.</p>
+</div>
+<div class="rcLine rcActions" hidden id="rcActions">
+<button id="rcShare">Copy link</button><button id="rcSave">Save or reopen</button><button id="rcReset">Reset</button>
+</div></div>
+<p id="rcLoad">Preparing the historical test. If it does not load, <a href="/hourly/">view the hourly strategies</a>.</p>
+<p id="rcMessage" role="status"></p>
+<input id="rcManual" aria-label="Exact replay link" readonly hidden>
+<div id="rcTool" hidden>
+<div class="rcLayout">
+<section id="rcSettings" aria-label="Test settings">
+<label>Hourly strategy<select id="rcBot">
+<option value="bands">Band Reentry</option><option value="channel">Channel Breakout</option>
+<option value="ema">EMA Cross</option><option value="regime">Regime Switch</option><option value="rsi">RSI Recovery</option>
+</select></label>
+<div class="rcLine"><label for="rcMult">Loss multiplier</label><b id="rcFactor"></b></div>
+<input id="rcMult" type="range" min="10" max="50" step="1" value="30" aria-describedby="rcHint">
+<div id="rcQuick"><button data-mult="10">1×</button><button data-mult="20">2×</button><button data-mult="30">3×</button><button data-mult="40">4×</button><button data-mult="50">5×</button></div>
+<p id="rcHint">1× keeps size fixed. Use arrow keys for 0.1× steps.</p>
+<details id="rcConfig" open><summary>Account &amp; sizing</summary>
+<div class="rcFields">
+<label>Deposit · USD<input id="rcDeposit" type="text" inputmode="numeric" maxlength="12" value="1000"></label>
+<label>Base lot<input id="rcBase" type="text" inputmode="decimal" maxlength="12" value="0.001"></label>
+<label>Lot step<select id="rcStep"><option value="1">0.001</option><option value="10">0.010</option></select></label>
+<label>Loss levels<input id="rcLevels" type="text" inputmode="numeric" maxlength="12" value="6"></label>
+<label>Round-trip fee · USD per lot<input id="rcFee" type="text" inputmode="decimal" maxlength="12" value="7.00"></label>
+</div>
+<p id="rcError" role="alert"></p>
+</details>
+<p id="rcTerms"></p>
+</section>
+<div id="rcVisual">
+<div class="rcLine"><h2 id="rcTitle" tabindex="-1">Closed balance</h2><span id="rcPeriod"></span></div>
+<div id="rcStats" role="status"></div>
+<div class="rcLine rcKey"><span id="rcActive"></span><span id="rcFixed"></span></div>
+<svg id="rcChart" role="img" aria-label="Closed balances by trade number"></svg>
+<div class="rcLine rcJump"><strong id="rcOutcome"></strong><button id="rcJump"></button></div>
+<div class="rcSlider">
+<button id="rcPrev" aria-label="Previous close">←</button>
+<input id="rcTrade" aria-label="Select a close" type="range" min="1" value="1">
+<button id="rcNext" aria-label="Next close">→</button>
+<label><span>Close</span> <input id="rcIndex" aria-label="Close number" type="number" min="1" step="1" inputmode="numeric"></label>
+</div>
+<div id="rcTicket" aria-live="polite"></div>
+</div>
+</div>
+<div id="rcReview">
+<p class="rcNote">Historical simulation. A close at or below $0 ends the run. Open losses can be larger. No margin checks, broker liquidation or live trading.</p>
+<section class="rcBlock">
+<div class="rcLine"><h2>Drawdown by multiplier</h2><b id="rcCount"></b></div>
+<p>One account per setting. Select a bar to replay it. A cross marks a run that ran out of cash.</p>
+<svg id="rcSweep" role="img" aria-label="Maximum closed drawdown from 1 to 5 times"></svg>
+<div class="rcLine rcJump"><b id="rcCandidate"></b><button id="rcFail">Inspect first failure</button></div>
+<details id="rcGrid"><summary>Compare all 41 settings</summary><div class="rcScroll" role="region" aria-label="All multiplier results" tabindex="0">
+<table><thead><tr><th>Multiplier</th><th>Max drawdown</th><th>Net</th><th>Largest lot</th><th>Closes</th><th>Cash exhausted</th></tr></thead><tbody id="rcRows"></tbody></table>
+</div></details>
+</section>
+<section class="rcBlock"><h2>Does the result hold up later?</h2>
+<p>Choose a period to rerun the test. Both shorter windows start fresh, with a three-day gap for earlier positions to close. All dates are historical.</p>
+<div id="rcWindows"></div>
+</section>
+<section class="rcBlock">
+<h2>Trade ledger</h2>
+<p id="rcTotals"></p>
+<details id="rcBook"><summary>Inspect every close · UTC</summary>
+<div class="rcScroll" role="region" aria-label="Closed trades in order" tabindex="0"><table>
+<thead><tr><th>Close</th><th>Side</th><th>Entry UTC</th><th>Exit UTC</th><th>Exit rule</th><th>Level</th><th>Lots</th><th>Gross</th><th>Fee</th><th>Net</th><th>Balance</th><th>Drawdown</th></tr></thead>
+<tbody id="rcLedger"></tbody></table></div></details>
+</section>
+<section class="rcBlock" id="rcFiles">
+<h2 tabindex="-1" id="rcSaveTitle">Save or reopen this run</h2>
+<p>The research JSON includes the name, account terms, selected close and full ledger. Files stay on this device. Reopening checks the replay against this version of the model.</p>
+<div class="rcLine rcActions">
+<label>Run name<input type="text" id="rcName" maxlength="64" autocomplete="off"></label>
+<button id="rcDownload">Download JSON</button>
+<button id="rcReopen">Open JSON</button>
+<input hidden id="rcFile" type="file" accept=".json,application/json" aria-label="Open research JSON">
+</div>
+<p role="status" id="rcFileStatus"></p>
+</section>
+</div></div>
+<section class="rcBlock">
+<h2>How sizing works</h2>
+<p id="rcLadder"></p>
+<p>Each net loss advances one level. A win, a flat close or a loss at the final level resets the next trade to base size. Each level uses base lots × multiplier raised to that level, rounded down to the lot step and capped at 1 lot. One lot represents 100 oz.</p>
+<p>Historical bid and ask outcomes stay fixed as volume changes. One position can be open at a time. Signals with invalid stops, delays over 60 seconds or entries at or before the previous close are skipped. No risk budget, swap, extra slippage or market impact is applied.</p>
+<p>Drawdown measures the drop from the highest closed balance, starting at the deposit. A deficit can take it above 100%. A positive ending balance says nothing about whether a broker could have filled the orders.</p>
+<p><a href="/hourly/">See all five trading rules</a> · <a href="/hourly/lab/">Try a risk budget instead</a></p>
+</section>
+</main>
+</body></html>

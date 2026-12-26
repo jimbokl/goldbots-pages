@@ -375,6 +375,158 @@
   window.HistoryMonths = Object.freeze({mount});
 })();
 
+// Inputs are already validated by parsePositions or reconciled by parseDeals.
+const HistoryBuyer = (() => {
+  'use strict';
+  function reference(hash) {
+    const match = /^#ea=([1-9]\d{0,3})$/.exec(hash);
+    return match && Number(match[1]) <= 3258 ? Number(match[1]) : null;
+  }
+
+  function amount(raw) {
+    const m = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(raw.trim());
+    return m ? Number(m[1] + (m[2] || '').padEnd(2, '0')) || null : null;
+  }
+
+  function series(data) {
+    const csv = Array.isArray(data);
+    const entries = csv ? data.slice().sort((a,b) => a.opened - b.opened)
+      : data.fills.filter(f => f.direction === 'in');
+    const steps = [];
+    let net = 0;
+    if (csv) {
+      // A CSV gives no order for simultaneous closes. Only their combined change is observable.
+      const closes = new Map();
+      for (const row of data) closes.set(row.closed, (closes.get(row.closed) || 0) + row.netCents);
+      for (const at of [...closes.keys()].sort((a,b) => a - b)) {
+        net += closes.get(at);
+        steps.push({net, day: new Date(at).toISOString().slice(0,10)});
+      }
+    } else {
+      for (const fill of data.fills) {
+        net = fill.balanceCents - data.startingBalanceCents;
+        steps.push({net, day: fill.time.slice(0,10)});
+      }
+    }
+    let comparisons = 0, increases = 0, largest = null;
+    for (let i = 1; i < entries.length; i++) {
+      const prev = entries[i-1], next = entries[i];
+      if (csv && (prev.opened === next.opened || entries[i-2]?.opened === prev.opened ||
+          next.opened === entries[i+1]?.opened)) continue;
+      comparisons++;
+      if (next.lots > prev.lots) {
+        increases++;
+        largest = Math.max(largest || 0, next.lots / prev.lots);
+      }
+    }
+    return {steps, net, comparisons, increases, largest, count: entries.length,
+      deposit: csv ? null : data.startingBalanceCents};
+  }
+
+  function measure(model, start = model.deposit) {
+    let peak = 0, cash = 0, drop = start ? 0 : null, when = null;
+    for (const step of model.steps) {
+      peak = Math.max(peak, step.net);
+      const loss = peak - step.net;
+      cash = Math.max(cash, loss);
+      if (start && loss / (start + peak) > drop) {
+        drop = loss / (start + peak);
+        when = step.day;
+      }
+    }
+    return {cash, drop, when, gain: start ? model.net / start : null};
+  }
+
+  function node(parent, tag, text) {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+
+  function field(parent, id, label) {
+    const input = node(node(parent,'label',label),'input');
+    input.id = id;
+    input.autocomplete = 'off';
+    input.inputMode = 'decimal';
+    return input;
+  }
+
+  const usd = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'});
+  const money = n => usd.format(n / 100);
+  const percent = new Intl.NumberFormat('en-US', {style:'percent', minimumFractionDigits:2, maximumFractionDigits:4});
+  const pct = n => n == null ? 'Needs deposit' : n && Math.abs(n) < .000001
+    ? (n < 0 ? 'Loss <0.0001%' : '<0.0001%') : percent.format(n);
+
+  function mount(anchor, data) {
+    const model = series(data);
+    const panel = document.createElement('section');
+    panel.id = 'buyerRisk';
+    anchor.before(panel);
+    node(panel,'h3','Return and risk in this file');
+    const first = model.steps[0].day, last = model.steps.at(-1).day;
+    node(panel,'p', (model.deposit ? 'MT5 fills' : 'CSV closes') + ' · ' +
+      (first === last ? first : first+' – '+last) + ' · ' + model.count +
+      (model.count === 1 ? ' entry' : ' entries') + (model.deposit ? ' · Deposit '+money(model.deposit) : ''));
+    const controls = node(panel,'div');
+    controls.className = 'buyerFields';
+    const deposit = model.deposit ? null : field(controls,'buyerDeposit','Starting balance (USD)');
+    const limit = field(controls,'buyerLimit','Your drawdown limit (%)');
+    limit.placeholder = 'Optional';
+    const results = node(panel,'dl');
+    function metric(label) {
+      const cell = node(results,'div');
+      node(cell,'dt',label);
+      return node(cell,'dd');
+    }
+    const gain = metric('Net return');
+    const drop = metric('Worst balance drawdown');
+    const cash = metric('Largest cash drop');
+    const sizing = metric('Size increases');
+    sizing.textContent = model.comparisons ? model.increases+' of '+model.comparisons : 'No ordered pair';
+    const comparison = node(panel,'p');
+    comparison.setAttribute('role','status');
+    function update() {
+      const initial = deposit ? amount(deposit.value) : model.deposit;
+      const threshold = amount(limit.value);
+      const invalidBalance = !!(deposit?.value && !initial);
+      const invalidLimit = !!limit.value && (!threshold || threshold > 10000);
+      deposit?.setAttribute('aria-invalid', String(invalidBalance));
+      limit.setAttribute('aria-invalid', String(invalidLimit));
+      const m = measure(model,initial);
+      gain.textContent = pct(m.gain);
+      drop.textContent = pct(m.drop);
+      cash.textContent = money(m.cash);
+      const messages = [];
+      if (invalidBalance) messages.push('Enter a positive USD amount with up to two decimals.');
+      else if (!initial) messages.push('Enter the starting balance for this period to calculate percentages.');
+      if (invalidLimit) messages.push('Enter a limit from 0.01 to 100 with up to two decimals.');
+      if (m.when) messages.push('Worst drawdown on '+m.when+'.');
+      if (initial && threshold && !invalidLimit) {
+        messages.push('Recorded drawdown '+(m.drop > threshold/10000 ? 'exceeded' :
+          m.drop === threshold/10000 ? 'equaled' : 'was below')+' your '+pct(threshold/10000)+' limit.');
+      }
+      comparison.textContent = messages.join(' ');
+    }
+    controls.addEventListener('input',update);
+    update();
+    node(panel,'p',(model.largest ? 'Largest increase to '+Number(model.largest.toPrecision(5))+'× the previous lot size. ' : '') +
+      'We compare consecutive entries'+(deposit ? ' and skip pairs with tied opening times' : ' in fill order')+
+      '. A larger lot does not establish a martingale rule.');
+    node(panel,'p','The file cannot verify the EA version, show floating equity drawdown or predict the chance of a future loss.');
+    const details = node(panel,'details');
+    node(details,'summary','How the comparison works');
+    node(details,'p','Net return divides the period’s net change by the starting balance. Drawdown is the largest percentage decline from a prior balance peak. The largest dollar decline may occur at a different peak. '+
+      (deposit ? 'We group closes at the same time and count all costs at close. The calculation assumes no deposits or withdrawals. Changing the balance leaves all trades unchanged.'
+        : 'Each reported balance counts in fill order, including entry charges, even when positions cannot be paired.'));
+    return () => {
+      controls.removeEventListener('input',update);
+      panel.remove();
+    };
+  }
+  return {reference, amount, series, measure, mount};
+})();
+
 const parsePositions=(()=>{
 // One closed XAUUSD position per record. The caller must confirm a USD account.
 const errors = {
@@ -1585,7 +1737,7 @@ function duration(ms){
   const unit=ms>=86400000?'d':ms>=3600000?'h':ms>=60000?'m':'s';
   return +(ms/({d:86400000,h:3600000,m:60000,s:1000})[unit]).toFixed(2)+' '+unit;
 }
-let cancel,disposeMonths,removeIntake,revision=0;
+let cancel,disposeMonths,disposeBuyer,removeIntake,revision=0;
 const fallback=$('hDrop').cloneNode(true);
 function picker(){
   removeIntake?.();removeIntake=null;
@@ -1613,6 +1765,7 @@ function clear(){
   revision++;
   cancel?.();cancel=null;
   disposeMonths?.();disposeMonths=null;
+  disposeBuyer?.();disposeBuyer=null;
   if($('hFile'))$('hFile').value='';
   $('hClear').hidden=true;
   $('hBody').hidden=$('hResult').hidden=true;
@@ -1630,6 +1783,21 @@ function status(text,bad=false){
 }
 function add(parent,tag,text){
   const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+let selectedEA=null;
+function reference(){
+  const id=HistoryBuyer.reference(location.hash);
+  if(id===selectedEA)return;
+  // A new reference must never inherit an already-open report.
+  forget();
+  selectedEA=id;
+  $('buyerReference')?.remove();
+  if(!id)return;
+  const note=document.createElement('p');
+  note.id='buyerReference';
+  add(note,'a','← Listing #'+id).href='/experts/'+id+'/';
+  add(note,'span','Your reference only. We cannot verify which EA or version produced a file.');
+  $('hist').prepend(note);
 }
 function results(rows){
   const p=profile(rows);
@@ -1680,7 +1848,12 @@ function apply(bytes,type){
       $('hPair').textContent=report.fills.length?'This report has overlapping fills without position links. Replay each fill below. For a position profile, import a closed positions CSV.':'No fills to analyze.';
     }
     cancel=mountTimeline($('hTimeline'),report);
-  }else results(parsePositions(bytes));
+    if(report.fills.length)disposeBuyer=HistoryBuyer.mount($('hBody'),report);
+  }else{
+    const rows=parsePositions(bytes);
+    results(rows);
+    if(type==='csv')disposeBuyer=HistoryBuyer.mount($('hBody'),rows);
+  }
   status(type==='demo'?'Five fictional positions. No broker account or advisor was used.':'Read in memory. Clear to remove this view.');
 }
 $('hClear').onclick=()=>{forget();$('hConfirm').focus()};
@@ -1716,7 +1889,9 @@ async function acceptFile(file){
   }
 }
 window.addEventListener('pagehide',forget);
+window.addEventListener('hashchange',reference);
 forget();
+reference();
 })();
 
 })();
