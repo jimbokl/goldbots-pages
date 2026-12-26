@@ -1,4 +1,4 @@
-@font-face{font-family:Body;src:url(/art/Barlow-Medium.ttf)}@font-face{font-family:Body;src:url(/art/Barlow-SemiBold.ttf);font-weight:bold}@font-face{font-family:Race;src:url(/art/BarlowSemiCondensed-BlackItalic.ttf)}
+@font-face{font-display:swap;font-family:Body;src:url(/art/Barlow-Medium.ttf)}@font-face{font-display:swap;font-family:Body;src:url(/art/Barlow-SemiBold.ttf);font-weight:bold}@font-face{font-display:swap;font-family:Race;src:url(/art/BarlowSemiCondensed-BlackItalic.ttf)}
 :root{color-scheme:dark;--ink:#f6f7fa;--muted:#a1acbc;--gold:#ffca53;--cyan:#53e4fa;--line:#29313d;--panel:#10151d}
 *{box-sizing:border-box}body{margin:0;font:17px/1.4 Body,system-ui;background:radial-gradient(ellipse at 50% 330px,#19202b40,transparent 58%),#080b10;color:var(--ink)}[hidden]{display:none!important}
 a,button{color:inherit;text-decoration:none}button{border:0;background:none;cursor:pointer;font:inherit;padding:0;touch-action:manipulation}button:disabled{opacity:.55;cursor:progress}a:hover,button:hover{color:white;filter:brightness(1.12)}:focus-visible{outline:2px solid white;outline-offset:3px}
