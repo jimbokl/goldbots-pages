@@ -82,7 +82,7 @@ jobs:
           hourly = ['/hourly/'] + [f'/hourly/{name}/' for name in ('ema','rsi','channel','bands','regime')]
           limits.update({p[1:]+'index.html':12*1024 for p in hourly})
           limits.update({'hourly.js':144*1024, 'hourly.css':26*1024})
-          limits.update({'hourly/lab/index.html':12*1024,'bench.js':184*1024,'bench.css':28*1024})
+          limits.update({'hourly/lab/index.html':12*1024,'bench.js':188*1024,'bench.css':31*1024})
           limits.update({'hourly/optimizer/index.html':12*1024,'sweep.js':168*1024,
                          'sweep.css':24*1024,'h1-worker.js':18*1024})
           limits.update({'hourly/walk-forward/index.html':12*1024,'walk.js':400*1024,

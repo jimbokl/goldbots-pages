@@ -62,6 +62,13 @@
 <div class="hbHead"><h2>Results after fees</h2><label>Sort by <select id="hbSort"><option value="net">Net P&amp;L</option><option value="closed">Closed drawdown</option><option value="fills">Trades</option><option value="fees">Fees paid</option></select></label></div>
 <p>Choose a strategy to inspect its decisions. Drawdown here uses closed balances. Losses during open trades can be larger.</p>
 <div id="hbScores"></div>
+<div id="hbOverlap"></div>
+<details id="hbFiles">
+<summary>Download the five account reports</summary>
+<p>Keep the replay link, settings, costs and every decision on this device. Choose JSON for the complete experiment or CSV for the ledger. The files include the applied virtual deposit and risk.</p>
+<div class="hbJump"><button id="hbJSON" type="button">Full report · JSON</button><button type="button" id="hbCSV">Decisions · CSV</button></div>
+<p role="status" id="hbFileNotice"></p>
+</details>
 </section>
 <section id="hbExplore" tabindex="-1"><h2>Explore the risk budget</h2>
 <p>Each cell runs the strategy again with a different risk budget. Some choices change which later signals can be taken.</p>

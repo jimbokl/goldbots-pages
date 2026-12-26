@@ -357,6 +357,100 @@
   .h1Stress .h1sRow>div:nth-child(3) {text-align:right}
 }
 
+.h1Overlap{
+  container:overlap/inline-size;
+  --ho-line:#344050;
+  --ho-same:#74dfdf;
+  --ho-opp:#ffb88d;
+  --ho-pad:20px;
+  margin:20px 0;
+  padding:0;
+  border:1px solid var(--ho-line);
+  border-radius:14px;
+  background:#101720;
+  color:#f5f7fb;
+  font:16px/1.4 Body,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+.h1Overlap *{box-sizing:border-box;min-width:0}
+.h1Overlap summary{
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  align-items:center;
+  gap:4px 16px;
+  cursor:pointer;
+  list-style:none;
+  padding:16px var(--ho-pad);
+  font-weight:650
+}
+.h1Overlap summary::-webkit-details-marker{display:none}
+.h1Overlap summary span:first-child{font-size:20px;letter-spacing:-.02em}
+.h1Overlap summary span+span{color:var(--gold,#ffd069)}
+.h1Overlap summary:after{
+  content:"";
+  width:9px;
+  height:9px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg)
+}
+.h1Overlap[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.h1Overlap :is(summary,button):focus-visible{outline:3px solid #90ecff;outline-offset:2px}
+.h1Overlap p{margin:0;max-width:none;padding:0 var(--ho-pad) 8px;color:#c1cedf}
+.h1Overlap p:last-child{padding-block:14px;font-size:15px}
+.h1Overlap p strong{color:#fff}
+.h1Overlap ul{list-style:none;padding:0;margin:6px 0 0;border-bottom:1px solid var(--ho-line)}
+.h1Overlap li{
+  display:grid;
+  grid-template-columns:1.55fr .85fr 1fr 1.15fr;
+  gap:24px;
+  align-items:stretch;
+  padding:12px var(--ho-pad);
+  border-top:1px solid var(--ho-line)
+}
+.h1Overlap li>div>b{display:block;color:#bbc9d8;font-weight:600;font-size:15px;margin-bottom:4px}
+.h1Overlap li>div>div{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-height:44px}
+.h1Overlap .hoSame{color:var(--ho-same);fill:var(--ho-same)}
+.h1Overlap .hoOpp{color:var(--ho-opp);fill:var(--ho-opp)}
+.h1Overlap .hoPair button{
+  min-height:44px;
+  text-align:left;
+  padding:6px 0;
+  font:650 16px/1.25 Body,system-ui,sans-serif;
+  cursor:pointer;
+  border:0;
+  color:var(--gold,#ffd069);
+  background:none
+}
+.h1Overlap .hoPair button:hover{color:white;text-decoration:underline}
+.h1Overlap time{flex:none}
+.h1Overlap .hoShare>div{justify-content:start}
+.h1Overlap svg{flex:1;background:#505d70;border-radius:4px;height:10px}
+.h1Overlap .hoShare strong{font-size:21px}
+@container overlap (width<900px){
+  .h1Overlap li{grid-template-columns:1.2fr 1fr;gap:12px 32px}
+  .h1Overlap .hoShare{grid-column:2;grid-row:1}
+  .h1Overlap li>div:not(.hoPair)>div{min-height:30px}
+}
+@container overlap (width<600px){
+  .h1Overlap :is(li,summary,p){--ho-pad:12px}
+  .h1Overlap li{grid-template-columns:1fr 1.1fr;gap:8px 16px;font-size:15px}
+  .h1Overlap :is(.hoPair,.hoShare){grid-column:1/-1;grid-row:auto}
+  .h1Overlap .hoShare{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center}
+  .h1Overlap .hoShare div:last-child{grid-column:1/-1}
+  .h1Overlap .hoShare>b{margin:0}
+  .h1Overlap li>div>div{flex-wrap:wrap}
+}
+@container overlap (width<430px){
+  .h1Overlap summary{grid-template-columns:1fr auto}
+  .h1Overlap summary:after{grid-column:2;grid-row:1/3}
+}
+@container overlap (width<270px){
+  .h1Overlap li{grid-template-columns:1fr}
+  .h1Overlap .hoShare{display:block}
+}
+
 .bench .hbIntro,.bench :is(.hbFormTitle,.hbHead,.hbJump,.hbLinks,#hbBlocked){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bench .hbIntro {align-items:end;margin:0 0 24px}
 .bench .hbIntro p:not(.hrLabel){margin-top:8px;max-width:68ch}
@@ -551,6 +645,12 @@
   .bench #hbSweep{grid-column:1/-1;justify-content:center}
 }
 .bench #hbOptimizer[aria-disabled=true]{color:#a7adbc;cursor:default;text-decoration:none}
+
+.bench #hbFiles {margin-top:14px;border:1px solid #364559;border-radius:12px;padding:0 15px;background:#111a26}
+.bench #hbFiles summary{color:#ffdc91;cursor:pointer;min-height:44px;padding:13px 0;font-weight:650;line-height:1.35}
+.bench #hbFiles p{max-width:76ch;margin:0 0 12px}
+.bench #hbFiles .hbJump{justify-content:start;padding:0 0 14px;min-height:44px;height:auto;margin:0}
+.bench #hbFileNotice:empty{display:none}
 
 .labVault {
   container-type:inline-size;

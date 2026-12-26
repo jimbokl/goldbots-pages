@@ -62,9 +62,13 @@ if(window.goldMarketHome){
   let daily = false;
   const gold = '#ffcb54', entry = '#61edd7', exit = '#c5afff';
   const money = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
+  const exact = new Intl.NumberFormat('en-US', {
+    style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:20
+  });
   const date = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',timeZone:'UTC'});
   const clamp = (n, min, max) => Math.max(min,Math.min(n,max));
   const price = n => money.format(n);
+  const levelPrice = n => n<1e-20 ? '$'+n : exact.format(n);
   const day = t => date.format(t*1000);
   const clock = (t, seconds=false) => new Date(t*1000).toISOString().slice(11,seconds?19:16);
   const valid = (t,p) => Number.isFinite(t) && t>0 && t<8.64e12 && Number.isFinite(p) && p>0;
@@ -101,6 +105,10 @@ if(window.goldMarketHome){
   const plot = element(root,'div','gc-plot');
   const paper = svg(plot,'svg',{'aria-hidden':'true'});
   const empty = element(plot,'div','gc-empty','No gold price samples available');
+  const levelsKey = element(root,'div','gc-levels');
+  levelsKey.id = 'gc-paper-levels';
+  levelsKey.setAttribute('role','group');
+  let position = null;
   let range = 'All', history = [], trades = [], rows = [], marks = [], breaks = [];
   let width, right, bottom, layer, selected = null;
   let gap = Infinity;
@@ -111,7 +119,66 @@ if(window.goldMarketHome){
     button.onclick = () => {range=button.textContent; selected=null; draw();};
   }
 
-  function update(points,events=[],name='',dailyView=false) {
+  // The event ledger decides whether a position is open. An intervening spot
+  // mark can pass a threshold without being an executable decision sample.
+  function matchPosition(levels,events) {
+    if (!levels || daily || !history.length || !Array.isArray(events) || !events.length) return null;
+    const {open,side,entry,stop,target} = levels;
+    const active = events.at(-1);
+    if (!active || active.close!==null || active.exit!=null ||
+        (active.reason!==undefined && active.reason!=='Open') ||
+        active.side!==side || active.open!==open || active.entry!==entry ||
+        !Number.isSafeInteger(open) || open>history.at(-1).t ||
+        ![entry,stop,target].every(p=>valid(open,p) && p<=Number.MAX_SAFE_INTEGER)) return null;
+    if (side==='Long' ? !(stop<entry && entry<target) :
+        side==='Short' ? !(target<entry && entry<stop) : true) return null;
+    for (let i=0;i<events.length-1;i++) {
+      const e = events[i];
+      if (!e || !Number.isSafeInteger(e.close) || !(e.open<=e.close && e.close<open) ||
+          e.reason==='Open') return null;
+    }
+    return {open,side,entry,stop,target};
+  }
+
+  function showPosition() {
+    levelsKey.replaceChildren();
+    levelsKey.hidden = !position;
+    root.toggleAttribute('data-paper',!!position);
+    if (!position) {
+      plot.removeAttribute('aria-describedby');
+      levelsKey.removeAttribute('aria-label');
+      return;
+    }
+    const header = element(levelsKey,'div','gc-level-head');
+    const pair = element(levelsKey,'div','gc-level-pair');
+    element(header,'span','gc-position','Paper · '+position.side);
+    const summary = ['Open paper position',position.side];
+    for (const [field,label] of [['entry','Entry'],['stop','Stop'],['target','Target']]) {
+      const cell = element(field==='entry'?header:pair,'span','gc-amount gc-amount-'+field);
+      element(cell,'span','gc-caption',label);
+      const value = levelPrice(position[field]);
+      element(cell,'b','',value);
+      summary.push(label+' '+value);
+    }
+    levelsKey.setAttribute('aria-label',summary.join(', '));
+    plot.setAttribute('aria-describedby',levelsKey.id);
+  }
+
+  // Pack the three labels in price order. A leader connects each displaced
+  // label to its actual level. Never move a line or add a price sample.
+  function tags(y,last,top) {
+    const list = [{kind:'last',p:last.p}];
+    if (position) list.push({kind:'stop',p:position.stop},{kind:'target',p:position.target});
+    list.sort((a,b)=>b.p-a.p);
+    const i = list.findIndex(v=>v.kind==='last');
+    const gap = 26;
+    list[i].at = clamp(y(last.p),top+i*gap,bottom-(list.length-1-i)*gap);
+    for (let j=i-1;j>=0;j--) list[j].at = Math.min(y(list[j].p),list[j+1].at-gap);
+    for (let j=i+1;j<list.length;j++) list[j].at = Math.max(y(list[j].p),list[j-1].at+gap);
+    return list;
+  }
+
+  function update(points,events=[],name='',dailyView=false,levels=null) {
     if (daily !== dailyView) {
       daily = dailyView;
       selected = null;
@@ -120,6 +187,8 @@ if(window.goldMarketHome){
       Array.from(tabs.children).forEach((button,i)=>{button.textContent=options[i]});
     }
     history = Array.isArray(points) ? points.filter(v=>v && valid(v.t,v.p)) : [];
+    position = matchPosition(levels,events);
+    showPosition();
     // A long interval between successive observations breaks both line and fill.
     const steps = [];
     for (let i=1;i<history.length;i++) {
@@ -143,12 +212,11 @@ if(window.goldMarketHome){
     for (const b of tabs.children) b.setAttribute('aria-pressed',String(b.textContent===range));
     width = plot.clientWidth;
     const height = plot.clientHeight;
-    if (!width || !height) return;
     paper.replaceChildren();
     rows = []; marks = []; breaks = [];
     empty.hidden = !!history.length;
     key.hidden = true;
-    if (!history.length) {
+    if (!history.length || !width || !height) {
       selected = null;
       for (const attr of ['role','tabindex','aria-label','aria-valuemin','aria-valuemax','aria-valuenow','aria-valuetext']) plot.removeAttribute(attr);
       return;
@@ -162,12 +230,17 @@ if(window.goldMarketHome){
     openKey.hidden = !events.some(v=>v.kind==='entry');
     closeKey.hidden = !events.some(v=>v.kind==='exit');
     const left = 10, top = 14;
-    right = width-(compact?76:86);
+    const inset = position?14:9;
+    right = width-(compact?67:77)-inset;
     bottom = height-29;
     const span = last.t-start;
     const x = t => span ? left+(t-start)/span*(right-left) : right;
     let low=last.p, high=last.p;
     for (const {p} of samples.concat(events)) {low=Math.min(low,p); high=Math.max(high,p);}
+    if (position) {
+      low = Math.min(low,position.stop,position.target);
+      high = Math.max(high,position.stop,position.target);
+    }
     const delta = Math.max(high-low, .05);
     const ideal = delta/(compact?3:4);
     const unit = Math.pow(10,Math.floor(Math.log10(ideal)));
@@ -175,6 +248,7 @@ if(window.goldMarketHome){
     const mid = (low+high)/2, extent = delta+step*.8;
     const y = p => top+(mid+extent/2-p)/extent*(bottom-top);
     const latest = y(last.p);
+    const axes = tags(y,last,top);
     const defs = svg(paper,'defs');
     const fill = svg(defs,'linearGradient',{id:'gc-fill',x1:0,x2:0,y1:top,y2:bottom,gradientUnits:'userSpaceOnUse'});
     for (const [offset,opacity] of [[0,.38],[.55,.14],[1,.015]]) {
@@ -187,7 +261,7 @@ if(window.goldMarketHome){
       const tick = first+i*step, at = y(tick);
       if (at<top-.01) break;
       svg(paper,'path',{d:'M'+left+' '+at+'H'+(right+6),class:'gc-grid'});
-      if (Math.abs(latest-at)>19) {
+      if (axes.every(tag=>Math.abs(tag.at-at)>19)) {
         const digits = step>=1 && Number.isInteger(step)?0:step>=.1 && Number.isInteger(step*10)?1:2;
         label(paper,width-4,at+4,'$'+tick.toLocaleString('en-US',{minimumFractionDigits:digits,maximumFractionDigits:digits}),'end');
       }
@@ -197,7 +271,7 @@ if(window.goldMarketHome){
       .find(s=>s>=target) || Math.ceil(target/86400)*86400;
     let previous = -60;
     if (span>0) for (let t=Math.ceil(start/timeStep)*timeStep;t<=last.t;t+=timeStep) {
-      const at = x(t), pos = Math.max(22,at);
+      const at = x(t), pos = Math.max(timeStep<60?28:22,at);
       if (pos-previous<53) continue;
       previous = pos;
       const midnight = t%86400===0;
@@ -209,6 +283,8 @@ if(window.goldMarketHome){
     label(paper,width-4,height-5,'UTC','end');
 
     const runs = [];
+    let gapY = bottom-10;
+    while (position && gapY>top+24 && axes.some(a=>Math.abs(y(a.p)-gapY+4)<10)) gapY-=16;
     let prior;
     for (const v of samples) {
       const point = {t:v.t,p:v.p,x:x(v.t),y:y(v.p)};
@@ -216,7 +292,7 @@ if(window.goldMarketHome){
         runs.push([]);
         if (prior) {
           breaks.push([prior.x,point.x]);
-          if (point.x-prior.x>45) label(paper,(prior.x+point.x)/2,bottom-10,'GAP','middle','gc-gap');
+          if (point.x-prior.x>45) label(paper,(prior.x+point.x)/2,gapY,'GAP','middle','gc-gap');
         }
       }
       runs[runs.length-1].push(point);
@@ -229,11 +305,22 @@ if(window.goldMarketHome){
       svg(paper,'path',{d:path+'V'+bottom+'H'+run[0].x+'Z',fill:'url(#gc-fill)'});
       svg(paper,'path',{d:path,class:'gc-tape'});
     }
-    svg(paper,'path',{d:'M'+left+' '+latest+'H'+(right+9),class:'gc-last'});
+    svg(paper,'path',{d:'M'+left+' '+latest+'H'+(right+(position?3:inset)),class:'gc-last'});
+    for (const {kind,p,at} of axes) {
+      const current = kind==='last', py = y(p), start = right+inset;
+      if (!current) {
+        svg(paper,'line',{x1:left,x2:right+3,y1:py,y2:py,class:'gc-level gc-'+kind,'data-price':p});
+      }
+      if (position) {
+        svg(paper,'path',{d:'M'+(right+3)+' '+py+'L'+start+' '+at,class:'gc-leader gc-leader-'+kind});
+      }
+      svg(paper,'rect',{x:start,y:at-11,width:width-start-(current?0:1),height:22,rx:5,
+        class:current?'gc-tag':'gc-tag-'+kind});
+      label(paper,(width+start)/2,at+4,current?price(last.p):kind==='stop'?'Stop':'Target',
+        'middle',current?'gc-quote':'gc-label-'+kind);
+    }
     dot(paper,right,latest,9,gold,{opacity:.19});
     dot(paper,right,latest,4.5,gold,{stroke:'#211909','stroke-width':1.5,class:'gc-latest'});
-    svg(paper,'rect',{x:right+9,y:latest-11,width:width-right-9,height:22,rx:5,class:'gc-tag'});
-    label(paper,(width+right+9)/2,latest+4,price(last.p),'middle','gc-quote');
 
     for (const event of events) {
       const a = x(event.t), b = y(event.p);
@@ -265,7 +352,10 @@ if(window.goldMarketHome){
     const pnl = Number.isFinite(v.pnl)?' · '+price(v.pnl):'';
     return v.side+v.kind+(v.kind==='exit'?reason+pnl:'');
   }
-  function description(v) { return [info(v),price(v.p),stamp(v)].filter(Boolean).join(', '); }
+  function displayPrice(v) {
+    return v.kind==='entry' && v.t===position?.open ? levelPrice(v.p) : price(v.p);
+  }
+  function description(v) { return [info(v),displayPrice(v),stamp(v)].filter(Boolean).join(', '); }
   function inspect(point) {
     if (!rows.length) return;
     layer.replaceChildren();
@@ -282,7 +372,7 @@ if(window.goldMarketHome){
     const x = clamp(v.x+w+14<width ? v.x+13 : v.x-w-13,2,width-w-2);
     const y = v.y<bottom/2 ? bottom-h : 2;
     svg(layer,'rect',{x,y,width:w,height:h,rx:9,class:'gc-card'});
-    label(layer,x+11,y+21,price(v.p),'start','gc-price');
+    label(layer,x+11,y+21,displayPrice(v),'start','gc-price');
     label(layer,x+11,y+40,stamp(v),'start','gc-detail');
     if (v.kind) label(layer,x+11,y+60,info(v),'start','gc-detail gc-note-'+v.kind);
   }
@@ -706,6 +796,51 @@ const GoldHome = (() => {
   return {quote,show};
 })();
 
+/* Read-only chart projection. Keep the sealed paper execution model unchanged.
+   Only first observations in each NY slot up to this verified entry can contribute. */
+function paperBracket(bot, data) {
+  const pos = bot.events.at(-1);
+  if (!pos || pos.close !== null || pos.side !== bot.side || bot.entry !== pos.entry) return null;
+  const {open, side, entry} = pos;
+  const hour = Number(new Intl.DateTimeFormat('en-US', {
+    hour:'2-digit', hourCycle:'h23', timeZone:'America/New_York'
+  }).format(open * 1000));
+  const start = open - open % 3600 - hour * 3600;
+  const samples = [];
+  for (const q of data) {
+    if (q.t < start) continue;
+    if (q.t > open) break;
+    const slot = Math.floor((q.t-start)/300);
+    if (slot > samples.length) return null;
+    if (slot === samples.length) samples.push(q);
+  }
+  const count = bot.hours * 12;
+  if (samples.length < count+2 || samples.at(-1).t !== open || samples.at(-1).p !== entry) return null;
+  const prices = samples.slice(0,count).map(q=>q.p);
+  const low = Math.min(...prices), high = Math.max(...prices);
+  let stop, direction = 0, extreme;
+  for (let i=count;i<samples.length-1;i++) {
+    const price = samples[i].p;
+    const outside = Number(price>high) - Number(price<low);
+    if (outside && bot.mode === 'break') {
+      direction = outside;
+      stop = outside>0 ? low : high;
+    } else if (outside && bot.mode === 'fade') {
+      if (direction!==outside || (price-extreme)*outside>0) extreme=price;
+      direction = outside;
+    } else if (direction && price>low && price<high) {
+      direction *= -1;
+      stop = extreme;
+    }
+    if (stop !== undefined && i !== samples.length-2) return null;
+  }
+  if (!(stop>0 && (entry-stop)*direction >= .001-1e-9) ||
+      (direction===1 ? 'Long':'Short')!==side) return null;
+  const target = Number((entry + (entry-stop)*bot.target).toFixed(9));
+  return target>0 ? {open,side,entry,stop,target} : null;
+}
+if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket;
+
 (() => {
  'use strict';
  const $=id=>document.getElementById(id);
@@ -1001,7 +1136,9 @@ const GoldHome = (() => {
    (now()<Date.UTC(2026,11,28,5)/1000?'First paper window opens Dec 28, New York.':
     !archiveOK?'Recent samples only. Results may be incomplete.':'Since '+new Date(after*1000).toISOString().slice(0,10)+' UTC.');
   $('watchCaption').textContent=(replay?'3-day replay':'Paper simulation')+' · $1,000 each · $5 risk · '+all.filter(b=>b.side!=='Flat').length+' open';
-  GoldChart.update(view,bot.events,bot.name);
+  const position=bot.events.at(-1);
+  const levels=!replay&&position?.close===null&&bot.side!=='Flat'?paperBracket(bot,data):null;
+  GoldChart.update(view,bot.events,bot.name,false,levels);
   panel(bot);table();
  }
  function validPrice(q){return q&&Number.isSafeInteger(q.t)&&q.t>=1797984000&&q.t<=now()+45&&Number.isFinite(q.p)&&q.p>=500&&q.p<=50000}

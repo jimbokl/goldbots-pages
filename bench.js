@@ -1654,6 +1654,370 @@ window.mountH1Vault=mountVault;})();;
   window.H1Stress = Object.freeze({mount});
 })();
 ;
+// H1 Account Lab. All durations use UTC epoch milliseconds, independent of size.
+;(function (global) {
+  'use strict';
+  const installed = new WeakMap();
+  const start = Date.UTC(2026,0,1), end = Date.UTC(2026,11,1), hour = 3600000;
+  const fields = ['deposit','mode','risk','step','fee'];
+  const skipped = ['minimum','occupied','cash','late','invalid_stop'];
+  const number = new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format;
+  const clock = new Intl.DateTimeFormat('en-GB',{
+    timeZone:'UTC',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  }).format;
+  const int = (v,lo,hi) => Number.isSafeInteger(v) && v>=lo && v<=hi;
+
+  function requireValid(ok) {
+    if (!ok) throw new RangeError('Inconsistent H1 runs.');
+  }
+
+  // Only link fills backed by the exact original decision. Within an account
+  // H1 allows one position and blocks another entry even on the closing tick.
+  function validate(series) {
+    const remaining = new Set(['ema','rsi','channel','bands','regime']);
+    requireValid(Array.isArray(series) && series.length===remaining.size);
+    const terms = series[0].terms;
+    const {deposit,mode,risk,step,fee} = terms;
+    requireValid(int(deposit,100,100000) && int(fee,0,500) && [1,10].includes(step) &&
+      (mode==='cash' ? int(risk,1,Math.min(200000,deposit*100)) :
+        ['compound','fixed'].includes(mode) && int(risk,10,200)));
+    return Array.from(series,run=>{
+      const {slug,name,decisions,trades} = run;
+      requireValid(remaining.delete(slug) && typeof name==='string' && name.trim() &&
+        Array.isArray(decisions) && Array.isArray(trades) &&
+        fields.every(k=>terms[k]===run.terms[k]));
+      let held = 0, filled = 0, prior = start-1, exit = start-1;
+      for (const d of decisions) {
+        requireValid(int(d.due,prior+1,end-1) && d.due%hour===0 &&
+          int(d.entry,d.due,end-1) && (d.side===1 || d.side===-1));
+        prior = d.entry;
+        if (d.trade===null) {
+          requireValid(skipped.includes(d.reason));
+          continue;
+        }
+        const t = trades[filled++];
+        requireValid(d.trade===filled && d.reason==='filled' && t && t.due===d.due &&
+          t.entry===d.entry && t.side===d.side && t.entry>exit && t.entry-t.due<=60000 &&
+          int(t.t,t.entry,end-1));
+        held += t.t-t.entry;
+        exit = t.t;
+      }
+      requireValid(filled===trades.length);
+      return {slug,name,decisions,trades,held};
+    });
+  }
+
+  function compare(a,b) {
+    let i = 0, j = 0, simultaneous, overlap;
+    const signals = [0,0], times = [0,0];
+    while (i<a.decisions.length && j<b.decisions.length) {
+      const x = a.decisions[i], y = b.decisions[j];
+      if (x.due===y.due) {
+        signals[x.side===y.side ? 0 : 1]++;
+        simultaneous ??= {at:x.due,rows:[x,y],label:'First shared signal'};
+      }
+      if (x.due<=y.due) i++;
+      if (y.due<=x.due) j++;
+    }
+    // Intersect half-open intervals. Keep the longer position available for
+    // the other account's next trade. Equal ends advance both lists.
+    i = j = 0;
+    while (i<a.trades.length && j<b.trades.length) {
+      const x = a.trades[i], y = b.trades[j];
+      const at = Math.max(x.entry,y.entry), until = Math.min(x.t,y.t);
+      if (until>at) {
+        times[x.side===y.side ? 0 : 1] += until-at;
+        overlap ??= {at,rows:[x,y],label:'First overlap'};
+      }
+      if (x.t<=y.t) i++;
+      if (y.t<=x.t) j++;
+    }
+    const both = times[0]+times[1];
+    return {signals,times,both,either:a.held+b.held-both,first:overlap || simultaneous};
+  }
+
+  function add(parent,tag,text,cls) {
+    const el = document.createElement(tag);
+    if (text!=null) el.textContent = text;
+    if (cls) el.className = cls;
+    parent.append(el);
+    return el;
+  }
+
+  function duration(parent,ms) {
+    const text = !ms ? '0 h' : ms<1000 ? ms+' ms' : ms<60000 ? number(ms/1000)+' s' :
+      ms<hour ? number(ms/60000)+' min' : number(ms/hour)+' h';
+    const el = add(parent,'time',text);
+    el.dateTime = 'PT'+ms/1000+'S';
+    el.title = number(ms)+' ms';
+  }
+
+  function strategy(parent,run,peer,event,index,picks) {
+    const line = add(parent,'div');
+    if (event) {
+      const {due,side} = event.rows[index];
+      const direction = side===1?'long':'short';
+      const btn = add(line,'button',run.name);
+      btn.type = 'button';
+      add(btn,'span',' · '+direction+' ↗').setAttribute('aria-hidden','true');
+      btn.setAttribute('aria-label',run.name+' · '+direction+' signal due '+clock(due)+
+        ' UTC · Inspect '+event.label.toLowerCase()+' with '+peer.name);
+      picks.set(btn,[run.slug,due]);
+    } else add(line,'b',run.name);
+    duration(line,run.held);
+  }
+
+  function split(row,label,values,asTime) {
+    const box = add(row,'div',null,asTime?'hoTimes':'hoSignals');
+    add(box,'b',label);
+    values.forEach((v,i)=>{
+      const line = add(box,'div',null,i?'hoOpp':'hoSame');
+      add(line,'span',i?'Opposite':'Same');
+      if (asTime) duration(line,v);
+      else add(line,'strong',v);
+    });
+  }
+
+  function share(row,{times,both,either}) {
+    const box = add(row,'div',null,'hoShare');
+    add(box,'b','Both / either open');
+    if (!either) {
+      add(box,'div','No time held');
+      return;
+    }
+    const line = add(box,'div');
+    const pct = 100*both/either;
+    add(line,'strong',!both?'0%':pct<0.1?'<0.1%':both===either?'100%':
+      pct>99.9?'>99.9%':pct.toFixed(1)+'%');
+    const bar = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    bar.setAttribute('aria-hidden','true');
+    line.append(bar);
+    times.forEach((ms,i)=>{
+      const part = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      part.setAttribute('x',(i?100*times[0]/either:0)+'%');
+      part.setAttribute('width',100*ms/either+'%');
+      part.setAttribute('height','100%');
+      part.setAttribute('class',i?'hoOpp':'hoSame');
+      bar.append(part);
+    });
+    const total = add(box,'div');
+    duration(total,both);
+    add(total,'span','of');
+    duration(total,either);
+  }
+
+  function pair(list,a,b,picks) {
+    const result = compare(a,b), first = result.first;
+    const row = add(list,'li');
+    row.setAttribute('aria-label',a.name+' and '+b.name);
+    const pair = add(row,'div',null,'hoPair');
+    add(pair,'b',first ? first.label+' · '+clock(first.at) : 'No shared event');
+    strategy(pair,a,b,first,0,picks);
+    strategy(pair,b,a,first,1,picks);
+    split(row,'Shared signals',result.signals,false);
+    split(row,'Held together',result.times,true);
+    share(row,result);
+  }
+
+  function mount(root,series,onPick) {
+    installed.get(root)?.();
+    const box = document.createElement('details'), picks = new Map();
+    box.className = 'h1Overlap';
+    const title = add(box,'summary');
+    add(title,'span','Signal & position overlap');
+    try {
+      const runs = validate(series);
+      requireValid(typeof onPick==='function');
+      add(title,'span','10 pairs');
+      const body = add(box,'div');
+      const intro = add(body,'p');
+      add(intro,'strong','Jan–Nov 2026 · UTC. ');
+      intro.append('Shared signals match by hourly close, including skips. Same means both long or both short. Opposite means one of each.');
+      const active = runs.some(run=>run.held);
+      const note = add(body,'p',active ?
+        'Times beside names cover all fills, including gaps. Overlap = time both open ÷ time either open.' :
+        'No time held across these accounts. The overlap share is undefined.');
+      const list = add(body,'ul');
+      list.setAttribute('role','list');
+      runs.forEach((a,i)=>runs.slice(i+1).forEach(b=>pair(list,a,b,picks)));
+      if (picks.size) note.append(' Select a name to inspect the event shown.');
+      add(body,'p',(active?'Gray means just one position was open. ':'')+
+        'We count elapsed milliseconds from entry up to, but excluding, exit. The 8,016 calendar hours include weekends and gaps. The archive has 5,409 observed hourly bars. These separate accounts show neither portfolio performance nor return correlation.');
+    } catch {
+      picks.clear();
+      title.replaceChildren(title.firstChild);
+      box.replaceChildren(title);
+      add(box,'p','Overlap unavailable. Use five complete runs with the same account settings and UTC history.').setAttribute('role','status');
+    }
+    box.onclick = e=>{
+      const pick = picks.get(e.target.closest('button'));
+      if (pick) onPick(...pick);
+    };
+    function cleanup() {
+      if (installed.get(root)!==cleanup) return;
+      installed.delete(root);
+      box.onclick = null;
+      picks.clear();
+      box.remove();
+    }
+    root.replaceChildren(box);
+    installed.set(root,cleanup);
+    return cleanup;
+  }
+
+  global.H1Overlap = Object.freeze({mount});
+})(self);
+;
+;((root)=>{
+  'use strict';
+  const revision='412fec862f344a7b57d850bc';
+  const tapeSHA256='41a90d9fbe9bcb2663d71c075568db915115f15054e6aa4c5f91e53493bdfcd5';
+  const modelSHA256='d71d08529bde05cad7b3b7f7b2fbf95200a0fd2f5182257980771171b4a656e4';
+  const names={ema:'EMA Cross',rsi:'RSI Recovery',channel:'Channel Breakout',
+    bands:'Band Reentry',regime:'Regime Switch'};
+  const slugs=Object.keys(names),path='/hourly/lab/';
+  // The Lab decorates its simulations with the published display fields.
+  // Check these against the loaded copy, but never export free text from a run.
+  const display=slugs.map(id=>({...root.H1_RULES?.[id]}));
+  function check(ok){if(!ok)throw Error('Invalid or stale H1 experiment.');}
+
+  // Canonical data only. Do not invoke accessors, custom serializers or coercion.
+  function data(x,depth=0){
+    if(x===null||Number.isFinite(x)&&!Object.is(x,-0)||typeof x==='string'&&x.length<=512)return x;
+    check(typeof x==='object'&&depth<7);
+    const list=Array.isArray(x),keys=Reflect.ownKeys(x),p=Object.getPrototypeOf(x);
+    if(list)check(x.length<=1214&&keys.pop()==='length'&&keys.length===x.length);
+    else{
+      check(keys.length<=16&&(!p||Object.getPrototypeOf(p)===null));
+      keys.sort();
+    }
+    const out=list?[]:Object.create(null);
+    for(const k of keys){
+      const d=Object.getOwnPropertyDescriptor(x,k);
+      check(typeof k==='string'&&d.enumerable&&'value' in d&&(!list||k===String(out.length)));
+      out[k]=data(d.value,depth+1);
+    }
+    return out;
+  }
+
+  // Synchronous SHA-256 for the bounded ASCII tape. Replay alone cannot detect
+  // a changed outcome on a skipped candidate. Pin the exact build input too.
+  const K=[
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const rot=(x,n)=>(x>>>n)|(x<<(32-n));
+  function sha(s){
+    const n=s.length;
+    check(n<=100000&&!/[^\x00-\x7f]/.test(s));
+    const words=new Uint32Array(Math.ceil((n+9)/64)*16),w=new Uint32Array(64);
+    for(let i=0;i<=n;i++)words[i>>2]|=(i<n?s.charCodeAt(i):128)<<(24-8*(i%4));
+    words[words.length-1]=n*8;
+    let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    for(let off=0;off<words.length;off+=16){
+      let [a,b,c,d,e,f,g,h]=H;
+      w.set(words.subarray(off,off+16));
+      for(let i=0;i<64;i++){
+        if(i>=16){
+          const x=w[i-15],y=w[i-2];
+          w[i]=w[i-16]+(rot(x,7)^rot(x,18)^x>>>3)+w[i-7]+(rot(y,17)^rot(y,19)^y>>>10);
+        }
+        const t=h+(rot(e,6)^rot(e,11)^rot(e,25))+((e&f)^(~e&g))+K[i]+w[i];
+        const u=(rot(a,2)^rot(a,13)^rot(a,22))+((a&b)^(a&c)^(b&c));
+        h=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+u)|0;
+      }
+      H=[a,b,c,d,e,f,g,h].map((x,i)=>(x+H[i])>>>0);
+    }
+    return H.map(x=>x.toString(16).padStart(8,'0')).join('');
+  }
+
+  const iso=ms=>new Date(ms).toISOString();
+  function usd(v){
+    if(v==null)return null;
+    check(Number.isSafeInteger(v));
+    const s=String(Math.abs(v)).padStart(5,'0');
+    return (v<0?'-':'')+s.slice(0,-4)+'.'+s.slice(-4);
+  }
+  function ledger(run){
+    const {slug,terms,trades,decisions,net,fees,closed}=run;
+    const counts={filled:0,invalid_stop:0,occupied:0,late:0,minimum:0,cash:0,...run.counts};
+    return {slug,name:names[slug],signals:decisions.length,skips:decisions.length-trades.length,
+      firstDueUtc:decisions.length?iso(decisions[0].due):null,
+      lastDueUtc:decisions.length?iso(decisions.at(-1).due):null,
+      counts,totalFeesUsd:usd(fees),totalNetUsd:usd(net),endBalanceUsd:usd(terms.deposit*10000+net),
+      maxClosedDrawdownPct:closed,
+      decisions:decisions.map((d,i)=>{
+        const t=d.trade===null?null:trades[d.trade-1];
+        return {n:i+1,signal:d.due,dueUtc:iso(d.due),observedUtc:iso(d.entry),
+          side:d.side===1?'long':'short',reason:d.reason,budgetUsd:usd(d.budget),
+          minimumUsd:usd(d.minimum),trade:d.trade,entryUtc:t?iso(t.entry):null,
+          lots:t?(t.qty/1000).toFixed(3):null,
+          plannedUsd:usd(t?.planned),exitUtc:t?iso(t.t):null,exitReason:t?.reason??null,
+          grossUsd:usd(t&&t.net+t.fees),feesUsd:usd(t?.fees),netUsd:usd(t?.net),
+          balanceUsd:usd(t?.balance),lossOverBudgetUsd:usd(t&&Math.max(0,-t.net-d.budget))};
+      })};
+  }
+
+  function table(meta,notes,terms,state,runs){
+    const common={...meta,chosenSlug:state.slug,sort:state.sort,chosenN:state.n,
+      chosenSignal:state.signal,...terms};
+    const rows=[];
+    for(const {slug,name,decisions,counts,...totals} of runs){
+      const base={...common,slug,name};
+      rows.push({record:'summary',...base,...totals,...counts,...notes});
+      for(const d of decisions)rows.push({record:'decision',...base,...d});
+    }
+    const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+    const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+    return [cols.join(','),...rows.map(r=>cols.map(k=>quote(r[k])).join(','))].join('\r\n')+'\r\n';
+  }
+
+  function create(input,source,options){
+    const tape=data(source),{books,version}=tape;
+    check(tape.revision===revision&&version===1&&Object.keys(tape).length===3);
+    check(sha(JSON.stringify({books,version}))===tapeSHA256);
+    const opts=data(options),{timestamp,href}=opts;
+    check(Object.keys(opts).length===2&&typeof timestamp==='string'&&timestamp.length===24&&
+      iso(timestamp)===timestamp&&typeof href==='string'&&href.startsWith(path+'#h1='));
+    const codec=root.H1State.codec(revision,books),chosen=codec.read(href.slice(path.length));
+    check(chosen&&path+codec.write(chosen)===href);
+    const {slug,terms,sort,n}=chosen;
+    const state={slug,sort,n,signal:n===null?null:books[slug][n-1][0]};
+    const supplied=data(input);
+    check(Array.isArray(supplied)&&supplied.length===slugs.length);
+    const runs=slugs.map((id,i)=>{
+      const provided=supplied.find(r=>r.slug===id);
+      check(provided);
+      const replay=root.H1Model.simulate(id,books[id],terms);
+      const expected={...replay,name:names[id]};
+      if(Object.hasOwn(provided,'kind')){
+        const {kind,trigger,exit,color}=display[i];
+        Object.assign(expected,{kind,trigger,exit,color});
+      }
+      check(JSON.stringify(data(expected))===JSON.stringify(provided));
+      return ledger(replay);
+    });
+    const meta={schema:'goldbots.h1.lab.v1',timestamp,href,revision,tapeVersion:version,
+      depositUsd:usd(terms.deposit*10000),commissionPerLotUsd:usd(terms.fee*1000),
+      stepLots:(terms.step/1000).toFixed(3),cashRiskUsd:terms.mode==='cash'?usd(terms.risk*100):null};
+    const notes={tapeSHA256,modelSHA256,
+      coverage:'Historical XAUUSD H1, January through November 2026 UTC. Five separate simulated accounts.',
+      startUtc:'2026-01-01T00:00:00.000Z',endExclusiveUtc:'2026-12-01T00:00:00.000Z',
+      assumptions:'100 closed hourly bars to warm up. First observation within 60 seconds. One position at a time, up to 1 lot. Fees charged once per fill. Fixed uses initial cash, compound uses last closed cash.',
+      units:'Deposit in USD. Risk in basis points or cents for cash mode. Step in 0.001 lots. Fee in USD 0.0001 per 0.001 lot, round trip.',
+      ledger:'Signal is due time in UTC epoch milliseconds. Decision n and trade numbers start at 1 per rule. Observed time includes skips. An occupied account has no available budget value.',
+      limitations:'Recorded candidates only. Loss can exceed budget. Closed balance drawdown only. No margin, swaps, live execution or forward evidence. Blank fields are unavailable.'};
+    const json=JSON.stringify({...meta,...notes,terms,state,runs});
+    return {json,csv:table(meta,notes,terms,state,runs)};
+  }
+  root.H1Report=Object.freeze({create});
+})(self);
+;
 ;(()=>{
   'use strict';
   const $=id=>document.getElementById(id);
@@ -1674,9 +2038,10 @@ window.mountH1Vault=mountVault;})();;
   const config=$('hbConfig');
   config.open=!compact.matches;
   let priorMode='fixed';
-  let state,series,race,tickets,closeMap,closeCosts,epoch=0,dirty=false;
+  let state,series,race,tickets,closeMap,closeCosts,closeOverlap,epoch=0,dirty=false;
   function info(text){
     $('hbCopyDecision').textContent='Copy link';
+    $('hbFileNotice').textContent='';
     const box=$('hbMessage');
     box.textContent=text;box.hidden=!text;
     $('hbManual').hidden=true;$('hbManual').value='';
@@ -1724,6 +2089,7 @@ window.mountH1Vault=mountVault;})();;
     $('hbShare').disabled=$('hbSave').disabled=dirty;
     $('hbVault').inert=dirty;
     $('hbReview').inert=dirty;
+    $('hbJSON').disabled=$('hbCSV').disabled=dirty;
     $('hbRace').inert=dirty;
     $('hbExplain').disabled=dirty;
     $('hbTerms').textContent=state?(dirty?'Previous test · ':'')+describe(state.terms):'';
@@ -1808,9 +2174,15 @@ window.mountH1Vault=mountVault;})();;
     $('hbTool').hidden=false;$('hbLinks').hidden=false;$('hbLoading').hidden=true;
     $('hbSort').value=state.sort;
     setFields(state.terms);
-    race?.destroy();closeMap?.();
+    race?.destroy();closeMap?.();closeOverlap?.();
     race=HourTrack.mount($('hbRace'),series,choose,state.terms.deposit*10000);
     standings();detail();
+    closeOverlap=H1Overlap.mount($('hbOverlap'),series,(slug,due)=>{
+      if(dirty||!state)return;
+      const n=series.find(r=>r.slug===slug)?.decisions.findIndex(d=>d.due===due)+1;
+      if(!n)return;
+      state={...state,slug,n};detail();url(true);focus('hbTickets');
+    });
     closeMap=H1Map.mount($('hbMap'),series,tape,(slug,terms)=>{
       if(dirty)return;
       apply({...state,slug,terms,n:slug===state.slug?state.n:null});
@@ -1837,7 +2209,7 @@ window.mountH1Vault=mountVault;})();;
     const next=codec.read(location.hash);
     if(!next){
       epoch++;
-      race?.destroy();tickets?.destroy();closeMap?.();closeCosts?.();
+      race?.destroy();tickets?.destroy();closeMap?.();closeCosts?.();closeOverlap?.();
       $('hbOptimizer').removeAttribute('href');
       $('hbOptimizer').setAttribute('aria-disabled','true');
       state=null;$('hbTool').hidden=true;$('hbShare').disabled=$('hbSave').disabled=true;
@@ -1849,6 +2221,25 @@ window.mountH1Vault=mountVault;})();;
     if(state.n)focus('hbTickets');
     else if(fromVault)focus('hbResult');
   }
+  function download(format){
+    if(dirty||!state)return;
+    const timestamp=new Date().toISOString();
+    const href='/hourly/lab/'+codec.write(state);
+    try{
+      const payload=H1Report.create(series,tape,{timestamp,href})[format];
+      const type=format==='csv'?'text/csv;charset=utf-8':'application/json';
+      const link=document.createElement('a'),address=URL.createObjectURL(new Blob([payload],{type}));
+      link.href=address;
+      link.download='goldbots-h1-'+timestamp.slice(0,19).replaceAll(':','-')+'Z.'+format;
+      document.body.append(link);
+      try{link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(address),2000);}
+      $('hbFileNotice').textContent='Report prepared · '+format.toUpperCase()+' · '+timestamp.slice(0,19).replace('T',' ')+' UTC';
+    }catch{
+      $('hbFileNotice').textContent='Report unavailable. Reset the test and try again.';
+    }
+  }
+  $('hbJSON').onclick=()=>download('json');
+  $('hbCSV').onclick=()=>download('csv');
   $('hbForm').onsubmit=e=>{
     e.preventDefault();
     const terms=preview();
