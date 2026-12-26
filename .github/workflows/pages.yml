@@ -87,7 +87,8 @@ jobs:
                          'sweep.css':24*1024,'h1-worker.js':18*1024})
           limits.update({'hourly/walk-forward/index.html':12*1024,'walk.js':400*1024,
                          'walk.css':24*1024,'walk-worker.js':28*1024})
-          require(len(limits) == 151, 'Incorrect public file count')
+          limits.update({'hourly/portfolio/index.html':10*1024,'team.js':144*1024,'team.css':19*1024})
+          require(len(limits) == 154, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -177,6 +178,7 @@ jobs:
           pages.append(('/hourly/lab/', 'bench'))
           pages.append(('/hourly/optimizer/', 'sweep'))
           pages.append(('/hourly/walk-forward/', 'walk'))
+          pages.append(('/hourly/portfolio/', 'team'))
           pages.append(('/optimizer/', 'optimizer'))
           pages.append(('/trade-history/', 'history'))
           pages.extend([('/presets/','presets'),('/spectra/','spectra')])
@@ -190,6 +192,14 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
+                  continue
+              if mode == 'team':
+                  require(sources == ['/team.js'] and 'defer' in scripts[0] and page.has('h1')
+                          and page.has('link', rel='stylesheet', href='/team.css')
+                          and page.has('form', id='ttForm') and page.has('div', id='ttPlayer')
+                          and page.has('div', id='ttLedger') and page.has('button', id='ttRun')
+                          and b"connect-src 'none'" in assets['hourly/portfolio/index.html']
+                          and b'H1Team.simulate' in assets['team.js'], 'Invalid hourly portfolio')
                   continue
               if mode == 'walk':
                   require(sources == ['/walk.js'] and 'defer' in scripts[0] and page.has('h1')

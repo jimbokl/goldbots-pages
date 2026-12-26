@@ -642,7 +642,7 @@
 .bench nav.hbJump{height:auto;min-height:44px;gap:8px;justify-content:flex-start}
 @media(max-width:610px){
   .bench nav.hbJump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .bench #hbSweep{grid-column:1/-1;justify-content:center}
+  .bench :is(#hbSweep,#hbTeam){grid-column:1/-1;justify-content:center}
 }
 .bench #hbOptimizer[aria-disabled=true]{color:#a7adbc;cursor:default;text-decoration:none}
 

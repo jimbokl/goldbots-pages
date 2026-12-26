@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XAUUSD portfolio backtest for five gold bots | GoldBots</title>
+<meta name="description" content="Test five hourly gold strategies on one virtual account. Replay shared risk, change the priority order and see which XAUUSD trades a portfolio cap would block.">
+<link rel="canonical" href="https://goldbots.online/hourly/portfolio/">
+<meta property="og:url" content="https://goldbots.online/hourly/portfolio/">
+<meta property="og:title" content="Five gold strategies on one shared balance">
+<meta property="og:image" content="https://goldbots.online/art/roster.jpg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/hourly.css"><link rel="stylesheet" href="/team.css">
+<script defer src="/team.js"></script>
+</head>
+<body class="hour team">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt="">Gold<em>Bots</em></a>
+<a href="/hourly/">Hourly race</a><a href="/hourly/lab/" id="ttLab">Account Lab</a><a href="/hourly/optimizer/">Optimizer</a></nav></header>
+<main>
+<div class="hrTop"><div>
+<p class="hrLabel">XAUUSD · Jan–Nov 2026 UTC</p>
+<h1>One balance. Five gold bots.</h1>
+<p class="hrIntro">Replay historical trades under one risk limit. Change the order to see which signals get blocked.</p>
+</div><div class="ttActions"><button type="button" class="ttBtn" id="ttJump" disabled>Chart ↓</button><button type="button" class="ttBtn" id="ttReset">Reset</button><button type="button" class="ttBtn ttGold" id="ttShare" disabled>Copy setup</button></div></div>
+<p id="ttStatus" role="status"></p>
+<input hidden id="ttUrl" aria-label="Copy this exact replay address" readonly>
+<p id="ttLoad">Preparing the recorded decisions…</p>
+<noscript><p>This simulation needs JavaScript. <a href="/research/gold-bot-overfitting/">Read about testing gold strategies</a>.</p></noscript>
+<div hidden id="ttTool">
+<div class="ttGrid">
+<details id="ttConfig" class="ttBox">
+<summary>Build your portfolio</summary>
+<form id="ttForm" novalidate>
+<div class="ttFields">
+<label>Deposit · USD<input name="deposit" id="ttDeposit" inputmode="numeric" value="1000" required></label>
+<label>Fee · USD/lot<input name="fee" id="ttFee" inputmode="decimal" value="7" required aria-describedby="ttFeeNote"></label>
+<label>Per trade · %<input name="risk" id="ttRisk" inputmode="decimal" value="0.50" required></label>
+<label>Shared cap · %<input name="cap" id="ttCap" inputmode="decimal" value="1.00" required></label>
+<label class="ttWide">Risk based on<select id="ttMode" name="mode"><option value="fixed">Initial deposit</option><option value="compound">Closed balance</option></select></label>
+<label class="ttWide">Minimum and step<select id="ttStep" name="step"><option value="1">0.001 lot</option><option value="10">0.01 lot</option></select></label>
+</div>
+<p id="ttFeeNote">The fee covers both sides and counts toward planned risk.</p>
+<fieldset id="ttOrder"><legend>Priority at the same time</legend>
+<p>Choose one or more bots. The top bot goes first.</p>
+<div id="ttPicks"></div>
+<button class="ttBtn" id="ttReverse" type="button">Reverse priority</button></fieldset>
+<p id="ttError" role="alert"></p>
+<div class="ttActions"><button id="ttRun" type="submit" class="ttBtn ttGold">Run portfolio</button><button id="ttUndo" type="button" class="ttBtn" disabled>Undo edits</button></div>
+</form>
+</details>
+<section id="ttResult" tabindex="-1" aria-label="Portfolio results">
+<h2 id="ttTitle">Shared account</h2>
+<p id="ttTerms"></p>
+<div id="ttStats"></div>
+<div id="ttRiskNote"></div>
+<div id="ttPlayer" tabindex="-1"></div>
+</section>
+</div>
+<div id="ttBelow">
+<section id="ttContrib" class="ttSection">
+<h2>Who used the budget?</h2>
+<p>Each row shows one strategy’s share of the same account. A cap refusal leaves existing positions untouched.</p>
+<div id="ttRows"></div>
+<div class="ttBox" id="ttCompare"></div>
+</section>
+<section class="ttSection" id="ttDecision">
+<div id="ttTicket" tabindex="-1"></div>
+<div id="ttLedger"></div>
+</section>
+</div>
+</div>
+<section class="ttSection" id="ttMethod">
+<h2>What this replay measures</h2>
+<p>Every bot reads the same historical XAUUSD market. Signals use closed hourly bars after a 100-bar warm-up. The simulator checks the first observed entry within 60 seconds. Records include settlement times and cash changes derived from archived bid and ask ticks. Gaps can delay exits.</p>
+<p>The deposit is virtual. Each order reserves its planned stop loss and round-trip fee, up to one lot. A trade that does not fit is skipped in full. Opposite positions stay separate. Entries at the same instant are checked in priority order before any settlements. Each bot may hold one position.</p>
+<p>Only closed trades move the balance. Existing reservations stay in place if a loss reduces the cap. A gap can push a loss beyond its budget. Drawdown uses each settlement and omits unrealized losses. The model omits margin, swaps and broker liquidation. Changing the priority after looking at outcomes is retrospective research.</p>
+<p>Runs in your browser. The setup link includes the simulated amounts, order and selected signal. No account connection or live orders.</p>
+</section>
+</main>
+<footer><a href="/hourly/optimizer/">Optimizer</a><a href="/hourly/walk-forward/">Quarterly tests</a><a href="/research/gold-bot-overfitting/">Selection bias</a><a href="/methodology/">Methodology</a><a href="/presets/">All presets</a></footer>
+</body></html>
