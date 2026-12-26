@@ -13,8 +13,8 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
 #league :focus-visible,.lgDialog :focus-visible{outline:3px solid #7fd8ff;outline-offset:3px}
 #league p,.lgDialog p{color:var(--sub);margin:7px 0 16px;font:inherit;line-height:1.44;max-width:none}
 #league p:empty{display:none}
-#league h1{font:800 clamp(34px,4.2vw,56px)/1.08 Body,system-ui,sans-serif;letter-spacing:-.046em;text-transform:none;text-shadow:none;margin:5px 0}
-#league h1 em{color:var(--warm);font-style:normal}
+#league #lgTitle{font:800 clamp(34px,4.2vw,56px)/1.08 Body,system-ui,sans-serif;letter-spacing:-.046em;text-transform:none;text-shadow:none;margin:5px 0}
+#league #lgTitle em{color:var(--warm);font-style:normal}
 #league .lgKicker,.lgDialog .lgKicker{font:750 13px/1.4 Body,system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--warm);margin:0}
 .lgTop,.lgTopActions,.lgRowTools,#lgSummary,.lgViews,#lgPages,.lgTrial{display:flex;align-items:center;justify-content:space-between;gap:8px 15px;flex-wrap:wrap}
 #league .lgFilter,#lgMore{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;align-items:end;margin:21px 0 12px}
@@ -70,7 +70,7 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
  #league .lgHead{display:none}
  #league .lgCard{grid-template-columns:repeat(3,minmax(0,1fr));text-align:left;padding:14px;gap:14px 7px}
  #league .lgID{grid-column:1/-1;grid-row:1;padding-left:44px}
- .lgRank{align-self:start;margin-top:9px}
+ .lgRank{justify-self:start;align-self:start;margin-top:9px;pointer-events:none}
  #league .lgID .lgName{font-size:18px}
  #league .lgDD{text-align:center}
  #league .lgFills{text-align:right}
@@ -128,3 +128,11 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
 #league #lgForget{display:flex}
 #league #lgForget[hidden]{display:none}
 .lgDialog .lgTop .lgButton{flex-shrink:0;white-space:nowrap}
+
+#floor #marketTable #league #lgTitle{font-size:clamp(34px,4.2vw,56px);text-transform:none;text-shadow:none}
+#league .lgID .lgName{white-space:normal;text-align:left}
+#league #lgList .lgCard{max-width:none}
+#floor #league .lgViews button{min-height:44px}
+#floor #league :is(input,select){letter-spacing:normal}
+#floor #league button{text-transform:none;letter-spacing:normal}
+#floor #league .lgViews{flex-wrap:wrap}

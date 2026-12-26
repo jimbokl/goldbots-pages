@@ -1,4 +1,5 @@
 window.GoldFitVersions={solo:"412fec862f344a7b57d850bc",team:"c6b6a4a1a2c6e63586e29a72"};
+window.GoldTestStatus={"11":"history","2423":"empty","946":"history","2338":"incomplete","2404":"history","2205":"empty","2381":"incomplete","1567":"history","7":"empty","2327":"history","1578":"empty","2382":"incomplete","2379":"incomplete","10":"history","4":"empty","1088":"empty","817":"history","1767":"history","2378":"incomplete","1163":"history","2406":"history","2478":"history","1156":"history","2405":"history","1985":"history","894":"history","237":"incomplete","12":"history","2":"history","9":"incomplete","33":"history","667":"history","492":"history","1":"empty","1286":"history","6":"empty","2380":"incomplete"};
 if(window.goldMarketHome){
 // Cost attribution for the historical calendar only. Entries and exits stay fixed.
 ;(()=>{
@@ -451,7 +452,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
         throw Error('Invalid directory entry');
       const id = i + 1;
       return entry(name, 'listing', window.GoldEAPath?.(id) || '/experts/#id=' + id, platform,
-        'Untested listing · ' + (evidence.has(ev) ? ev + ' · ' : '') + '#' + id);
+        ({history:'MT5 backtest',empty:'Tested · no trades',incomplete:'Incomplete test'}[window.GoldTestStatus?.[id]]||'Listing')+' · ' + (evidence.has(ev) ? ev + ' · ' : '') + '#' + id);
     });
   }
 
@@ -623,7 +624,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       } else if (state === 'loading') {
         status.textContent = 'Loading EA directory…' + (total ? ' ' + count + ' in presets.' : '');
       } else if (!query) {
-        status.textContent = (home ? '7 bot studies · ' : '') + presetCount + ' simulated presets · ' + number(items.length - presetCount) + ' untested listings';
+        status.textContent = number(items.length - presetCount) + ' EA listings · Search by name or #ID';
       } else {
         status.textContent = total ? count + (total > rows.length ? ' · Refine the name' : '') :
           'No matches. Check the spelling or try a shorter name.';
@@ -841,7 +842,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
   const period=$('fitPeriod').value,shared=period==='team',hourly=shared||period==='h1';
   $('fitScope').textContent=hourly?
     (shared?'Five bots share one balance with a 1% risk cap.':'Five bots start with separate balances.')+
-    ' Jan–Nov 2026 · 0.001 lot minimum · $7 per lot.':'Test 30 range presets on the same virtual account.';
+    ' Jan–Nov 2026 · 0.001 lot minimum · $7 per lot.':'Test opening range strategies on the same virtual account.';
   try{
    if(hourly){
     const value=(id,field,places,min,max,message)=>{
@@ -880,7 +881,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
  const usd=n=>money.format(n);
  const pct=n=>(n>0?'+':'')+n.toFixed(2)+'%';
  const color=n=>n>0?'plus':n<0?'minus':'';
- const duration=s=>s?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':'—';
  const stamp=t=>historical?fullStamp(t):t?new Date(t*1000).toISOString().slice(5,16).replace('T',' '):'—';
  const now=()=>Math.floor(Date.now()/1000);
  const start=Date.UTC(2026,11,26)/1000;
@@ -895,16 +895,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
  const sampleUrl='https://xaus.com/api/v1/intraday?symbol=xau&hours=48';
  const archiveUrl='https://raw.githubusercontent.com/jimbokl/goldbots-pages/paper-v1/data.json';
  const quoteUrl='https://xaus.com/api/v1/spot?compact=1';
- const fields=[['gain','Return'],['dd','Max DD'],['seconds','Time in trades'],['equity','Equity'],['balance','Balance'],['trades','Trades'],['rate','Win rate'],['last','Last action'],['name','Bot name']];
- let sort='gain',dir=-1,all=[],archive=[],recent=seed,spot=null,quotes=[],selected='midas',replay=false;
+ let all=[],archive=[],recent=seed,spot=null,quotes=[],selected='midas',replay=false;
  let ingested=null;
  let archiveOK=false,samplesOK=false,providerOK=false,nextArchive=0,nextSamples=0,nextQuote=0,refreshing=false;
  const favorites=new Set();
  try{for(const slug of JSON.parse(localStorage.getItem('goldbots.watch')||'[]'))if(bots.some(b=>b.slug===slug))favorites.add(slug)}catch{}
  const buttons={live:$('forward'),replay:$('prior')};
  for(const el of document.querySelectorAll('#floor [data-book]'))buttons[el.dataset.book]=el;
- const selectOptions=fields.map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join('');
- $('deskSort').innerHTML=selectOptions;
  $('deskModel').textContent='Each strategy records the first two, three or four hours from midnight in New York. A breakout follows a move outside this range. A reversal waits for a return inside. One attempt per session, on the next sample. The stop is the opposite edge or the excursion extreme, respectively. Winners are capped at the target. Losses can exceed $5. The five-minute books close remaining trades at 16:00 New York (13:00 on Dec 24). Historical seasons use half-hour samples and close at 15:30 (12:30 on Dec 24). Each trade includes $0.20 of illustrative round-trip friction. Fractional sizing, no margin or funding model. Missing observations can cancel an unresolved trade.';
  function changeHeading(node,tag){
   const heading=document.createElement(tag);
@@ -930,90 +927,60 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
   const id=q.get('bot');
   selected=bots.some(b=>b.slug===id)?id:'midas';
   for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(id===book));
+  const show=book!=='live'||q.get('paper')==='1'||['#focusBot','#deskHelp','#goldChart'].includes(location.hash);
+  const top=$('lgTitle'),paper=$('paperHeading');
+  if(dashboardOnly){
+   changeHeading(top,show?'h2':'h1');
+   changeHeading(paper,show?'h1':'h2');
+  }else if(paper.tagName==='H1')changeHeading(paper,'h2');
+  $('paperDesk').hidden=!show;
+  $('rankings').hidden=show;
+  $('openPaper').textContent=(bots.find(b=>b.slug===selected)?.name||'Midas')+' · Paper account →';
+  $('paperChoice').value=selected;
   display();
  }
- function navigate(id,kind){
-  history.replaceState(null,'','#book='+kind+'&bot='+id);
+ function navigate(id,kind,opening=false){
+  const href='#book='+kind+'&bot='+id+(kind==='live'?'&paper=1':'');
+  if(opening)history.pushState({paperEntry:true,returnBot:selected,screen:history.state?.league},'',href);
+  else history.replaceState(history.state?.paperEntry?history.state:null,'',href);
   route();refresh();
  }
  for(const [kind,b] of Object.entries(buttons))b.onclick=()=>navigate(selected,kind);
  window.addEventListener('hashchange',route);
  window.addEventListener('goldcalendar',display);
- function sortBy(field,order){
-  dir=order??(sort===field?-dir:['name','dd'].includes(field)?1:-1);
-  sort=field;$('deskSort').value=field;table();
-  rankings.scrollTop=0;
-  rankings.scrollLeft=0;
-  const col=document.querySelector('#deskColumns th[data-sort="'+field+'"]');
-  rankings.scrollLeft=Math.max(0,col.offsetLeft+col.offsetWidth-rankings.clientWidth);
+ for(const bot of [...bots].sort((a,b)=>a.name.localeCompare(b.name,'en'))){
+  $('paperChoice').add(new Option(bot.name,bot.slug));
  }
- $('deskSort').onchange=e=>sortBy(e.target.value);
- $('sortDir').onclick=()=>sortBy(sort,-dir);
- $('deskFilter').onchange=$('findBot').oninput=()=>{rankings.scrollTop=0;table()};
- $('resetFind').onclick=()=>{$('findBot').value=$('deskFilter').value='';table()};
- const rankings=document.querySelector('#floor .tableShell');
- $('moreDesk').onclick=()=>{$('deskHelp').open=true;$('deskHelp').querySelector('summary').focus();$('deskHelp').scrollIntoView()};
+ $('paperChoice').onchange=e=>navigate(e.target.value,book);
  $('switchHistory').onclick=()=>{navigate(selected,'mtd');buttons.mtd.focus()};
- $('backRanks').onclick=()=>{(document.querySelector('#deskRows .picked .rowbot')||rankings).focus({preventScroll:true});$('rankings').scrollIntoView()};
- const cap=(key,title)=>'<th data-sort="'+key+'"><button>'+title+' <span></span></button></th>';
- $('deskColumns').innerHTML='<th aria-label="Watch"></th>'+cap('name','Bot')+'<th>Position</th><th>Equity curve</th>'+
-   ['equity','gain','dd','seconds','trades','rate','balance','last'].map(k=>cap(k,fields.find(([id])=>id===k)[1])).join('')+'<th>Profile</th>';
- $('deskColumns').onclick=e=>{const th=e.target.closest('th[data-sort]');if(th)sortBy(th.dataset.sort)};
- function spark(values){
-  if(values.length<2)return '—';
-  const lo=Math.min(...values),range=Math.max(...values)-lo;
-  const ps=values.map((p,i)=>(i*88/(values.length-1)).toFixed(1)+','+(range?29-26*(p-lo)/range:16).toFixed(1)).join(' ');
-  return '<svg viewBox="0 0 88 32" width="88" height="32" aria-hidden="true"><polyline points="'+ps+'" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
- }
- function active(b){return b.trades>0||b.side!=='Flat'}
- function table(){
-  const term=$('findBot').value.trim().toLowerCase(),filter=$('deskFilter').value;
-  const list=all.filter(b=>(b.name+' '+b.rule).toLowerCase().includes(term)&&
-    (!filter||filter===b.mode||(filter==='open'&&b.side!=='Flat')||(filter==='star'&&favorites.has(b.slug))));
-  list.sort((a,b)=>{
-   const name=a.name.localeCompare(b.name,'en');
-   if(sort==='name')return dir*name;
-   if(sort==='gain'&&active(a)!==active(b))return active(a)?-1:1;
-   if((a[sort]==null)!==(b[sort]==null))return a[sort]==null?1:-1;
-   return dir*(a[sort]-b[sort])||a.dd-b.dd||b.trades-a.trades||name;
-  });
-  $('sortDir').textContent=dir>0?'↑':'↓';
-  for(const th of document.querySelectorAll('#deskColumns th[data-sort]')){
-   const active=th.dataset.sort===sort;
-   th.setAttribute('aria-sort',active?(dir===1?'ascending':'descending'):'none');
-   th.querySelector('span').textContent=active?$('sortDir').textContent:'';
-  }
-  $('totalBots').textContent=list.length;
-  $('findEA').href='/experts/'+(term?'#q='+encodeURIComponent(term.slice(0,120)):'');
-  $('noRows').hidden=!!list.length||!all.length;
-  $('emptyPeriod').hidden=!!all.length;
-  $('waitingDesk').hidden=book!=='live'||all.some(active);
-  const ranks=new Map(all.filter(active).sort(byReturn).map((b,i)=>[b.slug,i+1]));
-  const focus=document.activeElement?.dataset.focusbot;
-  $('deskRows').innerHTML=list.map(b=>{
-   const star=favorites.has(b.slug),rank=ranks.get(b.slug);
-   return '<tr data-bot="'+b.slug+'" class="'+(selected===b.slug?'picked':'')+'">'+
-    '<td><button class="star" data-focusbot="s'+b.slug+'" aria-label="Watch '+b.name+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></td>'+
-    '<td><button class="rowbot" data-focusbot="b'+b.slug+'"><small class="rowRank" title="Overall return rank">'+(rank||'–')+'</small><i class="botImage face'+b.face+'"></i><span>'+b.name+'<small>'+b.rule+'</small></span></button></td>'+
-    '<td class="position '+b.side+'">'+b.side+'</td><td class="'+color(b.gain)+'">'+spark(b.line)+'</td><td>'+usd(b.equity)+'</td>'+
-    '<td class="'+color(b.gain)+'">'+(rank?pct(b.gain):'—')+'</td><td>'+(rank?b.dd.toFixed(2)+'%':'—')+'</td><td>'+duration(b.seconds)+'</td><td>'+b.trades+'</td><td>'+(b.rate===null?'—':b.rate.toFixed(1)+'%')+'</td><td>'+usd(b.balance)+'</td><td title="UTC">'+stamp(b.last)+'</td>'+
-    '<td><a href="'+profile(b.slug)+'">Profile ↗</a></td></tr>';
-  }).join('');
-  if(focus)document.querySelector('[data-focusbot="'+focus+'"]')?.focus({preventScroll:true});
- }
- $('deskRows').onclick=e=>{
-  const tr=e.target.closest('tr');if(!tr||e.target.closest('a'))return;
-  const id=tr.dataset.bot;
-  if(e.target.closest('.star')){
-   if(favorites.has(id))favorites.delete(id);else favorites.add(id);
-   try{localStorage.setItem('goldbots.watch',JSON.stringify([...favorites]))}catch{$('sortNote').textContent='Storage unavailable. Stars will last for this visit.'}
-   table();return;
-  }
-  navigate(id,book);
-  const target=$('focusBot');
-  target.querySelector('a')?.focus({preventScroll:true});
-  if(matchMedia('(max-width: 930px)').matches||target.getBoundingClientRect().top<0)target.scrollIntoView({block:'start'});
+ $('openPaper').onclick=()=>{
+  navigate(selected,book,true);$('paperChoice').focus({preventScroll:true});window.scrollTo(0,0);
  };
+ $('backRanks').onclick=$('closePaper').onclick=()=>{
+  const restoreFocus=()=>{$('openPaper').focus({preventScroll:true});window.scrollTo(0,0)};
+  if(history.state?.paperEntry&&history.state.returnBot===selected){
+   window.addEventListener('hashchange',restoreFocus,{once:true});
+   history.back();return;
+  }
+  const hash='#book=live&bot='+selected,screen=history.state?.screen;
+  history.replaceState(screen?{league:{...screen,hash}}:null,'',hash);
+  route();restoreFocus();
+ };
+ $('paperStar').onclick=()=>{
+  if(favorites.has(selected))favorites.delete(selected);else favorites.add(selected);
+  try{localStorage.setItem('goldbots.watch',JSON.stringify([...favorites]))}
+  catch{$('sortNote').textContent='Storage unavailable. Stars will last for this visit.'}
+  table();
+ };
+ function table(){
+  $('paperStar').setAttribute('aria-pressed',String(favorites.has(selected)));
+  $('paperStar').textContent=favorites.has(selected)?'★ Watching':'☆ Watch';
+  for(const opt of $('paperChoice').options){
+   const b=bots.find(b=>b.slug===opt.value);
+   opt.textContent=(favorites.has(opt.value)?'★ ':'')+b.name;
+  }
+  $('waitingDesk').hidden=book!=='live'||all.some(b=>b.trades>0||b.side!=='Flat');
+ }
  function panel(b){
   const target=$('focusBot');
   if(!b){target._key=null;target.innerHTML='<p class="awaiting">No completed sessions here yet. <a href="/seasons/">See earlier seasons ↗</a></p>';return}
@@ -1068,7 +1035,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
   $('deskStatus').textContent=(data&&data.coverage||'No historical coverage yet.')+(end?' · '+data.source:'');
   GoldAttribution.render($('whyDesk'),all,all.filter(b=>b.trades).sort(byReturn)[0]);
   $('watchCaption').textContent=periods[book]+' · Historical · $1,000 per month · $5 risk';
-  $('sortNote').textContent='Select a preset for its last 20 trades. Ranks follow overall return.';
   GoldChart.update(view,[],'Daily gold',true);
   panel(bot);table();
  }
@@ -1112,7 +1078,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
   }catch{ /* Keep the live book independent of historical coverage. */ }
   leader(month);
   if(historical){showHistory(period);return}
-  $('sortNote').textContent='Select a preset to inspect trades. Stars save it to this browser.';
   const {feed,view:recentView,current,ticking,closed,status}=quoteState();
   const after=monthStart();
   const data=replay?demo:feed.filter(x=>x.t>=after);

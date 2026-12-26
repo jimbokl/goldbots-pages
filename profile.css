@@ -548,3 +548,110 @@
 
 .eaIndex li a{scroll-margin-block:22vh}
 .eaIndex li a:target{outline:2px solid #ffd069;background:#2c271f}
+
+.gbBench {
+  container: benchCard / inline-size;
+  --bcText: #f5f7fb;
+  --bcMuted: #bccbde;
+  --bcGold: #ffd16b;
+  --bcRisk: #ffa89f;
+  box-sizing: border-box;
+  min-width: 0;
+  margin-block: 16px;
+  padding: clamp(14px, 2.2vw, 24px);
+  border: 1px solid #3c4e65;
+  border-radius: 18px;
+  background: linear-gradient(118deg, #182940, #101c2c 65%, #151f2c);
+  color: var(--bcText);
+  font: 16px/1.45 Body, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.gbBench :is(h2,h3,p,dl,dd) {margin: 0}
+.gbBench :is(h2,h3) {font: bold 18px/1.2 Body, system-ui, sans-serif; text-transform: none}
+.gbBench .bcMeta {color: var(--bcGold); font-weight: bold}
+.gbBench h2 {margin-top: 5px; font-size: clamp(22px, 4cqi, 28px); letter-spacing: -.022em}
+.gbBench .bcStop {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  color: #ffbab1;
+  background: #48232a;
+  font-weight: bold;
+}
+.gbBench .bcPeriods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr));
+  gap: 10px;
+  margin-block: 14px;
+}
+.gbBench .bcPeriods > div {
+  container-type: inline-size;
+  background: #0c1624;
+  border: 1px solid #354760;
+  border-radius: 12px;
+  padding: clamp(12px, 2.5cqi, 18px);
+}
+.gbBench h3, .gbBench .bcMore {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 10px;
+}
+.gbBench :is(h3 span,dt,.bcMore > span,.bcNote) {
+  color: var(--bcMuted);
+  font: 15px/1.4 Body, system-ui, sans-serif;
+}
+.gbBench .bcPeriods p {margin-top: 8px; color: var(--bcMuted)}
+.gbBench dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gbBench dl > div {flex: 1 0 max-content; min-width: min(92px, 100%); max-width: 100%}
+.gbBench dd {
+  margin-top: 2px;
+  font-size: clamp(19px, 8cqi, 26px);
+  letter-spacing: -.02em;
+  font-weight: bold;
+  line-height: 1.15;
+}
+.gbBench :is(.bcDeep,.bcStop ~ .bcPeriods) dl div:first-child dd:not(.bcLoss) {
+  color: var(--bcMuted);
+  font-weight: 400;
+  font-size: clamp(17px, 7cqi, 22px);
+}
+.gbBench .bcLoss, .gbBench .bcDeep dl div:last-child dd {color: var(--bcRisk)}
+.gbBench .bcMore {margin-top: 12px; row-gap: 10px}
+.gbBench .bcMore a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  min-height: 46px;
+  border-radius: 10px;
+  color: #161109;
+  background: var(--bcGold);
+  text-decoration: none;
+  font-weight: bold;
+}
+.gbBench .bcMore a:hover {background: #ffe192; color: #161109; filter: none}
+.gbBench .bcMore a:focus-visible {outline: 3px solid #88f3ff; outline-offset: 4px}
+@container benchCard (max-width: 330px) {
+  .gbBench .bcMore a {width: 100%}
+}
+@container benchCard (min-width: 550px) {
+  .gbBench .bcPeriods > div:only-child {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .gbBench .bcPeriods > div:only-child h3 {display: grid}
+  .gbBench .bcPeriods > div:only-child :is(dl,p) {margin: 0}
+}

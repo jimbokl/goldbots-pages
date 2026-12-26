@@ -510,7 +510,7 @@
 })(window);
 ;
 // Public code contains the same allowlisted input fingerprint as Rankings.
-// All advisor-specific material enters through an explicit local file selection.
+// Public numerical summaries have their own digest. Local reports never become public inputs.
 (() => {
   'use strict';
   const usd = n => n.toLocaleString('en-US',{style:'currency',currency:'USD'});
@@ -534,11 +534,26 @@
     freeze(records);
     verified.add(records);return records;
   }
-  const verified=new WeakSet();
+  const verified=new WeakSet(), published=new WeakSet();
+  async function benchmark(listings){
+    const res=await fetch('/benchmarks.json',{credentials:'omit'});
+    if(!res.ok)throw Error('Missing benchmark');
+    const bytes=await res.arrayBuffer();
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(hash!=='d45ef950f3321425a6b6f4e976f67cbe2c03ce388fa02f30d6c3177ab51a8add')throw Error('Benchmark changed');
+    const rows=JSON.parse(new TextDecoder().decode(bytes));
+    for(const r of rows)r.name=r.source?listings[r.source-1][0]:'MT5 test '+r.id;
+    function freeze(o){
+      if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o)}
+    }
+    freeze(rows);
+    verified.add(rows);published.add(rows);return rows;
+  }
   let active;
   const picked=new WeakMap();
   function show(records,{id,listing,changed}){
     if(!verified.has(records))throw Error('Open the original benchmark file');
+    const builtIn=published.has(records);
     const exact=id?records.filter(b=>b.id===id):records.filter(b=>listing&&b.source===listing);
     if(exact.length>1)throw Error('Multiple identities');
     active?.();
@@ -546,14 +561,14 @@
     dialog.setAttribute('aria-labelledby','esTitle');
     const previous=document.activeElement;
     const toolbar=el(dialog,'div','','esToolbar');
-    const title=el(toolbar,'h2','MT5 · Local benchmark');
+    const title=el(toolbar,'h2',builtIn?'MT5 backtest':'MT5 · Local benchmark');
     title.id='esTitle';
     const close=el(toolbar,'button','Close');
     close.type='button';
     const content=el(dialog,'div','','esBody');
     const notice=el(content,'div','','esNotice');
     const controls=el(content,'div','','esControls');
-    const search=el(el(controls,'label','Search this file'),'input');
+    const search=el(el(controls,'label',builtIn?'Search tests':'Search this file'),'input');
     search.type='search';search.placeholder='Name, #listing or build';search.autocomplete='off';
     const field=el(el(controls,'label','Recorded build'),'select');
     const item=el(content,'div','','esItem');
@@ -599,7 +614,9 @@
         return;
       }
       const linked=listing&&bot.source===listing;
-      notice.textContent=linked?'Matched listing #'+listing+' by archived source URL. The current release may differ.':
+      notice.textContent=builtIn?
+        (bot.source?'Listing #'+bot.source+' · tested source revision. Check the current version before comparing.':
+          'Anonymous build · no verified listing match. This reference identifies one tested file.') : linked?'Matched listing #'+listing+' by archived source URL. The current release may differ.':
         (listing?'Separate archive · This result does not belong to the listing behind this window.':
           'Private file · closing this window returns to Rankings.');
       notice.classList.toggle('esCaution',!!listing&&!linked);
@@ -654,5 +671,5 @@
     try{filter(true)}catch(err){destroy();throw err}
     return destroy;
   }
-  window.EAStudy=Object.freeze({read,show,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
+  window.EAStudy=Object.freeze({read,benchmark,show,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
 })();

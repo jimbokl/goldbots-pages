@@ -10,7 +10,7 @@
 #board .secondary :is(a,button),#board .actions a,#board summary {display:inline-flex;align-items:center;min-height:44px;color:#ffcf6b}
 #board .secondary button{border:0;background:none;margin-left:auto}
 #board .primary{background:#ffcb5b;color:#16100a;border-color:#ffc246;display:inline-flex;align-items:center;font-weight:bold}
-#board .filters{display:grid;grid-template-columns:1.55fr 1.65fr 1.22fr .9fr .9fr;gap:12px}
+#board .filters{display:grid;grid-template-columns:1.55fr 1.35fr 1.1fr 1fr .9fr;gap:12px}
 #board label{min-width:0;font:15px/1.5 Body;color:#c5cfdf}
 #board label :is(input,select){display:block;width:100%;margin-top:5px;font-size:16px}
 #board p:not(.kicker){color:#bdcada;margin:12px 0 16px}
@@ -35,7 +35,6 @@
 #board .settings select{min-width:110px}
 #board .record:focus-visible{outline-offset:-3px}
 @media(max-width:850px){
- #board .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
  #board .record{grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 12px}
  #board .rank,#board .arrow{display:none}
  #board .bot,#board .dates{grid-column:1/-1}
@@ -44,27 +43,51 @@
  #board .secondary button{margin:0;padding:0}
 }
 @media(max-width:550px){
- #board .filters{grid-template-columns:1fr 1fr}
- #board .filters label:first-child{grid-column:1/-1}
  #board .metric{font-size:14px;white-space:normal;overflow-wrap:anywhere}
  #board .secondary{gap:0 14px}
  #board .pages{gap:6px}
  #board :is(input,select,button){padding:8px}
 }
-#board #shortcuts{margin-top:16px;gap:8px}
+#board #modes{padding:10px 0;border-block:1px solid #2e3c50;margin:12px 0}
+#board #modes label{display:flex;align-items:center;gap:10px}
+#board #series{width:auto;margin:0;min-width:0}
+#board #shortcuts{gap:8px}
+#board #unavailable{margin:10px auto;color:#ffda8c}
+#board #resultsBar{color:#c3d1e3;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px}
+#board #matches:not(:empty),#board #lookup{margin-top:10px}
+#board .listingMatch{display:flex;align-items:center;border-bottom:1px solid #324154;background:#0d131d}
+#board .listingMatch .record{min-width:0;border-bottom:0}
+#board .listingMatch .openStudy{flex:none;color:#ffd47a;margin:6px 6px 6px 0}
+#board .bot .linked{color:#ffda8c}
+#board .filters{margin-top:14px}
+#board .filters:not(:has(#evidence:enabled)){grid-template-columns:1.6fr repeat(3,1fr)}
+#board :is(.record,.metric,.dates){min-width:0;overflow-wrap:anywhere}
+#board [hidden]{display:none!important}
+#board :is(button,input,select,a,summary):focus-visible{outline:2px solid #ffce66;outline-offset:2px}
+@media(max-width:980px){
+ #board .filters,#board .filters:not(:has(#evidence:enabled)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #board .listingMatch{display:block}
+ #board .listingMatch .openStudy{margin:0 12px 10px}
+}
+@media(max-width:740px){
+ #board #modes :is(label,.actions){width:100%}
+ #board #series{flex:1}
+ #board #shortcuts button{flex:1}
+}
 #board #shortcuts button[aria-pressed=true]{color:#ffdc81;background:#29261f;border-color:#967438}
 
 #board #expand{display:none}
 @media(max-width:550px){
  #board {padding-top:12px}
  #board .boardTop:first-child :is(.kicker,.primary),#board .secondary{display:none}
- #board #shortcuts{gap:6px;margin:10px 0}
- #board #shortcuts button{flex:1;white-space:nowrap;font-size:15px}
- #board #shortcuts button:nth-child(n+3){display:none}
+ #board #shortcuts{gap:5px;margin:0}
+ #board #shortcuts button{white-space:nowrap;font-size:14px;padding:6px 3px}
+ #board .filters,#board .filters:not(:has(#evidence:enabled)){grid-template-columns:minmax(0,1fr) auto}
+ #board .filters label:not(:first-child){grid-column:1/-1}
  #board #expand{display:block;align-self:end}
  #board .filters{gap:7px 10px}
  #board .filters:has(#expand[aria-expanded=false]) label:nth-of-type(n+3){display:none}
- #board .filters #expand[aria-expanded=true]{grid-area:2/2}
+ #board .filters #expand[aria-expanded=true]{grid-area:1/2}
  #board #scope{font-size:14px;line-height:1.35;margin:10px 0}
  #board #count{font-size:14px}
  #board .boardTop{gap:6px}
@@ -84,7 +107,7 @@
 
 #board #rankTools>div {display:flex;flex-wrap:wrap;gap:7px}
 #board #pairMode {color:#ffd47a;border-color:#967438}
-#board #pairMode[aria-pressed=true],#board #pairView [aria-pressed=true]{background:#ffcb5b;color:#11161e}
+#board #pairView [aria-pressed=true]{background:#ffcb5b;color:#11161e}
 #board #pairView {padding:clamp(10px,2vw,24px);background:#101a28;border-radius:14px;border:1px solid #42506a;margin:14px 0;scroll-margin-top:8px}
 #board .pairTop {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
 #board .pairTop input {min-width:0;width:100%}
@@ -116,6 +139,37 @@
  #board .pairCard .pairTop button {font-size:14px}
  #board .pairGrid>b{font-size:15px}
 }
+
+#board .pairCard .pairActions{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-top:auto}
+#board .pairActions button{color:#ffda88;border-color:#967438;padding:6px 10px}
+#board .pairActions a{margin-top:0;font-size:15px}
+#board #pairView>small{margin-top:7px}
+@media(max-width:550px){
+ #board .pairCard .pairActions{display:block}
+ #board .pairActions :is(a,button){width:100%;justify-content:center;text-align:center;padding:3px;font-size:14px}
+ #board .pairCard .pairTop small{letter-spacing:0}
+ #board .pairGrid{gap:0 10px}
+ #board .pairCard h3{font-size:17px}
+ #board #pairView .pairTop h2{font-size:21px}
+}
+
+#board .pairMeta{align-self:center;grid-column:1/-1;padding-bottom:8px}
+#board .pairMeta b{color:#ffd47a}
+#board .pairMeta small+small{margin-top:7px}
+#board .pairCard{padding-bottom:8px}
+#board #jump{color:#ffda8c;border:0;background:transparent;padding-inline:0;margin-right:auto}
+@media(min-width:700px){#board .pairMeta{grid-column:1}}
+@media(max-width:550px){
+ #board #jump{margin:0;font-size:14px}
+ #board #rankTools{row-gap:0}
+ #board .pairMeta b,#board .pairMeta small{font-size:14px}
+ #board .pairMeta b,#board .pairMeta small:first-of-type{display:inline}
+ #board .pairMeta small:first-of-type:before{content:' · '}
+}
+
+#board .pairResult{margin:2px 0 7px;font-variant-numeric:tabular-nums}
+#board .pairResult strong{font:700 clamp(21px,2.4vw,30px)/1.1 Body,system-ui}
+#board .pairResult small{margin-top:4px;color:#c5cfdf}
 
 .gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
 .gbPortrait.art0{background-position:0.000% 0.00%}

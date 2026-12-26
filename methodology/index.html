@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How GoldBots ranks XAUUSD presets · Backtest methodology</title><script defer src="/navigation.js"></script>
+<title>How GoldBots ranks XAUUSD advisors · Backtest methodology</title><script defer src="/navigation.js"></script>
 <meta name="description" content="Check the prices, 40 corrected dates, costs, monthly resets and daily drawdown behind GoldBots gold strategy rankings. Compare the paper book, Account Lab and tick replay.">
 <link rel="canonical" href="https://goldbots.online/methodology/">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://goldbots.online/methodology/">
-<meta property="og:title" content="How GoldBots ranks XAUUSD presets">
+<meta property="og:title" content="How GoldBots ranks XAUUSD advisors">
 <meta property="og:description" content="Why the clock correction changed two monthly leaders, how costs enter the rankings and what the results can tell you.">
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/style.css">
@@ -23,8 +23,14 @@
 <div class="summary">
 <div>
 <p class="label"><i></i>Historical simulation · Clock v2</p>
-<h1 itemprop="headline">How GoldBots ranks <em>XAUUSD</em> presets</h1>
-<p class="answer" itemprop="description">We rank 30 presets by return after costs using the same 30-minute gold prices. Across 489 sessions, even the highest-ranked preset lost money.</p>
+<h1 itemprop="headline">How GoldBots ranks <em>XAUUSD</em> advisors</h1>
+<p class="answer" itemprop="description">The <a href="/tier-list/#period=all">EA rankings</a> sort historical net profit divided by starting cash. Equal returns share a place. A listing with no usable report or no trades stays searchable without a rank.</p>
+<h2>Which results are comparable?</h2>
+<p>Choose MT5 benchmark and Backtests to narrow the table to the recorded March 2026 tick tests. Each account starts at $10,000 with 1:100 leverage. Sizing, order rules and costs can differ. The return includes the costs recorded by the tester. A missing fee is unknown. Relative equity drawdown includes open losses and can exceed 100% in a stop-out.</p>
+<p>We link tested source revisions to their listing only when the evidence matches. An anonymous build has a stable test code. Different builds can trade identically. August used a different feed and only retested profitable March builds.</p>
+<p>Best settings uses hindsight. In the MT5 sweep it shows the highest April–May net on minute OHLC data. Later test picks on October–March first, then shows April–May with that choice. Neither is a live account. A grid setting can differ from the March tick inputs.</p>
+<h2>Opening range research</h2>
+<p>These separate simulations use half-hour gold prices. Across 489 sessions, even the highest-ranked opening range variant lost money.</p>
 <p class="dates">By <span itemprop="author publisher" itemscope itemtype="https://schema.org/Organization"><a itemprop="url" href="/"><span itemprop="name">GoldBots</span></a></span> · <time itemprop="datePublished dateModified" datetime="2026-12-25">25 December 2026</time></p>
 </div>
 <figure>
@@ -91,7 +97,7 @@
 </section>
 <section id="ties">
 <h2>What breaks a tie?</h2>
-<p>The <a href="/tier-list/#range&amp;period=all">tier list</a> sorts by unrounded return, then lower daily drawdown, more completed trades and finally name in alphabetical order. Identical displayed percentages can hide different results.</p>
+<p>The <a href="/tier-list/#range&amp;period=all">opening range study</a> sorts by unrounded return, then lower daily drawdown, more completed trades and finally name in alphabetical order. Identical displayed percentages can hide different results.</p>
 <p>In <a href="/seasons/2026/03/">March 2026</a>, Aurum, Reversal 4h 2.5R and Reversal 4h 3R each lost $87.74 in 16 trades with the same drawdown. Their names decided places 28 to 30.</p>
 <p>Tier A starts at +1%. Tier B covers positive returns below +1%. Tier C runs from above −1% through zero. Tier D covers −1% or worse. A preset with no completed trade stays unranked. Only finished months with observations receive titles.</p>
 </section>
@@ -106,7 +112,7 @@
 <p><strong>All these results are simulations.</strong> They cannot verify a broker fill, a live account return or the performance of a third-party advisor.</p>
 </section>
 </div>
-<div class="actions"><a href="/tier-list/#range&amp;period=all">Compare all 30 presets</a><a href="/seasons/all-time/">Inspect the all-time record</a><a href="/lab/">Open Account Lab</a></div>
+<div class="actions"><a href="/tier-list/#period=all">Compare all advisors</a><a href="/seasons/all-time/">Inspect the all-time record</a><a href="/lab/">Open Account Lab</a></div>
 </article>
 </main>
 </body>

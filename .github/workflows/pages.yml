@@ -49,7 +49,7 @@ jobs:
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'league.js':70*1024,'league.css':10*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
-              'listings.json': 400 * 1024,
+              'listings.json': 400 * 1024, 'benchmarks.json': 128 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
               'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
@@ -91,10 +91,10 @@ jobs:
                          'walk.css':24*1024,'walk-worker.js':28*1024})
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
-          limits.update({'ea-study.js':30*1024,'ea-study.css':14*1024,
-                         'profile.js':96*1024,'profile.css':32*1024,'profile-images.json':190*1024,
-                         'art/portraits.jpg':680*1024,'compare/index.html':8192,'compare.css':12*1024,
-                         'compare.js':48*1024,'hourly/martingale/index.html':14*1024,
+          limits.update({'ea-study.js':32*1024,'ea-study.css':14*1024,
+                         'profile.js':96*1024,'profile.css':36*1024,'profile-images.json':190*1024,
+                         'art/portraits.jpg':680*1024,'compare/index.html':9*1024,'compare.css':12*1024,
+                         'compare.js':49*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
           lookup = Path('ea-paths.js')
           require(not lookup.is_symlink() and lookup.is_file() and lookup.stat().st_size <= 132*1024,'Bad lookup')
@@ -109,11 +109,13 @@ jobs:
           aliases.update({slug+'/index.html':'/experts/mt5/'+slug+'/' for slug in ('aurum-orb-guard','spectra')})
           catalogs = ['experts/'+platform+'/'+(f'page-{j}/' if j>1 else '')+'index.html'
                       for platform,count in (('mt5',40),('mt4',12)) for j in range(1,count+1)]
-          limits.update({p:8192 for p in profiles_ea})
+          linked = {row['source'] for row in json.loads(Path('benchmarks.json').read_bytes()) if row.get('source')}
+          require(len(linked)==37 and all(type(i) is int and 1<=i<=3258 for i in linked),'Bad EA assignments')
+          limits.update({p:9856 if i in linked else 8192 for i,p in enumerate(profiles_ea,1)})
           limits.update({p:16*1024 for p in catalogs})
           limits.update({p:1024 for p in aliases})
           limits.update({'ea-paths.js':132*1024,'ea-move.js':512})
-          require(len(limits) == 6742, 'Incorrect public file count')
+          require(len(limits) == 6743, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -156,6 +158,9 @@ jobs:
           require(hashlib.sha256(assets['listings.json']).hexdigest() ==
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
+          require(hashlib.sha256(assets['benchmarks.json']).hexdigest() ==
+                  'd45ef950f3321425a6b6f4e976f67cbe2c03ce388fa02f30d6c3177ab51a8add',
+                  'Review the anonymous numerical projection')
           books = hashlib.sha256(assets['h1-books.js'])
           require(books.hexdigest() == 'c30b992d9437b6261cb6f033ba461e1ea99b2b21744e0c671e9338f4e660b3f0',
                   'Review historical unit data before publication')
@@ -181,11 +186,11 @@ jobs:
           # The isolated league module has its own 80 KiB ceiling.
           league_bytes = len(assets['league.js'])+len(assets['league.css'])
           require(league_bytes <= 80*1024, 'Unexpected ranking payload')
-          require(total-extra-menu_bytes-prefix_bytes-league_bytes <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
+          require(total-extra-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json']) <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '03a61658a4461928f795f31345cf35e85f93d2cb4511c63850422fad92f16595','Review static EA profiles')
+                  '611b7b3ee68607f04d158fcfe5832603177f8a4d57b466a39ca45fb705441c77','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -352,7 +357,15 @@ jobs:
                       require('defer' in scripts[0] and page.has('textarea', id='transcript'), 'Broken studio')
                   continue
               if mode == 'static':
-                  require(page.has('div', id='goldChart') and page.has('tbody', id='deskRows'), 'Missing dashboard')
+                  require(page.has('div',id='goldChart') and page.has('section',id='league')
+                          and page.has('input',id='lgFind') and page.has('select',id='paperChoice')
+                          and page.has('button',id='openPaper') and not page.has('tbody',id='deskRows')
+                          and page.has('link',rel='stylesheet',href='/league.css')
+                          and page.has('link',rel='stylesheet',href='/ea-study.css')
+                          and sources[-2:]==['/ea-study.js','/league.js']
+                          and all(s=={'defer':None,'src':src} for src,s in zip(sources[-2:],scripts[-2:])),
+                          'Missing shared dashboard rankings')
+                  sources,scripts=sources[:-2],scripts[:-2]
                   require(page.has('link', rel='stylesheet', href='/market.css') and
                           sources.pop() == '/market.js' and 'defer' in scripts.pop(), 'Missing market assets')
               if mode == 'season':

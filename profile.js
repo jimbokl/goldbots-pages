@@ -1463,7 +1463,7 @@ return parseDeals;
 const $ = id => document.getElementById(id);
 const root = $('eaLab');
 $('eaStarter').insertAdjacentHTML('beforeend', `
-<p>No verified result is attached to this listing. Files stay in this tab.</p>
+<p>${$('eaStarter').dataset.tested?'Check another version or account.':'No verified result is attached to this listing.'} Files stay in this tab.</p>
 <div class="eaChoices">
 <button id="eaArchive" type="button" aria-expanded="false" aria-controls="eaArchiveBox" aria-label="MT5 benchmark file" aria-describedby="eaFormat">MT5 benchmark file<small id="eaFormat">Private GoldBots JSON</small></button>
 </div>

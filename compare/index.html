@@ -2,44 +2,54 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; img-src 'self' https://c.mql5.com; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Gold bot rankings · Return and drawdown | GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script>
-<meta name="description" content="Compare XAUUSD trading bots by simulated return, drawdown and trades. Replay a setup, inspect its test period or open a local MT5 benchmark pack.">
+<title>Compare gold bots · MT5 backtests | GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script>
+<meta name="description" content="Compare historical gold bot tests side by side. Inspect MT5 returns and drawdown, replay balances and check which listings have a matched build.">
 <meta property="og:type" content="website"><meta property="og:description" content="Compare XAUUSD advisor listings, test results and risk on different account settings.">
-<link rel="canonical" href="https://goldbots.online/compare/"><meta property="og:url" content="https://goldbots.online/compare/"><meta property="og:title" content="Gold bot rankings · GoldBots"><meta property="og:image" content="https://goldbots.online/art/roster.jpg">
+<link rel="canonical" href="https://goldbots.online/compare/"><meta property="og:url" content="https://goldbots.online/compare/"><meta property="og:title" content="Compare gold bots · GoldBots"><meta property="og:image" content="https://goldbots.online/art/roster.jpg">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/compare.css"><link rel="stylesheet" href="/ea-study.css">
 <script defer src="/presets.js"></script><script defer src="/ea-study.js"></script><script defer src="/compare.js"></script>
 </head><body><header class="gbBar" id="siteBar"><nav aria-label="Main" class="gbNav"><a class="gbLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="siteToggle" aria-expanded="false" aria-controls="siteNav" hidden>Menu</button><div class="gbLinks" id="siteNav"><a href="/tier-list/">Rankings</a><a href="/compare/" aria-current="page">Compare</a><a href="/experts/">Find an EA</a><a href="/lab/">Account lab</a><details class="gbTools"><summary>Tools</summary><div class="gbPanel"><div><b>Explore</b><a href="/presets/">Bot library</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/seasons/">Season winners</a><a href="/research/">Research</a><a href="/experts/mt5/aurum-orb-guard/">Aurum ORB Guard</a><a href="/experts/mt5/spectra/">Spectra</a></div><div><b>Test a strategy</b><a href="/hourly/martingale/">Martingale</a><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Hourly lab</a><a href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/walk-forward/">Walk-forward</a><a href="/hourly/portfolio/">Portfolio</a></div><div><b>Review results</b><a href="/optimizer/">Aurum optimizer</a><a href="/trade-history/">Trade history</a><a href="/gold-ea-mt5/">Cost lab</a><a href="/stress/">Stress test</a><a href="/studio/">Strategy studio</a><a href="/methodology/">Methodology</a></div></div></details></div><a class="gbPlay" href="/?play">Play duel</a></nav></header>
 <main id="board">
-<div class="boardTop"><div><p class="kicker">XAUUSD &nbsp; / &nbsp; Ratings &amp; tests</p>
+<div class="boardTop"><div><p class="kicker">XAUUSD &nbsp; / &nbsp; Historical research</p>
 <h1>Compare <em>gold bots</em></h1></div>
-<a class="primary" href="/hourly/martingale/">Try a multiplier ↗</a></div>
+<a class="primary" href="/tier-list/#period=all">EA rankings ↗</a></div>
 <section id="boardSample"><h2>Most rated gold advisors</h2>
 <p>Snapshot of 3,258 listings. Rating counts measure feedback, not returns. Open a profile to inspect the available evidence.</p>
 <ol><li><a href="/experts/mt4/ea-gold-stuff-2689/">EA Gold Stuff · MT4<b>1,098 ratings</b></a></li><li><a href="/experts/mt5/ea-gold-stuff-472/">EA Gold Stuff mt5 · MT5<b>702 ratings</b></a></li><li><a href="/experts/mt5/stratos-goldwind-2055/">Stratos Goldwind mt5 · MT5<b>319 ratings</b></a></li><li><a href="/experts/mt4/stratos-goldwind-3163/">Stratos Goldwind · MT4<b>206 ratings</b></a></li><li><a href="/experts/mt5/xauusd-5-minute-2420/">XAUUSD 5 minute · MT5<b>196 ratings</b></a></li><li><a href="/experts/mt4/matrader-ai-3037/">MATrader AI · MT4<b>151 ratings</b></a></li></ol>
-<p><a href="/experts/">EA directory</a> · <a href="/seasons/all-time/">Historical results for 30 presets</a></p>
-<small>Enable JavaScript for filters and side-by-side comparisons.</small></section>
-<div class="boardTop secondary"><a href="/tier-list/">All bot rankings</a><a href="/experts/">EA directory</a><a href="/trade-history/">Inspect a statement</a>
-<button id="load">Open MT5 benchmark pack</button><input id="pack" type="file" accept=".json" hidden></div>
-<button id="loadMobile">Open MT5 benchmark pack</button>
+<p><a href="/experts/">EA directory</a> · <a href="/tier-list/#period=all">All EA rankings</a></p>
+<small>Enable JavaScript to compare 226 historical MT5 builds and filter listings. Public tests need no file.</small></section>
+<div class="boardTop" id="modes">
+<div class="actions" id="shortcuts"><button data-view="mt5">MT5 tests</button><button data-view="directory">All listings</button><button data-view="all">Top returns</button></div>
+<label>Compare<select id="series">
+<optgroup label="Public MT5 benchmark"><option value="mt5">March · 226 builds</option><option value="followup">August · 38 follow-ups</option><option value="inputs">March · 144 with grids</option></optgroup>
+<optgroup label="EA directory"><option value="directory">All 3,258 listings</option><option value="signals">Linked accounts</option><option value="rated">Market ratings</option><option value="sources">Source available</option></optgroup>
+<optgroup label="Research setups"><option value="all">All 2,130 setups</option><option value="reference">37 reference setups</option><option value="range">Opening range</option><option value="hourly">Hourly bots</option><option value="spectra">Spectra 1.24</option><option value="aurum">Aurum ORB Guard</option></optgroup>
+</select></label>
+</div>
 <p role="status" id="fileStatus"></p>
+<div id="unavailable" hidden><span role="alert"></span> <button id="retry">Retry</button></div>
+<p id="scope">Compare historical MT5 tests or search the directory by listing number, name or URL.</p>
+<div class="boardTop" id="rankTools"><strong id="count" role="status"></strong><button id="jump" hidden>Find a build ↓</button><div><button id="pairMode" aria-pressed="false" aria-controls="pairView">Compare two</button> <button id="reset">Reset filters</button></div></div>
+<section id="pairView" hidden aria-label="Compare two" tabindex="-1"></section>
+<section id="inspector" hidden tabindex="-1" aria-label="Selected test"></section>
 <div class="filters">
-<label>Compare<select id="series"><option value="directory">All 3,258 listings</option><option value="signals">Linked accounts</option><option value="rated">Market ratings</option><option value="reference">Return · 37 reference setups</option><option value="all">All 2,130 setups</option><option value="range">Opening range</option><option value="hourly">Hourly bots</option><option value="spectra">Spectra 1.24</option><option value="aurum">Aurum ORB Guard</option><option value="sources">Source available</option></select></label>
-<label>Name or ID<input type="search" id="find" placeholder="Search bots"></label>
-<button type="button" aria-expanded="false" id="expand" aria-controls="sort type limit activity">Sort &amp; filters</button>
+<label><span id="findLabel">Name or ID</span><input type="search" id="find" placeholder="Search bots" autocomplete="off" spellcheck="false"></label>
+<button type="button" aria-expanded="false" id="expand" aria-controls="sort type limit activity evidence">Sort &amp; filters</button>
+<label><span id="evidenceLabel">March evidence</span><select id="evidence"></select></label>
 <label>Sort by<select id="sort"><option value="votes">Most ratings</option><option value="stars">Stars ↓</option><option value="return">Return ↓</option><option value="risk">Drawdown ↑</option><option value="trades">Trades ↓</option><option value="name">Name A–Z</option></select></label>
 <label>Listing<select id="type"><option value="">All platforms</option><option>MT5</option><option>MT4</option><option>Free</option><option>Paid</option><option>CodeBase</option><option>Code</option><option>Publisher</option></select></label>
 <label><span id="capLabel">Max DD %</span><input id="limit" type="number" min="0" step="any" placeholder="Any"></label>
 <label><span id="minLabel">Min trades</span><input id="activity" type="number" min="0" step="1" placeholder="Any"></label>
 </div>
-<div class="actions" id="shortcuts"><button data-view="directory">All listings</button><button data-view="all">Top returns</button><button data-view="signals">Linked accounts</button><button data-view="sources">Source code</button><button data-view="rated">Market ratings</button></div><p id="scope">Search gold advisors by name or listing number. View simulated returns separately from marketplace ratings.</p>
-
-<section id="inspector" hidden tabindex="-1" aria-label="Selected test"></section>
-<div class="boardTop" id="rankTools"><strong id="count" role="status"></strong><div><button id="pairMode" aria-pressed="false" aria-controls="pairView">Compare two</button> <button id="reset">Reset filters</button></div></div>
-<section id="pairView" hidden aria-label="Compare two" tabindex="-1"></section>
+<div id="resultsBar"><span id="matches"></span> <button id="lookup" hidden>Search all listings</button></div>
 <div id="list"></div>
 <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
-<div id="tools"><p><a href="/hourly/martingale/">Try a multiplier ↗</a></p></div>
+<div class="boardTop secondary"><a href="/experts/">EA directory</a><a href="/trade-history/">Inspect a statement</a><a href="/hourly/martingale/">Try a multiplier ↗</a>
+<button id="load">Open local MT5 pack</button></div>
+<div id="tools"><p><a href="/experts/">EA directory</a> · <a href="/trade-history/">Inspect a statement</a> · <a href="/hourly/martingale/">Try a multiplier ↗</a></p></div>
+<button id="loadMobile">Open local MT5 pack</button><input id="pack" type="file" accept=".json" hidden>
 <details><summary>Which results are comparable?</summary>
-<p>The comparison sorts simple net return on the starting deposit. Different dates, risk limits, sizing, fees and drawdown methods can change the order. The range simulations sum monthly results after resets. Hourly, Aurum and Spectra use separate account rules. Use one series with matching conditions for a closer comparison. Repeated settings share signals. An empty test cannot rank.</p>
+<p>MT5 results refer to historical builds. A listing match identifies a source revision, which may differ from the current product. Anonymous tests have no verified listing match. A missing report tells us nothing about profit or risk. Input grids use separate one-minute OHLC tests.</p>
+<p>Return is net profit divided by the starting deposit. Historical performance cannot predict future returns. Different dates, risk limits, sizing, fees and drawdown methods can change the order. The range simulations sum monthly results after resets. Hourly, Aurum and Spectra use separate account rules. Use one series with matching conditions for a closer comparison. Repeated settings share signals. An empty test cannot rank.</p>
 <p>The optional local benchmark file is the GoldBots research export. It is read only in this tab. Changing a recorded input selects a saved test. The browser never launches an advisor. A source link does not establish licensing, file safety or trading results. <a href="/methodology/">Methodology →</a></p></details>
 </main></body></html>

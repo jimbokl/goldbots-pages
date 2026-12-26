@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Gold trading presets and EA listings · GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script>
-<meta name="description" content="Search XAUUSD presets by name, settings and starting balance. Replay historical simulations or find untested MT4 and MT5 listings in the GoldBots directory.">
+<meta name="description" content="Search XAUUSD presets by name, settings and starting balance. Replay historical simulations or find MT4 and MT5 advisors in the GoldBots directory.">
 <link rel="canonical" href="https://goldbots.online/presets/">
 <link rel="icon" href="/mark.svg">
 <meta property="og:url" content="https://goldbots.online/presets/">
@@ -26,12 +26,12 @@
 <button id="pcReset" type="button" aria-label="Reset search and filters">Reset</button>
 </div>
 </div>
-<noscript><p>Browse 2,130 historical simulation presets in four series below. The <a href="/experts/">EA directory</a> indexes 3,258 untested listings. Enable JavaScript to search and filter them here.</p></noscript>
+<noscript><p>Browse 2,130 historical simulation presets in four series below. The <a href="/experts/">EA directory</a> indexes 3,258 listings. Enable JavaScript to search and filter them here.</p></noscript>
 <div id="pcBrowser" hidden>
 <div class="pc-tools" id="pcScope">
 <label>Availability<select id="pcPlatform" autocomplete="off"><option value="">All formats</option><option value="MT5">MT5 listings</option><option value="MT4">MT4 listings</option><option value="browser">Browser only</option></select></label>
-<label>Test evidence<select id="pcProof" autocomplete="off"><option value="">All evidence</option><option value="history">Backtest fills</option><option value="empty">No fills</option><option value="untested">Untested</option></select></label>
-<p><strong>Executable EA and settings (.set) downloads are unknown.</strong> This catalog has <b>0</b> independently repeated native tests, <b>0</b> forward paper runs and <b>0</b> verified live results. <a href="/methodology/#evidence">Compare tests</a></p>
+<label>Test evidence<select id="pcProof" autocomplete="off"><option value="">All evidence</option><option value="history">Backtest fills</option><option value="empty">No fills</option><option value="untested">Without a verified report</option></select></label>
+<p><a href="/tier-list/#period=all">All EA rankings →</a> Check the tested version and account before comparing returns.</p>
 </div>
 <div class="pc-tabs" role="group" aria-label="Show results">
 <button type="button" data-view="all" aria-pressed="true">All</button>
@@ -61,7 +61,7 @@
 <div id="pcGroups"></div>
 </section>
 <section id="pcDirectory" aria-labelledby="pcListingTitle">
-<div class="pc-title"><h2 id="pcListingTitle">Untested listings</h2><span id="pcListingCount"></span></div>
+<div class="pc-title"><h2 id="pcListingTitle">EA listings</h2><span id="pcListingCount"></span></div>
 <p id="pcRecords"></p>
 <p><span id="pcAdvice"></span> <a id="pcOpenDirectory" href="/experts/">Open directory</a> · <a href="/trade-history/">Check your trades</a></p>
 <div class="pc-tools pc-listTools">
@@ -74,7 +74,7 @@
 <section class="pc-guide" id="pcGuide" aria-labelledby="pcGuideTitle">
 <h2 id="pcGuideTitle">Explore the series</h2>
 <div>
-<a href="/tier-list/#range&amp;period=all"><strong>Opening range ↗</strong>30 rules · 489 New York sessions. Half-hour observations with a fresh $1,000 budget each month.</a>
+<a href="/seasons/all-time/"><strong>Opening range ↗</strong>489 New York sessions. Half-hour observations with a fresh $1,000 budget each month.</a>
 <a href="/experts/mt5/aurum-orb-guard/"><strong>Aurum ORB Guard ↗</strong>2,067 settings · Recorded bid and ask ticks. Separate $1,000 and $10,000 simulations.</a>
 <a href="/experts/mt5/spectra/"><strong>Spectra ↗</strong>3 risk variants · XAUUSD gap reversals from January through November 2026 on the UTC clock.</a>
 <a href="/hourly/" id="pcHourlyGuide"><strong>Hourly strategies ↗</strong>30 settings · Five H1 models, three fixed risk budgets and two minimum lot sizes. January–November 2026 UTC.</a>
