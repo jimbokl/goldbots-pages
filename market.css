@@ -132,9 +132,8 @@
   #goldChart :is(.gc-label-stop,.gc-label-target){fill:CanvasText}
 }
 #floor{font-variant-numeric:tabular-nums;background:radial-gradient(ellipse at 8% 0%,#342a172d,transparent 45%),#090c11;min-height:100vh}
-#floor nav,#floor main{max-width:1390px}
-#floor nav{font-size:16px;gap:26px}
-#goPlay{margin-left:auto;background:#ffca53;color:#19140a;border-radius:8px;padding:9px 16px}
+#floor main{max-width:1390px}
+
 #floor .deskTitle,#floor .deskTabs,#floor .ticker,#floor .deskFilters,#floor .botActions,#floor .rowbot{display:flex;align-items:center;justify-content:space-between}
 #floor .deskTitle{margin:22px 0 16px}
 #floor h1{font-size:clamp(35px,4vw,48px);margin:0}
@@ -163,7 +162,7 @@
 .botStats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 20px;font-size:13px;color:#a5b2c5}
 .botStats b{display:block;font-size:19px}.botStats b:not(.plus,.minus,.Long,.Short){color:#ebf0fb}
 #floor .botActions,#focusBot>button,#focusBot details,#focusBot>small{margin:0 20px;font-size:15px}
-#floor .botActions a,#floor #moreDesk,#floor td a,#floor details a,#resetFind{color:#ffce66}
+#floor .botActions a,#floor #moreDesk,#floor td a,#floor main details a,#resetFind{color:#ffce66}
 #focusBot>button{width:calc(100% - 40px);padding:10px 0;margin-top:15px;background:#202733;border:1px solid #354153;border-radius:8px;font-weight:bold}
 #focusBot details{margin-top:11px;padding:10px 0 0}
 #focusBot>small{display:block;font-size:13px;color:#adbbcf;margin-top:5px}
@@ -197,11 +196,11 @@
 #deskHelp p{margin:13px 0;max-width:900px}
 #floor a.moreEA{display:inline-block;margin-top:4px;color:#ffd378;font-size:15px;text-underline-offset:3px}
 #floor a.moreEA:hover,#floor a.moreEA:focus-visible{text-decoration:underline}
-@media(min-width:821px) and (max-width:980px){#floor nav a:nth-child(6){display:none}}
+@media(min-width:821px) and (max-width:980px){}
 #floor footer a{color:#c1ccdf}
 @media(max-width:1050px){
- #floor nav{gap:16px}#floor .logo{margin-right:0}
- #floor main,#floor nav{padding-inline:16px}
+ #floor .logo{margin-right:0}
+ #floor main{padding-inline:16px}
  .spotpanel{padding:12px 15px 4px}
  #spot{font-size:30px}
 }
@@ -259,7 +258,6 @@
 }
 @media(max-width:930px){
  .researchGrid{grid-template-columns:minmax(0,1fr)}
- #floor nav .current,#floor nav a:nth-child(5),#floor nav a:nth-child(6),#floor nav a:nth-child(7){display:none}
  .tableShell{max-height:clamp(282px,44vh,410px);scroll-padding-left:191px}
  #backRanks{display:block;margin:auto;min-height:44px}
  .periodRow{display:grid;grid-template-columns:1fr;gap:8px}
@@ -271,11 +269,7 @@
  .botStats{grid-template-columns:repeat(4,1fr)}
 }
 @media(max-width:700px){
- #floor nav,#floor main{padding-inline:12px}
- #floor nav{font-size:14px;gap:10px;justify-content:space-between}
- #floor nav .logo{margin:0;gap:4px}
- #floor nav .logo img{width:23px;height:23px}
- #goPlay{margin:0;padding:8px}
+ #floor main{padding-inline:12px}
  #floor .deskTitle{display:grid;grid-template-columns:1fr;margin:15px 0 12px;gap:10px}
  #floor h1{font-size:clamp(23px,6.65vw,38px)}
  .deskTitle p{font-size:14px}
@@ -315,8 +309,7 @@
  #floor #spotChange{display:block;margin:0}
 }
 @media(max-width:385px){
- #floor nav{gap:6px}
- #floor nav .logo img,#floor .rowbot i{display:none}
+ #floor .rowbot i{display:none}
  #floor .deskTabs button{font-size:13px}
  .tableShell{scroll-padding-left:143px}
  #floor tr>:nth-child(2){width:143px}
@@ -524,22 +517,11 @@
 #home :is(a,button,select,input):focus-visible {outline:3px solid #ffcf69;outline-offset:3px}
 #home .homeSkip {position:absolute;left:var(--gutter);top:10px;display:block;padding:12px;background:#232931;z-index:5;transform:translateY(-180%)}
 #home .homeSkip:focus {transform:none;top:88px}
-#home :is(nav,main,.homeFooter>div) {
+#home :is(main,.homeFooter>div) {
   box-sizing:content-box;
   width:auto;max-width:var(--width);
   margin:0 auto;padding:0 var(--gutter);
 }
-#home .homeBar {position:relative;z-index:4;border-bottom:1px solid var(--rule);background:var(--canvas)}
-#home nav {height:80px;gap:clamp(28px,5vw,76px);font-size:16px;justify-content:space-between}
-#home .homeLogo {font:700 27px/1 Body,system-ui,sans-serif;letter-spacing:-1.1px;display:flex;align-items:center;color:white;white-space:nowrap;gap:0}
-#home .homeLogo img {width:34px;height:34px;margin-right:10px}
-#home .homeLogo span {color:var(--gold)}
-#homeNav {display:flex;gap:clamp(24px,3vw,48px);color:#c6cbd3;align-items:center;margin-right:auto}
-#home nav a {display:inline-flex;align-items:center;min-height:44px}
-#home .homeNavPlay,#homeToggle {border:1px solid #383d46;padding:0 16px;min-height:44px;border-radius:24px;gap:9px;justify-content:center;align-items:center;color:var(--ink);font-weight:700}
-#home .homeNavPlay svg {color:var(--gold)}
-#home .homeNavPlay:hover,#homeToggle:hover {background:#1d2128;border-color:#555c68}
-#homeToggle {display:none}
 
 /* The right hand artwork uses the original GoldBots roster. */
 #home #finder {position:relative;display:grid;grid-template-columns:52% 48%;align-items:center;min-height:clamp(404px,37vw,520px);outline:none}
@@ -632,8 +614,6 @@
   #home .homeArtwork {width:58%}
 }
 @media(max-width:930px) {
-  #home nav {gap:24px}
-  #homeNav {gap:20px}
   #home .homeCopy>p {max-width:370px}
   #home #finderTitle {font-size:5.7vw}
   #home #marketLink svg {display:none}
@@ -645,19 +625,6 @@
 }
 @media(max-width:780px) {
   #home {--gutter:22px}
-  #home .homeBar nav {height:68px;gap:16px}
-  #home .homeLogo {font-size:23px;margin-right:auto}
-  #home .homeLogo img {width:30px;height:30px;margin-right:7px}
-  #home .homeNavPlay {padding:0 13px;font-size:15px}
-  #home .homeBar:has(#homeToggle[hidden]) nav {flex-wrap:wrap;height:auto;gap:6px;padding-block:12px}
-  #homeToggle:not([hidden]) {display:flex;order:3;border:0;padding:0;min-width:44px}
-  #homeToggle path {transition:transform .28s;transform-origin:center}
-  #homeToggle[aria-expanded=true] path:first-child {transform:rotate(45deg) translateY(3px)}
-  #homeToggle[aria-expanded=true] path:last-child {transform:rotate(-45deg) translateY(-3px)}
-  #homeNav {order:4;flex-wrap:wrap;gap:6px 20px;font-size:16px}
-  #homeToggle[aria-expanded=false]:not([hidden])+#homeNav {display:none}
-  #homeToggle[aria-expanded=true]+#homeNav {z-index:5;position:absolute;inset:100% 0 auto;padding:14px var(--gutter) 26px;background:#0d1016fa;backdrop-filter:blur(20px);border-bottom:1px solid #2e3742;box-shadow:0 24px 60px #0008;display:grid;grid-template-columns:1fr;gap:0}
-  #homeToggle[aria-expanded=true]+#homeNav a {padding-block:12px;border-top:1px solid var(--rule);font-size:18px}
   #home .homeFooter>div {grid-template-columns:1fr 1fr}
   #home .homeFooter a {min-height:44px}
   #home .homeBots h3 {font-size:19px}
@@ -691,8 +658,6 @@
 }
 @media(max-width:490px) {
   #home {--gutter:16px}
-  #homeToggle span {display:none}
-  #home .homeBar nav {gap:12px;height:62px}
   #home .homeCopy {padding-top:27px}
   #home #finderTitle {font-size:clamp(32px,8.5vw,42px)}
   #home .homeArtwork {width:57%;height:211px}
@@ -706,10 +671,6 @@
   #home .homeFooter>div {gap:26px 14px}
 }
 @media(max-width:365px) {
-  #home .homeNavPlay svg {display:none}
-  #home .homeNavPlay {padding-inline:10px}
-  #home .homeBar nav {gap:6px}
-  #home .homeLogo {font-size:21px}
   #home .homeCopy>p {max-width:67%}
   #home .homeArtwork::after {background:linear-gradient(0deg,var(--canvas),transparent 30%,transparent 90%,var(--canvas)),linear-gradient(90deg,var(--canvas) 7%,#0a0c10bb 40%,transparent 75%)}
   #home #marketLink svg {max-width:55px}

@@ -121,7 +121,7 @@
     const currentYear = y===periods.month.slice(0,4);
     const annual = currentYear?'ytd':y;
     const selected = id(y,+month.value);
-    for (const link of reports) link.href=link.pathname+'#period='+(scope||selected);
+    for (const link of reports) if(!link.closest('.gbBar')) link.href=link.pathname+'#period='+(scope||selected);
     const pending = selected===periods.month;
     const key = pending?'mtd':selected;
     const label = names[+month.value-1]+' '+y;

@@ -145,11 +145,23 @@ jobs:
           integrity = 'sha256-' + base64.b64encode(books.digest()).decode('ascii')
           total = sum(map(len, assets.values()))
           extra = sum(len(assets[name]) for name in profiles_ea + ['sitemap.xml','art/portraits.jpg','profile-images.json'])
-          require(total-extra <= 9216*1024 and extra <= 20*1024*1024, 'Unexpected site or directory size')
+          # The same static Tools menu is available on JS-disabled pages. Count only those
+          # verified repeated bytes against the new allowance, preserving the original limit.
+          tools = re.search(rb'<details class="gbTools">.*?</details>', assets['compare/index.html']).group()
+          require(len(tools) < 1400 and tools.count(b'<a ') == 16, 'Unexpected Tools menu')
+          menu_bytes = 0
+          for name, body in assets.items():
+              if not name.endswith('.html') or name in profiles_ea:
+                  continue
+              expected_count = 3 if name == 'index.html' else 1
+              require(body.replace(b' aria-current="page"', b'').count(tools) == expected_count,
+                      'Inconsistent Tools menu in '+name)
+              menu_bytes += len(tools)*expected_count
+          require(total-extra-menu_bytes <= 9216*1024 and extra <= 20*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '0f5f1ad60a2888dccb5c12ab048e2d7af908ce968cbc225e16708b90baa87fd9','Review static EA profiles')
+                  '315c2a7deb37a728edf4ce8386bc5a47af5dc115bd9146e0507d0af319a697b5','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)

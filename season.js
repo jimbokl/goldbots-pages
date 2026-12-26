@@ -821,8 +821,8 @@
  const labels={mtd:'Month to date',ytd:'Year to date',all:'All time'};
  const stamp=()=>period==='mtd'?'':'#period='+period;
  const methodology=$('methodology');
- // Include copies in navigation menus, but never retarget a dated archive link.
- const reports=document.querySelectorAll('a[href="/tier-list/"]:not([data-keep]),a[href="/seasons/"],a[href="/stress/"]');
+ // Only page actions carry the selected period. Global destinations are stable.
+ const reports=[...document.querySelectorAll('a[href="/tier-list/"]:not([data-keep]),a[href="/seasons/"],a[href="/stress/"]')].filter(a=>!a.closest('.gbBar'));
  const weeks=document.querySelectorAll('a[href="/stress/#weeks"]');
  const method=document.querySelector('#tiers a[href="#methodology"]');
  function reportLinks(){

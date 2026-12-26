@@ -1,36 +1,55 @@
 (() => {
+  const small=matchMedia('(max-width: 1023px)');
   for (const header of document.querySelectorAll('.gbBar')) {
     const toggle=header.querySelector('.gbToggle');
+    const tools=header.querySelector('.gbTools');
+    const summary=tools.querySelector('summary');
+    const expanded=()=>toggle.getAttribute('aria-expanded')==='true';
     function menu(open) {
+      tools.open=false;
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open?'Close navigation':'Open navigation');
+      toggle.setAttribute('aria-label', open?'Close menu':'Menu');
       toggle.textContent=open?'Close':'Menu';
     }
-    const expanded=()=>toggle.getAttribute('aria-expanded')==='true';
+    function close(){
+      if(expanded()||tools.open)menu(false);
+    }
     menu(false);
     toggle.hidden=false;
     toggle.onclick=()=>menu(!expanded());
-    document.addEventListener('keydown',e=>{
-      if (e.key==='Escape' && expanded() && !e.isComposing) {
-        menu(false);
+    header.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||e.isComposing)return;
+      if(tools.open){
+        tools.open=false;
+        summary.focus();
+      }else if(expanded()){
+        close();
         toggle.focus();
       }
     });
     document.addEventListener('click',e=>{
-      if (expanded() && !toggle.contains(e.target)) menu(false);
-    });
-    document.addEventListener('focusin',e=>{
-      if (expanded() && !header.contains(e.target)) menu(false);
-    });
-    matchMedia('(max-width: 930px)').addEventListener?.('change',()=>menu(false));
-    window.addEventListener('pageshow',()=>menu(false));
-    // Preserve the current account and selections on a second click.
-    header.querySelector('a[aria-current]')?.addEventListener('click',e=>{
-      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-        e.preventDefault();
-        window.scrollTo(0,0);
-        if(expanded()) toggle.focus();
+      if(!header.contains(e.target))close();
+      else if(e.target.closest('a')) {
+        const a=e.target.closest('a');
+        // Keep any applied Lab state on repeated clicks. A different
+        // dashboard book or a filtered ranking must still navigate.
+        const currentTool=a.pathname===location.pathname && a.search===location.search &&
+          a.pathname!=='/' && !a.hash && !['/compare/','/tier-list/','/experts/','/presets/','/seasons/'].includes(a.pathname);
+        if(!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey &&
+           (a.href===location.href || currentTool)){
+          e.preventDefault();
+          window.scrollTo(0,0);
+          if(expanded())toggle.focus();
+          else if(tools.contains(a))summary.focus();
+        }
+        close();
       }
     });
+    document.addEventListener('focusin',e=>{
+      if(!header.contains(e.target))close();
+      else if(!tools.contains(e.target))tools.open=false;
+    });
+    small.addEventListener?.('change',close);
+    for(const event of ['pageshow','pagehide','hashchange'])window.addEventListener(event,close);
   }
 })();
