@@ -50,6 +50,9 @@
       else if(!tools.contains(e.target))tools.open=false;
     });
     small.addEventListener?.('change',close);
-    for(const event of ['pageshow','pagehide','hashchange'])window.addEventListener(event,close);
+    // The first pageshow can arrive after Menu has opened on a slow connection.
+    // Only a restored document should forget an existing selection.
+    window.addEventListener('pageshow',e=>{if(e.persisted)close()});
+    for(const event of ['pagehide','hashchange'])window.addEventListener(event,close);
   }
 })();
