@@ -1,8 +1,12 @@
-(() => {
-  'use strict';
+// Loaded by the early menu script and the profile fallback. Install once.
+;(() => {
+  const page = document.querySelector('#profile .eaCrumbs');
+  if (!page || page.hasAttribute('data-routed')) return;
   const byId = id => document.getElementById(id);
+  const back = byId('back');
   // Carry only validated directory filters. Never treat a fragment as a destination.
   function restoreFilters() {
+    back.hash = byId('earlier').hash = byId('later').hash = '';
     const from = new URLSearchParams(location.hash.slice(1)).get('from');
     if (!from || from.length > 2000) return;
     const accepted = {
@@ -19,13 +23,20 @@
     }
     const query = filters.toString();
     if (!query) return;
-    byId('back').hash = query;
+    back.hash = query;
     const fragment = 'from=' + encodeURIComponent(query);
     byId('earlier').hash = fragment;
     byId('later').hash = fragment;
   }
   restoreFilters();
 
+  addEventListener('hashchange',restoreFilters);
+  addEventListener('pageshow',restoreFilters);
+  page.setAttribute('data-routed','');
+})();
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
   const image = document.querySelector('.profileArt img');
   if (image) {
     const showArt = () => {

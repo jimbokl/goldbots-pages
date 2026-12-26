@@ -56,3 +56,40 @@
     for(const event of ['pagehide','hashchange'])window.addEventListener(event,close);
   }
 })();
+
+// Loaded by the early menu script and the profile fallback. Install once.
+;(() => {
+  const page = document.querySelector('#profile .eaCrumbs');
+  if (!page || page.hasAttribute('data-routed')) return;
+  const byId = id => document.getElementById(id);
+  const back = byId('back');
+  // Carry only validated directory filters. Never treat a fragment as a destination.
+  function restoreFilters() {
+    back.hash = byId('earlier').hash = byId('later').hash = '';
+    const from = new URLSearchParams(location.hash.slice(1)).get('from');
+    if (!from || from.length > 2000) return;
+    const accepted = {
+      q: /^[^\u0000-\u001f\u007f]{1,120}$/,
+      platform: /^MT[45]$/,
+      kind: /^(Code|CodeBase|Free|Paid|Publisher)$/,
+      evidence: /^(Pinned source|Card only|Demo listed|Attachment listed|Product page|rated|report|active|empty)$/,
+      favorites: /^1$/,
+      page: /^[1-9]\d{0,2}$/
+    };
+    const filters = new URLSearchParams();
+    for (const [k, v] of new URLSearchParams(from)) {
+      if (Object.hasOwn(accepted, k) && accepted[k].test(v)) filters.set(k, v);
+    }
+    const query = filters.toString();
+    if (!query) return;
+    back.hash = query;
+    const fragment = 'from=' + encodeURIComponent(query);
+    byId('earlier').hash = fragment;
+    byId('later').hash = fragment;
+  }
+  restoreFilters();
+
+  addEventListener('hashchange',restoreFilters);
+  addEventListener('pageshow',restoreFilters);
+  page.setAttribute('data-routed','');
+})();

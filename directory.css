@@ -202,6 +202,44 @@ body:has(#directory) footer a {
  .marketRating,.mtReport{font-size:13px}
 }
 
+/* Keep names and prices close to search. The toolbar already shows coverage counts. */
+@media(max-width:740px){
+ #directory>.hero{display:flex;flex-direction:column;padding:10px 12px 0;margin-top:8px}
+ #directory>.hero h1{order:-1;font-size:clamp(25px,7vw,34px);line-height:1.04;margin:0}
+ #directory>.hero .eaPlatforms{margin:0;gap:16px;font-size:15px}
+ #directory>.hero .eaPlatforms a{display:inline-flex;align-items:center;min-height:44px}
+ #directory>.hero p{display:none}
+ #directory>.note{font-size:14px;line-height:1.25;margin:8px 0}
+ #filters{gap:6px 10px}
+ #filters .query span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #filters input,#filters select{margin-top:2px;height:44px}
+ #filters input{margin-top:0}
+ #directory .toolbar{margin:8px 0;gap:5px}
+}
+
+#directory>.note a{white-space:nowrap}
+@media(max-width:375px){
+ #directory>.note{font-size:13px;margin:6px 0}
+ #directory .toolbar{margin:6px 0}
+ #directory [data-layout=grid] .symbol{height:56px;margin-bottom:1px}
+}
+
+@media(max-width:740px){
+ #directory [data-layout=grid] .listing:only-child{grid-column:1/-1}
+ #directory [data-layout=grid] .listing:only-child .row{
+  grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto auto;gap:6px 10px;padding:10px 12px
+ }
+ #directory [data-layout=grid] .listing:only-child .symbol{
+  grid-column:1;width:52px;height:52px;border-radius:10px;margin:0;padding:0;justify-content:center
+ }
+ #directory [data-layout=grid] .listing:only-child .name{grid-column:2;margin:0 40px 0 0}
+ #directory [data-layout=grid] .listing:only-child .name b{display:block}
+ #directory [data-layout=grid] .listing:only-child .level{
+  display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap
+ }
+ #directory [data-layout=grid] .listing:only-child .mtReport{margin-top:0}
+}
+
 /* The existing router hides #status when the interactive directory is ready. */
 #status:not([hidden]) + #directory-search { display: none }
 #directory #status { padding: 12px 0; color: #c1ccdc; text-align: left }

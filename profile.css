@@ -168,6 +168,17 @@
   .profileInfo .profileActions {grid-column:2;grid-row:1 / span 2;display:grid;align-content:center}
   .profileInfo #favoriteStatus {grid-column:2}
 }
+
+/* Do not let a click outrun filter restoration. Native links stay usable without JS. */
+@media (scripting:enabled) {
+ #profile .eaCrumbs:not([data-routed]) #back,
+ #profile:has(.eaCrumbs:not([data-routed])) :is(#earlier,#later){visibility:hidden}
+}
+
+#profile .gbBench .lateResults{margin-top:8px}
+#profile .gbBench .lateResults .lateRail{margin-top:0}
+#profile .gbBench .lateResults p{margin-top:8px}
+#profile .gbBench .lateTile strong{font-variant-numeric:tabular-nums}
 .gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
 .gbPortrait.art0{background-position:0.000% 0.00%}
 .gbPortrait.art1{background-position:33.333% 0.00%}

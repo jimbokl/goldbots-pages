@@ -239,7 +239,7 @@ jobs:
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '0f2a0d24bc52bfd21c0a1dd4239a25fa69dc87d429494291817f9a01d4a1eb8d','Review static EA profiles')
+                  '201d686947c4d97b25a756ed0f5fcbaff0055b585c861aaac26c18c81c2bb8c0','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
