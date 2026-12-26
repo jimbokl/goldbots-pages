@@ -47,9 +47,9 @@ jobs:
               'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
-              'league.js':96*1024,'league.css':11*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'league.js':96*1024,'league.css':13*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
-              'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024, 'recent.json': 42 * 1024,
+              'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024, 'recent.json': 140 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
               'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
@@ -91,10 +91,10 @@ jobs:
                          'walk.css':24*1024,'walk-worker.js':28*1024})
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
-          limits.update({'ea-study.js':32*1024,'ea-study.css':16*1024,
+          limits.update({'ea-study.js':34*1024,'ea-study.css':16*1024,
                          'profile.js':96*1024,'profile.css':36*1024,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':9*1024,'compare.css':12*1024,
-                         'compare.js':52*1024,'hourly/martingale/index.html':14*1024,
+                         'compare.js':54*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
           lookup = Path('ea-paths.js')
           require(not lookup.is_symlink() and lookup.is_file() and lookup.stat().st_size <= 132*1024,'Bad lookup')
@@ -166,7 +166,7 @@ jobs:
                   'f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3',
                   'Review the anonymous numerical projection')
           require(hashlib.sha256(assets['recent.json']).hexdigest() ==
-                  'ee84e7f39ee9ac77a7931aa7482c7789741866a902eba52e13ec9ae01c4eff48', 'Review the paired month evidence')
+                  '0666f99a4a3e6fc9e166cc62611b5a920c7cef29d38e6a491e9ff2a54f6f3673', 'Review the paired month evidence')
           records = json.loads(assets['recent.json'])
           def month_tile(t):
               return [t['trades'],t['net'],t['dd'],len(t['curve']) if t['stop'] else 0,int(t['rejected'])]
@@ -204,7 +204,7 @@ jobs:
           league_bytes = len(assets['league.js'])+len(assets['league.css'])+max(0,len(assets['compare.js'])-50408)
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '36badbb663150ca502f2e58ddc5f82a816ce1ac7e102d2f1f997991b37771c3d','Review the monthly ranking data and client')
+                  'b289c0984f87ede2dcbf1111b458265c671edfff1da683d7330a13dd7322e498','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')

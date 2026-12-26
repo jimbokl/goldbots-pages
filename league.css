@@ -164,3 +164,21 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
 
 .lgDialog .lgCash svg polyline{stroke:var(--warm);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .lgDialog .lgCash svg circle{stroke:#172332;fill:var(--warm);stroke-width:1;vector-effect:non-scaling-stroke}
+
+#league .lgJoint{display:flex;flex-wrap:wrap;column-gap:20px;align-items:center;margin:4px 0}
+#league .lgJoint label,#league .lgJoint summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}
+#league .lgJoint input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--warm)}
+#league .lgJoint details{border:0;margin:0;padding:0}
+#league .lgJoint summary{color:var(--warm);display:list-item;line-height:44px}
+#league .lgJoint details[open]{flex-basis:100%}
+#league #lgBoth[aria-pressed=true]{border-color:#a37a30;color:var(--warm)}
+#league .lgViews:not(:has(button:not([hidden]))){display:none}
+#league [data-month-pair] .lgReturn strong{font-size:clamp(15px,4.35vw,19px)}
+@media(max-width:550px){
+ #league #lgBoth{width:100%}
+ #league .lgRowTools:has(#lgBoth:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ #league .lgRowTools:has(#lgBoth:not([hidden])) .lgViews{grid-column:1/-1}
+ #league .lgRowTools:has(#lgBoth:not([hidden])) .lgButton{font-size:14px;line-height:1.15;padding:6px}
+ #league .lgJoint{column-gap:12px}
+ #league .lgJoint label{font-size:14px;gap:5px}
+}
