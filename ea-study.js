@@ -551,7 +551,7 @@
   }
   let active;
   const picked=new WeakMap();
-  function show(records,{id,listing,changed}){
+  function show(records,{id,listing,changed,onPublicPick,onPublicClose}){
     if(!verified.has(records))throw Error('Open the original benchmark file');
     const builtIn=published.has(records);
     const exact=id?records.filter(b=>b.id===id):records.filter(b=>listing&&b.source===listing);
@@ -586,8 +586,13 @@
     }
     active=destroy;
     window.addEventListener('pagehide',destroy);
-    dialog.addEventListener('close',destroy);
-    close.onclick=destroy;
+    function dismiss(){
+      if(active!==destroy)return;
+      destroy();
+      if(builtIn)onPublicClose?.();
+    }
+    dialog.addEventListener('close',dismiss);
+    close.onclick=dismiss;
     function summary(host,label,row,reason){
       const section=el(host,'section');
       el(section,'h4',label);
@@ -613,6 +618,7 @@
           'No verified link between this listing and a build in the selected file. Browse the separate archive above.';
         return;
       }
+      if(builtIn)onPublicPick?.(bot.id);
       const linked=listing&&bot.source===listing;
       notice.textContent=builtIn?
         (bot.source?'Listing #'+bot.source+' · tested source revision. Check the current version before comparing.':
@@ -621,6 +627,7 @@
           'Private file · closing this window returns to Rankings.');
       notice.classList.toggle('esCaution',!!listing&&!linked);
       el(item,'h3',bot.name);
+      if(builtIn)el(item,'a','Open test page →').href='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
       el(item,'p','Build '+bot.id+' · '+(bot.preset?bot.preset+' inputs':'Inventory only')+' · '+bot.status+' in this benchmark');
       const months=el(item,'div','','esMonths');
       summary(months,'March 2026 · initial test',bot.march,bot.status);

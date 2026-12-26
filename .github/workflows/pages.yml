@@ -44,7 +44,7 @@ jobs:
           # Maximum bytes per asset. The workflow belongs only in the checkout.
           limits = {
               '.nojekyll': 0, 'CNAME': 32, '404.html': 4096,
-              'robots.txt': 1024, 'sitemap.xml': 288*1024, 'mark.svg': 4096, 'navigation.js': 4096,
+              'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'league.js':70*1024,'league.css':10*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
@@ -115,7 +115,11 @@ jobs:
           limits.update({p:16*1024 for p in catalogs})
           limits.update({p:1024 for p in aliases})
           limits.update({'ea-paths.js':132*1024,'ea-move.js':512})
-          require(len(limits) == 6743, 'Incorrect public file count')
+          studies = [f'experts/mt5/benchmarks/b{i:03}/index.html' for i in range(1,227)]
+          catalog_test = 'experts/mt5/benchmarks/index.html'
+          limits.update({p:10*1024 for p in studies})
+          limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
+          require(len(limits) == 6972, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -178,7 +182,7 @@ jobs:
               expected_count = 3 if name == 'index.html' else 1
               require(body.replace(b' aria-current="page"', b'').count(tools) == expected_count,
                       'Inconsistent Tools menu in '+name)
-              if name not in profiles_ea and name not in catalogs:
+              if name not in profiles_ea and name not in catalogs and name not in studies and name!=catalog_test:
                   menu_bytes += len(tools)*expected_count
           # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
           prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
@@ -186,7 +190,12 @@ jobs:
           # The isolated league module has its own 80 KiB ceiling.
           league_bytes = len(assets['league.js'])+len(assets['league.css'])
           require(league_bytes <= 80*1024, 'Unexpected ranking payload')
-          require(total-extra-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json']) <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
+          study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
+          study_bytes = sum(len(assets[name]) for name in study_files)
+          require(study_bytes <= 2060*1024,'Review test page budget')
+          require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
+                  '72211073b7aec7bdbfdcd04456e8cf749fd436bab13b1f3a67689cfb8b68d4f6','Review static test evidence')
+          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json']) <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
@@ -241,6 +250,8 @@ jobs:
           pages.append(('/trade-history/', 'history'))
           pages.extend([('/presets/','presets'),('/experts/mt5/spectra/','spectra')])
           pages.extend([('/compare/','compare'),('/hourly/martingale/','recovery')])
+          pages.extend(('/'+p[:-10],'benchmark') for p in studies)
+          pages.append(('/experts/mt5/benchmarks/','testcatalog'))
           pages.extend(('/'+p[:-10],'profile') for p in profiles_ea)
           pages.extend(('/'+p[:-10],'catalog') for p in catalogs)
           for name,target in aliases.items():
@@ -263,6 +274,10 @@ jobs:
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
               if path==tier or mode in ('static','directory','history','presets','compare'):
                   require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
+              if mode=='testcatalog':
+                  require(page.has('link',rel='stylesheet',href='/benchmark.css') and not scripts and page.has('h1'),path)
+                  require(all(page.has('a',href='/'+p[:-10]) for p in studies),path)
+                  continue
               if mode=='catalog':
                   require(page.has('link',rel='stylesheet',href='/profile.css') and not scripts and page.has('h1'),path)
                   continue
@@ -276,9 +291,9 @@ jobs:
                   require(len(sources)==2 and sources.pop(0)=='/h1-books.js' and
                           scripts.pop(0)=={'src':'/h1-books.js','integrity':integrity,'defer':None},
                           'Missing pinned hourly inputs')
-              if mode in ('profile','compare','recovery'):
+              if mode in ('profile','compare','recovery','benchmark'):
                   expected_scripts=(['/presets.js'] if mode=='compare' else [])+['/'+mode+'.js']
-                  if mode in ('profile','compare'):
+                  if mode in ('profile','compare','benchmark'):
                       expected_scripts.insert(-1, '/ea-study.js')
                       require(page.has('link', rel='stylesheet', href='/ea-study.css'), path)
                   require(sources==expected_scripts and all('defer' in script for script in scripts)

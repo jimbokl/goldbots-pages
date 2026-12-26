@@ -105,6 +105,19 @@
 #boardSample li a{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 0;border-bottom:1px solid #334053;gap:4px 16px}
 #boardSample b{color:#e8eef8}
 
+/* Compare only. The reported numbers and the two app actions stay intact. */
+@media (max-width: 550px) {
+  /* A signed return can be wider than the drawdown and trade count. */
+  #board .listingMatch .record {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, .82fr);
+  }
+
+  /* Keep the two build buttons level when only one pick has a profile. */
+  #board .pairGrid:has(.pairActions a) .pairActions {
+    min-block-size: 88px;
+  }
+}
+
 #board #rankTools>div {display:flex;flex-wrap:wrap;gap:7px}
 #board #pairMode {color:#ffd47a;border-color:#967438}
 #board #pairView [aria-pressed=true]{background:#ffcb5b;color:#11161e}

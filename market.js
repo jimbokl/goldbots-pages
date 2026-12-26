@@ -451,8 +451,10 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       if (!name.trim() || !['MT4','MT5'].includes(platform) || !kinds.has(kind))
         throw Error('Invalid directory entry');
       const id = i + 1;
-      return entry(name, 'listing', window.GoldEAPath?.(id) || '/experts/#id=' + id, platform,
+      const item=entry(name, 'listing', window.GoldEAPath?.(id) || '/experts/#id=' + id, platform,
         ({history:'MT5 backtest',empty:'Tested · no trades',incomplete:'Incomplete test'}[window.GoldTestStatus?.[id]]||'Listing')+' · ' + (evidence.has(ev) ? ev + ' · ' : '') + '#' + id);
+      item.originKey=literal(row[4]).split(/[?#]/)[0].replace(/\/$/,'');
+      return item;
     });
   }
 
@@ -475,6 +477,11 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
   }
 
   function find(items, query, selected) {
+    if(/^https:\/\//.test(query)){
+      const key=query.split(/[?#]/)[0].replace(/\/$/,'');
+      const rows=items.filter(item=>item.originKey===key);
+      return {total:rows.length,rows,extra:false};
+    }
     const byId = /^#?([1-9]\d{0,6})$/.exec(query);
     const exact = byId && items.find(item=>item.href===(window.GoldEAPath?.(byId[1])||'/experts/#id='+byId[1]));
     const term = fold(query), tokens = term.split(' ');
@@ -521,7 +528,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     add(field, 'i', 'gs-icon').setAttribute('aria-hidden', 'true');
     const input = add(field, 'input');
     input.type = 'text';
-    input.placeholder = home ? 'Search by bot name or ID' : 'Search for a bot by name';
+    input.placeholder = home ? 'Name, #ID or product URL' : 'Search for a bot by name';
     input.autocomplete = 'off';
     input.autocapitalize = 'none';
     input.setAttribute('autocorrect', 'off');
@@ -627,7 +634,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
         status.textContent = number(items.length - presetCount) + ' EA listings · Search by name or #ID';
       } else {
         status.textContent = total ? count + (total > rows.length ? ' · Refine the name' : '') :
-          'No matches. Check the spelling or try a shorter name.';
+          /^https:\/\//.test(query)?'No matching product link. Try the advisor name or #ID.':'No matches. Check the spelling or try a shorter name.';
       }
     }
 

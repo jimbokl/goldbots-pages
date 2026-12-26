@@ -136,3 +136,15 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
 #floor #league :is(input,select){letter-spacing:normal}
 #floor #league button{text-transform:none;letter-spacing:normal}
 #floor #league .lgViews{flex-wrap:wrap}
+
+@media(max-width:365px){
+ #league .lgFilter{grid-template-columns:1fr}
+}
+
+.lgAccess{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;padding:14px;background:#111b29;border:1px solid #354760;border-radius:14px}
+#league:has(#lgApp[hidden]) #lgIntro{display:none}
+:is(#league,#home) .lgAccess p{flex-basis:100%;margin:0 0 4px;color:#c1cedf}
+:is(#league,#home) .lgAccess :is(a,button){display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 11px;border-radius:9px;font:700 16px/1.35 Body,system-ui;text-align:center;color:#eef6ff;background:#263750}
+:is(#league,#home) .lgAccess a:first-of-type{background:#ffcf72;color:#17110a}
+:is(#league,#home) .lgAccess button{color:#ffcf72;background:none}
+@media(max-width:620px){.lgAccess>*{width:100%}}
