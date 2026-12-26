@@ -312,7 +312,7 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               require(sources.pop(0)=='/navigation.js' and 'defer' in scripts.pop(0)
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
-              if path==tier or mode in ('static','directory','history','presets','compare','lab'):
+              if path==tier or mode in ('static','directory','history','presets','compare','lab','champions'):
                   require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
               if mode=='testcatalog':
                   require(page.has('link',rel='stylesheet',href='/benchmark.css') and not scripts and page.has('h1'),path)
@@ -395,6 +395,12 @@ jobs:
                   continue
               if mode in ('static', 'season', 'stress', 'champions', 'lab'):
                   require(sources.pop(0)=='/calendar.js' and 'defer' in scripts.pop(0), 'Missing season data')
+              if mode=='champions':
+                  require(sources.pop(0)=='/ea-study.js' and scripts.pop(0)=={'defer':None,'src':'/ea-study.js'}
+                          and page.has('section',id='yearView') and page.has('input',id='yearQuery')
+                          and page.has('details',id='rangeArchive') and b'GoldMonths.load(' in assets['champions.js']
+                          and b'EAStudy.benchmark(' in assets['champions.js'],
+                          'Missing monthly report access')
               if mode in ('static', 'season', 'lab'):
                   require(page.has('link', rel='stylesheet', href='/playback.css') and
                           sources.pop(0)=='/playback.js' and 'defer' in scripts.pop(0), 'Missing backtest player')

@@ -47,6 +47,11 @@
     if (image.complete && image.naturalWidth) showArt();
   }
 
+  const yearLink = document.createElement('a');
+  yearLink.id='yearLink';
+  yearLink.href='/seasons/#ea='+byId('detailFavorite').dataset.favorite;
+  yearLink.textContent='Monthly results →';
+  document.querySelector('#eaStarter .eaPrompt').append(yearLink);
   const copy = byId('copy');
   const manual = byId('manualCopy');
   const link = manual.querySelector('input');
