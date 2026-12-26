@@ -270,7 +270,51 @@
     }
   }
 
-  function comparisons(bot) {
+  // Only a verified public detail page can opt in. Bind cell numbers to the
+  // exact published axes and results so a changed grid cannot reuse a pin.
+  async function comparisonEntry(bot) {
+    const path = '/experts/mt5/benchmarks/' + bot.id.toLowerCase() + '/';
+    if (location.pathname !== path) return {};
+    try {
+      const bytes = new TextEncoder().encode(JSON.stringify([bot.source, bot.grid]));
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const revision = btoa(String.fromCharCode(...new Uint8Array(digest)));
+      const size = bot.grid.rows.length;
+      const index = (n, limit) => Number.isInteger(n) && n >= 0 && n < limit;
+      const s = history.state?.gbBenchmark;
+      let saved = s?.v === 1 && s.id === bot.id && s.revision === revision &&
+        Object.getPrototypeOf(s) === Object.prototype && Object.keys(s).length === 9 &&
+        typeof s.open === 'boolean' && typeof s.map === 'boolean' &&
+        index(s.selected, size) && index(s.base, size) &&
+        index(s.period, 2) && index(s.metric, 3) ? s : null;
+      if (!saved && location.hash.startsWith('#set=')) {
+        const match = /^#set=(B[0-9]{3})\.(0|[1-9]\d?)\.(0|[1-9]\d?)\.([01])\.([012])\.([A-Za-z0-9+/]{20})$/.exec(location.hash);
+        const notice = page.querySelector('.bmAlert');
+        if (match && match[1] === bot.id && match[6] === revision.slice(0,20) &&
+            index(Number(match[2]),size) && index(Number(match[3]),size)) {
+          saved = {selected:Number(match[2]), base:Number(match[3]), period:Number(match[4]),
+            metric:Number(match[5]), map:true, open:true, incoming:true};
+          notice.textContent = 'Your selection and reference are in the settings map below.';
+          notice.hidden = false;
+        } else {
+          notice.textContent = 'This settings link is invalid or out of date. The original test is shown.';
+          notice.hidden = false;
+        }
+      }
+      function save({selected, base, period, metric}, map) {
+        try {
+          const entry = history.state;
+          if (location.pathname !== path || (entry !== null && Object.getPrototypeOf(entry) !== Object.prototype)) return;
+          const next = {v:1, id:bot.id, revision, selected, base, period, metric, map, open:settings.open};
+          if (Object.keys(next).every(k => next[k] === entry?.gbBenchmark?.[k])) return;
+          history.replaceState({...entry, gbBenchmark:next}, '');
+        } catch { /* Navigation state may be unavailable. The comparison still works. */ }
+      }
+      return {saved, save};
+    } catch { return {}; }
+  }
+
+  function comparisons(bot, {saved, save}) {
     const map = page.querySelector('#bmMap');
     const table = page.querySelector('#bmTable');
     const switches = settings.querySelectorAll('.bmSwitch button');
@@ -285,6 +329,10 @@
       indices[n] = i;
     });
     const cells = () => Array.from(map.querySelectorAll('.egMap button'));
+    let current, inspected = Boolean(saved);
+    function remember() {
+      if (inspected && current && !settings.hidden) save?.(current, !map.hidden);
+    }
     function view(showMap) {
       map.hidden = !showMap;
       table.hidden = showMap;
@@ -292,9 +340,11 @@
       switches[0].setAttribute('aria-pressed', String(!showMap));
       switches[1].setAttribute('aria-pressed', String(showMap));
       if (showMap) {
+        inspected = true;
         const index = cells().findIndex(b => b.getAttribute('aria-pressed') === 'true');
         selection.select(indices[index]);
       }
+      remember();
     }
     const selection = window.BenchSelection.mount(table, bot.grid, index => {
       // Selecting the existing cell keeps a visitor's pin, period and metric intact.
@@ -305,7 +355,12 @@
     });
     cleanups.push(selection.destroy);
     cleanups.push(window.EAGrid.mount(map, bot, {
-      coords:rows[pick]?.[0],
+      coords:saved ? byCell[saved.selected][0] : rows[pick]?.[0],
+      comparison:saved,
+      onComparison:state => {
+        current = state;
+        if (!map.hidden) remember();
+      },
       onChange:coords => selection.select(indices[position(coords)])
     }));
     if (cells().length !== rows.length || table.querySelectorAll('.bsInspect').length !== rows.length) {
@@ -321,6 +376,12 @@
       sync();
       for (const type of ['click', 'change', 'keydown']) listen(map, type, sync);
     }
+    if (saved) {
+      settings.open = saved.open;
+      selection.select(indices[saved.selected]);
+      view(saved.map);
+    }
+    listen(settings, 'toggle', remember);
     listen(switches[0], 'click', () => view(false));
     listen(switches[1], 'click', () => view(true));
     settings.hidden = false;
@@ -357,7 +418,10 @@
     }
     if (settings) {
       if (bot.grid?.rows.length !== Number(settings.dataset.count)) throw Error('Incomplete settings');
-      comparisons(bot);
+      const entry = await comparisonEntry(bot);
+      if (lifetime.signal.aborted) return;
+      comparisons(bot, entry);
+      if (entry.saved?.incoming) settings.scrollIntoView({block:'start'});
     }
     for (const field of page.querySelectorAll('input, select')) field.autocomplete = 'off';
   }

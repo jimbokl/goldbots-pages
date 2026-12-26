@@ -222,292 +222,7 @@
   window.EABalance = Object.freeze({mount});
 })();
 ;
-;((root)=>{
-  'use strict';
-  // pack.py stores zero-based coordinates, then training and check triples.
-  // Axis insertion order is significant. The middle level is the initial input.
-  const scales=[100,10000,1];
-  const metrics=['Gain','Equity DD','Trades'];
-  const periods=['Training','Check'];
-  const ranges=['Oct 2025 – Mar 2026','Apr – May 2026'];
-  const usd=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const dd=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
-  const count=new Intl.NumberFormat('en-US');
-  const label=i=>i?'B':'A';
-  const sign=v=>v<0?'−':v>0?'+':'';
-  function format(v,i,delta=false){
-    const number=[usd,dd,count][i].format(Math.abs(v)/scales[i]);
-    return (delta||!i?sign(v):'')+(i===0?'$':'')+number+(i===1?(delta?' pp':'%'):'');
-  }
-  function short(v,i){
-    const n=Math.abs(v)/scales[i];
-    let text;
-    if(n>=1000)text=Number((n/1000).toFixed(n<100000?1:0))+'k';
-    else if(n>0&&n<0.01)text='<0.01';
-    else text=String(Number(n.toFixed(n<10?2:n<100?1:0)));
-    return (i===0?sign(v):'')+text;
-  }
-
-  function require(ok){if(!ok)throw Error('Invalid settings grid');}
-  function triple(values){
-    require(Array.isArray(values)&&values.length===3);
-    return scales.map((scale,i)=>{
-      const v=values[i],units=Math.round(v*scale);
-      require(typeof v==='number'&&Number.isSafeInteger(units)&&Math.abs(units)<=Number.MAX_SAFE_INTEGER/2&&
-        units/scale===v&&(!i||v>=0));
-      return units;
-    });
-  }
-  function read(grid){
-    require(grid&&grid.axes&&typeof grid.axes==='object'&&!Array.isArray(grid.axes));
-    const axes=Object.entries(grid.axes);
-    require(axes.length===1||axes.length===2);
-    for(const [name,levels] of axes){
-      require(/^[A-Za-z_]\w{0,63}$/.test(name)&&Array.isArray(levels)&&levels.length===3);
-      let prior=0;
-      for(const value of levels){
-        require(typeof value==='string'&&value.length<=24&&/^\d+(?:\.\d+)?$/.test(value)&&Number(value)>prior);
-        prior=Number(value);
-      }
-    }
-    const size=3**axes.length;
-    require(Array.isArray(grid.rows)&&grid.rows.length===size);
-    const rows=Array(size);
-    for(const row of grid.rows){
-      require(Array.isArray(row)&&row.length===3);
-      const [coords,train,check]=row;
-      require(Array.isArray(coords)&&coords.length===axes.length);
-      let index=0;
-      for(const k of coords){
-        require(Number.isInteger(k)&&k>=0&&k<3);
-        index=index*3+k;
-      }
-      require(!rows[index]);
-      rows[index]={coords:[...coords],values:axes.map((a,i)=>a[1][coords[i]]),results:[triple(train),triple(check)]};
-    }
-    return {axes,rows};
-  }
-
-  function mount(host,bot,{coords,onChange}={}){
-    const doc=host.ownerDocument;
-    function add(parent,tag,cls,text){
-      const el=doc.createElement(tag);
-      if(cls)el.className=cls;
-      if(text!=null)el.textContent=text;
-      if(parent)parent.append(el);
-      return el;
-    }
-    const card=add(null,'section','eaGrid');
-    card.setAttribute('aria-label','Recorded settings');
-    const events=new AbortController();
-    const on=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal});
-    function cleanup(){events.abort();card.remove();}
-    function button(parent,text,fn){
-      const b=add(parent,'button','',text);
-      b.type='button';
-      on(b,'click',fn);
-      return b;
-    }
-    function group(parent,cls,name){
-      const el=add(parent,'div',cls);
-      el.setAttribute('role','group');
-      el.setAttribute('aria-label',name);
-      return el;
-    }
-    const head=add(card,'div','egHead');
-    add(head,host.closest('.esItem')?'h4':'h2','egTitle','Recorded settings');
-    host.replaceChildren(card);
-    if(!bot?.grid){
-      add(card,'p','egNote','No tested input combinations are recorded here. A single report cannot show how changing settings affected results.');
-      return cleanup;
-    }
-    let grid;
-    try{grid=read(bot.grid);}
-    catch{
-      add(card,'p','egNote','Settings unavailable. The recorded grid is incomplete or inconsistent, so no comparison is shown.');
-      return cleanup;
-    }
-    const {axes,rows}=grid, two=axes.length===2;
-    const initial=two?4:1;
-    const restore=Array.isArray(coords)&&coords.length===axes.length&&
-      coords.every(n=>Number.isInteger(n)&&n>=0&&n<=2);
-    let selected=restore?coords.reduce((i,n)=>i*3+n,0):initial;
-    let base=initial,period=1,metric=0;
-    const values=i=>rows[i].values.map((v,k)=>label(k)+'\u00a0'+v).join(' · ');
-    const describe=i=>rows[i].values.map((v,k)=>axes[k][0]+' '+v).join(', ');
-    const full=(r,p)=>r.results[p].map((v,i)=>metrics[i]+' '+format(v,i)).join(', ');
-    const distinct=periods.map((_,p)=>new Set(rows.map(r=>r.results[p].join('/'))).size);
-    add(head,'span','egCount',rows.length+' combinations');
-    if(bot.preset==='Locked')add(card,'p','esWarning','The OHLC grid starts at its center. This file does not identify which inputs were locked for the separate tick tests.');
-    add(card,'p','egNote','Historical MT5 tester · XAUUSD.XB · M5 · 1-minute OHLC · $10,000 start. Choose inputs or select a cell.');
-    const body=add(card,'div','egBody'),explore=add(body,'div','egExplore');
-    const inputBox=group(explore,'egInputs','Recorded input values');
-    const inputs=axes.map(([name,levels],i)=>{
-      const field=add(inputBox,'label'),text=add(field,'span');
-      add(text,'b','',label(i));
-      const fieldName=add(text,'span');
-      name.split(/(?<=[a-z])(?=[A-Z])|(?<=_)/).forEach((word,n)=>{
-        if(n)add(fieldName,'wbr');
-        fieldName.append(word);
-      });
-      const select=add(field,'select');
-      select.setAttribute('aria-label',label(i)+' '+name);
-      for(const [j,value] of levels.entries()){
-        const opt=add(select,'option','',value+(j===1?' · initial':''));
-        opt.value=value;
-      }
-      on(select,'change',()=>{
-        if(select.selectedIndex<0)return;
-        selectRow(inputs.reduce((n,el)=>n*3+el.selectedIndex,0));
-      });
-      return select;
-    });
-
-    const bar=add(explore,'div','egTools');
-    const split=group(bar,'egTabs','Map period');
-    const tabs=periods.map((text,p)=>button(split,text,()=>{period=p;render();}));
-    const metricSelect=add(bar,'select');
-    metricSelect.setAttribute('aria-label','Map metric');
-    for(const text of ['Gain · USD','Equity DD · %','Trades'])add(metricSelect,'option','',text);
-    on(metricSelect,'change',()=>{
-      if(metricSelect.selectedIndex>=0){metric=metricSelect.selectedIndex;render();}
-    });
-
-    const map=add(explore,'table','egMap');
-    const caption=add(map,'caption','egSr');
-    const header=add(add(map,'thead'),'tr');
-    if(two)add(header,'th','','A ↓ B →');
-    for(const level of axes.at(-1)[1])add(header,'th','',level).scope='col';
-    const tbody=add(map,'tbody'),cells=[];
-    let line;
-    rows.forEach((row,i)=>{
-      if(i%3===0){
-        line=add(tbody,'tr');
-        if(two)add(line,'th','',row.values[0]).scope='row';
-      }
-      const cell=button(add(line,'td'),'',()=>selectRow(i));
-      cells.push(cell);
-      on(cell,'keydown',e=>{
-        if(e.altKey||e.ctrlKey||e.metaKey)return;
-        const col=i%3, step=two?3:1;
-        const next={ArrowLeft:col?i-1:i,ArrowRight:col<2?i+1:i,
-          ArrowUp:i-step,ArrowDown:i+step,
-          Home:0,End:rows.length-1}[e.key];
-        if(!Number.isInteger(next))return;
-        e.preventDefault();
-        if(!rows[next]||next===i)return;
-        selectRow(next);
-        cells[next].focus();
-      });
-    });
-    const snapshot=add(explore,'div','egSnapshot');
-    const reading=add(snapshot,'div'),change=add(snapshot,'div');
-    const readingLabel=add(reading,'span'),readingValue=add(reading,'strong');
-    const changeLabel=add(change,'span'),changeValue=add(change,'strong');
-    const key=add(explore,'div','egKey');
-    const marker=add(key,'span','egMarker');
-    const empty=add(key,'span');
-    add(key,'span','','Rounded cells');
-    const sensitivity=add(explore,'p','egInsight');
-    sensitivity.textContent=distinct.every(n=>n===1)?
-      'Changing the inputs left gain, equity DD and trade count unchanged in both periods.':
-      'Distinct results across these settings · '+distinct[0]+' in training, '+distinct[1]+' in the check.';
-
-    const compare=add(body,'div','egCompare');
-    const pairs=add(compare,'div','egPair');
-    const active=add(pairs,'div'),anchor=add(pairs,'div');
-    add(active,'span','','Selected');
-    const activeValue=add(active,'strong'),baseLabel=add(anchor,'span'),baseValue=add(anchor,'strong');
-    const actions=group(compare,'egActions','Comparison baseline');
-    const pin=button(actions,'Pin selection',()=>{if(base!==selected){base=selected;render();}});
-    const reset=button(actions,'Use initial',()=>{if(base!==initial){base=initial;render();}});
-    reset.setAttribute('aria-label','Use initial inputs for comparison');
-    add(compare,'p','egNote','Pin a combination, then select another to compare.');
-    const tables=periods.map((name,p)=>{
-      const table=add(compare,'table','egResults');
-      const cap=add(table,'caption');
-      add(cap,'strong','',name);
-      add(cap,'span','',ranges[p]);
-      const titles=add(add(table,'thead'),'tr');
-      const th=['Metric','Selected','Initial','Change'].map(text=>add(titles,'th','',text));
-      th.forEach(el=>{el.scope='col';});
-      const body=add(table,'tbody');
-      const cells=metrics.map(text=>{
-        const row=add(body,'tr');
-        add(row,'th','',text).scope='row';
-        const a=add(row,'td','egValue'),b=add(row,'td','egBase'),d=add(row,'td','egDiff');
-        return [a,add(b,'span'),add(d,'span')];
-      });
-      return {baseTitle:th[2],cells};
-    });
-    add(card,'p','egNote egFoot','Stronger colors show larger amounts. Change is selected minus initial or pinned. Equity drawdown (DD) changes are in percentage points (pp). These periods differ in length. No new test runs here.');
-    const live=add(card,'div','egSr');
-    live.setAttribute('role','status');
-    live.setAttribute('aria-atomic','true');
-
-    function selectRow(index){
-      if(!rows[index])return;
-      selected=index;
-      render();
-      onChange?.(inputs.map(el=>el.selectedIndex));
-    }
-
-    function difference(el,current,prior,k,p){
-      el.textContent=format(current-prior,k,true);
-      const active=rows[selected].results[p][2]&&rows[base].results[p][2];
-      const direction=!active?0:k===0?current-prior:k===1?prior-current:0;
-      el.dataset.direction=direction>0?'up':direction<0?'down':'flat';
-    }
-
-    function render(){
-      const against=base===initial?'Initial':'Pinned';
-      inputs.forEach((el,k)=>{el.selectedIndex=rows[selected].coords[k];});
-      tabs.forEach((el,p)=>el.setAttribute('aria-pressed',String(period===p)));
-      const max=Math.max(1,...rows.map(r=>Math.abs(r.results[period][metric])));
-      caption.textContent=periods[period]+' '+metrics[metric]+'. '+(two?'A in rows, B in columns. ':'')+
-        'Use arrow keys to select a combination.';
-      cells.forEach((el,i)=>{
-        const row=rows[i],data=row.results[period],value=data[metric],blank=!data[2]&&metric!==2;
-        el.textContent=blank?'—':short(value,metric);
-        el.tabIndex=i===selected?0:-1;
-        el.setAttribute('aria-pressed',String(i===selected));
-        el.className=(i===base?'egReference ':'')+(!value||blank?'egBlank':metric?'egBlue':value<0?'egLoss':'egGain');
-        el.style.setProperty('--egLevel',String(blank?0:Math.sqrt(Math.abs(value)/max)));
-        const desc=describe(i)+(i===initial?', initial':'')+(i===base&&base!==initial?', pinned':'')+
-          '. '+periods[period]+'. '+full(row,period);
-        el.setAttribute('aria-label',el.textContent+' · '+desc);
-        el.title=desc;
-      });
-      marker.textContent=against;
-      empty.textContent=metric===2?'0 = no trades':'— No trades';
-      const point=rows[selected].results[period];
-      readingLabel.textContent=periods[period]+' · '+metrics[metric];
-      readingValue.textContent=!point[2]&&metric!==2?'No trades':format(point[metric],metric);
-      changeLabel.textContent='vs '+against.toLowerCase();
-      difference(changeValue,point[metric],rows[base].results[period][metric],metric,period);
-      pin.setAttribute('aria-disabled',String(base===selected));
-      reset.setAttribute('aria-disabled',String(base===initial));
-      activeValue.textContent=values(selected);
-      baseValue.textContent=values(base);
-      baseLabel.textContent=against;
-      tables.forEach(({baseTitle,cells},p)=>{
-        baseTitle.textContent=against;
-        cells.forEach(([a,b,d],k)=>{
-          const current=rows[selected].results[p][k],prior=rows[base].results[p][k];
-          a.textContent=format(current,k);
-          b.textContent=format(prior,k);
-          b.parentElement.dataset.label=against;
-          difference(d,current,prior,k,p);
-        });
-      });
-      live.textContent='Selected '+describe(selected)+'. '+readingLabel.textContent+' '+
-        readingValue.textContent+'. Change '+changeValue.textContent+' versus '+against+' '+describe(base)+'.';
-    }
-    render();
-    return cleanup;
-  }
-  root.EAGrid=Object.freeze({mount});
-})(window);
+(At=>{"use strict";const z=[100,1e4,1],F=["Gain","Equity DD","Trades"],S=["Training","Check"],wt=["Oct 2025 – Mar 2026","Apr – May 2026"],vt=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),Ct=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:4}),Nt=new Intl.NumberFormat("en-US"),H=r=>r?"B":"A",tt=r=>r<0?"−":r>0?"+":"";function L(r,i,c=!1){const p=[vt,Ct,Nt][i].format(Math.abs(r)/z[i]);return(c||!i?tt(r):"")+(i===0?"$":"")+p+(i===1?c?" pp":"%":"")}function It(r,i){const c=Math.abs(r)/z[i];let p;return c>=1e3?p=Number((c/1e3).toFixed(c<1e5?1:0))+"k":c>0&&c<.01?p="<0.01":p=String(Number(c.toFixed(c<10?2:c<100?1:0))),(i===0?tt(r):"")+p}function v(r){if(!r)throw Error("Invalid settings grid")}function et(r){return v(Array.isArray(r)&&r.length===3),z.map((i,c)=>{const p=r[c],f=Math.round(p*i);return v(typeof p=="number"&&Number.isSafeInteger(f)&&Math.abs(f)<=Number.MAX_SAFE_INTEGER/2&&f/i===p&&(!c||p>=0)),f})}function St(r){v(r&&r.axes&&typeof r.axes=="object"&&!Array.isArray(r.axes));const i=Object.entries(r.axes);v(i.length===1||i.length===2);for(const[f,C]of i){v(/^[A-Za-z_]\w{0,63}$/.test(f)&&Array.isArray(C)&&C.length===3);let E=0;for(const t of C)v(typeof t=="string"&&t.length<=24&&/^\d+(?:\.\d+)?$/.test(t)&&Number(t)>E),E=Number(t)}const c=3**i.length;v(Array.isArray(r.rows)&&r.rows.length===c);const p=Array(c);for(const f of r.rows){v(Array.isArray(f)&&f.length===3);const[C,E,t]=f;v(Array.isArray(C)&&C.length===i.length);let b=0;for(const N of C)v(Number.isInteger(N)&&N>=0&&N<3),b=b*3+N;v(!p[b]),p[b]={coords:[...C],values:i.map((N,D)=>N[1][C[D]]),results:[et(E),et(t)]}}return{axes:i,rows:p}}function Et(r,i,{coords:c,onChange:p,comparison:f,onComparison:C}={}){const E=r.ownerDocument;function t(e,s,o,n){const a=E.createElement(s);return o&&(a.className=o),n!=null&&(a.textContent=n),e&&e.append(a),a}const b=t(null,"section","eaGrid");b.setAttribute("aria-label","Recorded settings");const N=new AbortController,D=(e,s,o)=>e.addEventListener(s,o,{signal:N.signal});function O(){N.abort(),b.remove()}function R(e,s,o){const n=t(e,"button","",s);return n.type="button",D(n,"click",o),n}function P(e,s,o){const n=t(e,"div",s);return n.setAttribute("role","group"),n.setAttribute("aria-label",o),n}const nt=t(b,"div","egHead");if(t(nt,r.closest(".esItem")?"h4":"h2","egTitle","Recorded settings"),r.replaceChildren(b),!i?.grid)return t(b,"p","egNote","No tested input combinations are recorded here. A single report cannot show how changing settings affected results."),O;let st;try{st=St(i.grid)}catch{return t(b,"p","egNote","Settings unavailable. The recorded grid is incomplete or inconsistent, so no comparison is shown."),O}const{axes:U,rows:u}=st,B=U.length===2,I=B?4:1;let A=Array.isArray(c)&&c.length===U.length&&c.every(e=>Number.isInteger(e)&&e>=0&&e<=2)?c.reduce((e,s)=>e*3+s,0):I,h=I,w=1,d=0;const V=(e,s)=>Number.isInteger(e)&&e>=0&&e<s;f&&V(f.base,u.length)&&V(f.period,S.length)&&V(f.metric,F.length)&&({base:h,period:w,metric:d}=f);const ot=e=>u[e].values.map((s,o)=>H(o)+" "+s).join(" · "),_=e=>u[e].values.map((s,o)=>U[o][0]+" "+s).join(", "),Dt=(e,s)=>e.results[s].map((o,n)=>F[n]+" "+L(o,n)).join(", "),K=S.map((e,s)=>new Set(u.map(o=>o.results[s].join("/"))).size);t(nt,"span","egCount",u.length+" combinations"),i.preset==="Locked"&&t(b,"p","esWarning","The OHLC grid starts at its center. This file does not identify which inputs were locked for the separate tick tests."),t(b,"p","egNote","Historical MT5 tester · XAUUSD.XB · M5 · 1-minute OHLC · $10,000 start. Choose inputs or select a cell.");const rt=t(b,"div","egBody"),M=t(rt,"div","egExplore"),Mt=P(M,"egInputs","Recorded input values"),$=U.map(([e,s],o)=>{const n=t(Mt,"label"),a=t(n,"span");t(a,"b","",H(o));const m=t(a,"span");e.split(/(?<=[a-z])(?=[A-Z])|(?<=_)/).forEach((x,g)=>{g&&t(m,"wbr"),m.append(x)});const l=t(n,"select");l.setAttribute("aria-label",H(o)+" "+e);for(const[x,g]of s.entries()){const y=t(l,"option","",g+(x===1?" · initial":""));y.value=g}return D(l,"change",()=>{l.selectedIndex<0||Y($.reduce((x,g)=>x*3+g.selectedIndex,0))}),l}),at=t(M,"div","egTools"),Tt=P(at,"egTabs","Map period"),kt=S.map((e,s)=>R(Tt,e,()=>{w=s,k()})),T=t(at,"select");T.setAttribute("aria-label","Map metric");for(const e of["Gain · USD","Equity DD · %","Trades"])t(T,"option","",e);D(T,"change",()=>{T.selectedIndex>=0&&(d=T.selectedIndex,k())});const X=t(M,"table","egMap"),Ft=t(X,"caption","egSr"),it=t(t(X,"thead"),"tr");B&&t(it,"th","","A ↓ B →");for(const e of U.at(-1)[1])t(it,"th","",e).scope="col";const Lt=t(X,"tbody"),Z=[];let W;u.forEach((e,s)=>{s%3===0&&(W=t(Lt,"tr"),B&&(t(W,"th","",e.values[0]).scope="row"));const o=R(t(W,"td"),"",()=>Y(s));Z.push(o),D(o,"keydown",n=>{if(n.altKey||n.ctrlKey||n.metaKey)return;const a=s%3,m=B?3:1,l={ArrowLeft:a?s-1:s,ArrowRight:a<2?s+1:s,ArrowUp:s-m,ArrowDown:s+m,Home:0,End:u.length-1}[n.key];Number.isInteger(l)&&(n.preventDefault(),!(!u[l]||l===s)&&(Y(l),Z[l].focus()))})});const ct=t(M,"div","egSnapshot"),lt=t(ct,"div"),ut=t(ct,"div"),dt=t(lt,"span"),gt=t(lt,"strong"),Ut=t(ut,"span"),pt=t(ut,"strong"),J=t(M,"div","egKey"),Bt=t(J,"span","egMarker"),Rt=t(J,"span");t(J,"span","","Rounded cells");const jt=t(M,"p","egInsight");jt.textContent=K.every(e=>e===1)?"Changing the inputs left gain, equity DD and trade count unchanged in both periods.":"Distinct results across these settings · "+K[0]+" in training, "+K[1]+" in the check.";const j=t(rt,"div","egCompare"),ht=t(j,"div","egPair"),ft=t(ht,"div"),bt=t(ht,"div");t(ft,"span","","Selected");const qt=t(ft,"strong"),Gt=t(bt,"span"),zt=t(bt,"strong"),mt=P(j,"egActions","Comparison baseline"),Ht=R(mt,"Pin selection",()=>{h!==A&&(h=A,k())}),xt=R(mt,"Use initial",()=>{h!==I&&(h=I,k())});xt.setAttribute("aria-label","Use initial inputs for comparison"),t(j,"p","egNote","Pin a combination, then select another to compare.");const Ot=S.map((e,s)=>{const o=t(j,"table","egResults"),n=t(o,"caption");t(n,"strong","",e),t(n,"span","",wt[s]);const a=t(t(o,"thead"),"tr"),m=["Metric","Selected","Initial","Change"].map(g=>t(a,"th","",g));m.forEach(g=>{g.scope="col"});const l=t(o,"tbody"),x=F.map(g=>{const y=t(l,"tr");t(y,"th","",g).scope="row";const q=t(y,"td","egValue"),G=t(y,"td","egBase"),Pt=t(y,"td","egDiff");return[q,t(G,"span"),t(Pt,"span")]});return{baseTitle:m[2],cells:x}});t(b,"p","egNote egFoot","Stronger colors show larger amounts. Change is selected minus initial or pinned. Equity drawdown (DD) changes are in percentage points (pp). These periods differ in length. No new test runs here.");const Q=t(b,"div","egSr");Q.setAttribute("role","status"),Q.setAttribute("aria-atomic","true");function Y(e){u[e]&&(A=e,k(),p?.($.map(s=>s.selectedIndex)))}function yt(e,s,o,n,a){e.textContent=L(s-o,n,!0);const l=u[A].results[a][2]&&u[h].results[a][2]?n===0?s-o:n===1?o-s:0:0;e.dataset.direction=l>0?"up":l<0?"down":"flat"}function k(){const e=h===I?"Initial":"Pinned";$.forEach((n,a)=>{n.selectedIndex=u[A].coords[a]}),T.selectedIndex=d,kt.forEach((n,a)=>n.setAttribute("aria-pressed",String(w===a)));const s=Math.max(1,...u.map(n=>Math.abs(n.results[w][d])));Ft.textContent=S[w]+" "+F[d]+". "+(B?"A in rows, B in columns. ":"")+"Use arrow keys to select a combination.",Z.forEach((n,a)=>{const m=u[a],l=m.results[w],x=l[d],g=!l[2]&&d!==2;n.textContent=g?"—":It(x,d),n.tabIndex=a===A?0:-1,n.setAttribute("aria-pressed",String(a===A)),n.className=(a===h?"egReference ":"")+(!x||g?"egBlank":d?"egBlue":x<0?"egLoss":"egGain"),n.style.setProperty("--egLevel",String(g?0:Math.sqrt(Math.abs(x)/s)));const y=_(a)+(a===I?", initial":"")+(a===h&&h!==I?", pinned":"")+". "+S[w]+". "+Dt(m,w);n.setAttribute("aria-label",n.textContent+" · "+y),n.title=y}),Bt.textContent=e,Rt.textContent=d===2?"0 = no trades":"— No trades";const o=u[A].results[w];dt.textContent=S[w]+" · "+F[d],gt.textContent=!o[2]&&d!==2?"No trades":L(o[d],d),Ut.textContent="vs "+e.toLowerCase(),yt(pt,o[d],u[h].results[w][d],d,w),Ht.setAttribute("aria-disabled",String(h===A)),xt.setAttribute("aria-disabled",String(h===I)),qt.textContent=ot(A),zt.textContent=ot(h),Gt.textContent=e,Ot.forEach(({baseTitle:n,cells:a},m)=>{n.textContent=e,a.forEach(([l,x,g],y)=>{const q=u[A].results[m][y],G=u[h].results[m][y];l.textContent=L(q,y),x.textContent=L(G,y),x.parentElement.dataset.label=e,yt(g,q,G,y,m)})}),Q.textContent="Selected "+_(A)+". "+dt.textContent+" "+gt.textContent+". Change "+pt.textContent+" versus "+e+" "+_(h)+".",C?.({selected:A,base:h,period:w,metric:d})}return k(),O}At.EAGrid=Object.freeze({mount:Et})})(window);
 ;
 // Public code contains the same allowlisted input fingerprint as Rankings.
 // Public numerical summaries have their own digest. Local reports never become public inputs.
@@ -534,24 +249,36 @@
     freeze(records);
     verified.add(records);return records;
   }
-  const verified=new WeakSet(), published=new WeakSet();
+  const verified=new WeakSet(), published=new WeakSet(), pins=new WeakMap();
   async function benchmark(listings){
     const res=await fetch('/benchmarks.json',{credentials:'omit'});
     if(!res.ok)throw Error('Missing benchmark');
     const bytes=await res.arrayBuffer();
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-    if(hash!=='d45ef950f3321425a6b6f4e976f67cbe2c03ce388fa02f30d6c3177ab51a8add')throw Error('Benchmark changed');
+    if(hash!=='e142a110ef4577eea430e2a810a949b399385b520b88e437f506e749c2e6f683')throw Error('Benchmark changed');
     const rows=JSON.parse(new TextDecoder().decode(bytes));
     for(const r of rows)r.name=r.source?listings[r.source-1][0]:'MT5 test '+r.id;
     function freeze(o){
       if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o)}
     }
     freeze(rows);
+    await Promise.all(rows.filter(r=>r.grid).map(async r=>{
+      const bytes=new TextEncoder().encode(JSON.stringify([r.source,r.grid]));
+      const sha=await crypto.subtle.digest('SHA-256',bytes);
+      pins.set(r,btoa(String.fromCharCode(...new Uint8Array(sha))).slice(0,20));
+    }));
     verified.add(rows);published.add(rows);return rows;
+  }
+  function terms(bot){
+    if(!bot?.costs)return '';
+    const [commission,swap]=bot.costs;
+    return 'March 2–31 · Net includes commission '+usd(commission/100)+' and swap '+usd(swap/100)+'. Other execution costs may differ.'+
+      (bot.orderRejected?' At least one order was rejected.':'')+
+      (bot.closeUnchecked?' The advisor does not confirm that its close order succeeded.':'');
   }
   let active;
   const picked=new WeakMap();
-  function show(records,{id,listing,changed,onPublicPick,onPublicClose}){
+  function show(records,{id,listing,changed,onPublicPick,onPublicClose,restoreGrid,saveGrid}){
     if(!verified.has(records))throw Error('Open the original benchmark file');
     const builtIn=published.has(records);
     const exact=id?records.filter(b=>b.id===id):records.filter(b=>listing&&b.source===listing);
@@ -627,12 +354,14 @@
           'Private file · closing this window returns to Rankings.');
       notice.classList.toggle('esCaution',!!listing&&!linked);
       el(item,'h3',bot.name);
-      if(builtIn)el(item,'a','Open test page →').href='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
+      const pageLink=builtIn&&el(item,'a','Open test page →');
+      if(pageLink)pageLink.href='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
       el(item,'p','Build '+bot.id+' · '+(bot.preset?bot.preset+' inputs':'Inventory only')+' · '+bot.status+' in this benchmark');
       const months=el(item,'div','','esMonths');
       summary(months,'March 2026 · initial test',bot.march,bot.status);
       summary(months,'August 2026 · different feed',bot.august,'No follow-up');
       el(item,'p','Historical MT5 tick tests on XAUUSD.XB · M5 · separate $10,000 starts. August covered profitable March builds only. Fees and sizing vary. No live performance is established.');
+      if(builtIn&&bot.costs)el(item,'p',terms(bot),bot.orderRejected?'esCaution':'');
       if(bot.march?.[2]&&bot.march[3]){
         const chart=el(item,'div','','esChart');
         clearChart=EABalance.mount(chart,{name:bot.name,month:'2026-03',initialCents:1000000,balances:bot.march[3]});
@@ -642,7 +371,28 @@
         picked.set(bot,coords.slice());
         if(id===bot.id)changed?.(coords);
       };
-      clearGrid=EAGrid.mount(grid,bot,{coords:picked.get(bot),onChange:remember});
+      // A test link carries only an explicitly chosen public cell, never imported data.
+      const pin=pageLink&&pins.get(bot);
+      const previousGrid=pin&&restoreGrid?.();
+      const valid=(n,size)=>Number.isInteger(n)&&n>=0&&n<size;
+      const size=bot.grid?.rows.length;
+      const comparison=previousGrid&&previousGrid.id===bot.id&&previousGrid.pin===pin&&
+        valid(previousGrid.selected,size)&&valid(previousGrid.base,size)&&
+        valid(previousGrid.period,2)&&valid(previousGrid.metric,3)?previousGrid:null;
+      if(comparison){
+        const n=comparison.selected;
+        picked.set(bot,size===9?[Math.floor(n/3),n%3]:[n]);
+      }
+      let initial=!comparison;
+      clearGrid=EAGrid.mount(grid,bot,{coords:picked.get(bot),comparison,onChange:remember,
+        onComparison:pin?({selected,base,period,metric})=>{
+          if(initial){
+            initial=false;
+            if(selected===base&&period===1&&metric===0)return;
+          }
+          saveGrid?.({id:bot.id,pin,selected,base,period,metric});
+          pageLink.setAttribute('href',pageLink.pathname+'#set='+[bot.id,selected,base,period,metric,pin].join('.'));
+        }:null});
       if(bot.grid){
         const save=el(item,'button','Save this recorded test · JSON','esSave');
         save.type='button';
@@ -678,5 +428,5 @@
     try{filter(true)}catch(err){destroy();throw err}
     return destroy;
   }
-  window.EAStudy=Object.freeze({read,benchmark,show,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
+  window.EAStudy=Object.freeze({read,benchmark,show,terms,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
 })();
