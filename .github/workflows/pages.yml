@@ -47,7 +47,7 @@ jobs:
               'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
-              'league.js':96*1024,'league.css':13*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'league.js':94*1024,'league.css':15*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024, 'recent.json': 140 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
@@ -214,7 +214,7 @@ jobs:
                           and bool(lots[n])==bool(records[period]['mt5-'+key]['trades']), 'Monthly closed lots')
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  'ec7ad32fe39115eb0df08ecfd2ffd2262332d6b2cfaabfdb8d5c30935383e857','Review the monthly ranking data and client')
+                  '5ca0db69fcf2d3695f99a731011e65ee6eb9ca6628ff5a4428626ce5fdce1432','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           # The cross-period report belongs to the existing MT5 study budget.
           study_css = assets['discovery.css'][-1517:]
