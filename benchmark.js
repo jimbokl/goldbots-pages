@@ -245,6 +245,31 @@
     for (const cleanup of cleanups) cleanup();
   });
 
+  // The monthly history can arrive after the grid. A reload can also
+  // restore an older scroll offset. Stop aligning as soon as the reader
+  // interacts, leaves this entry or closes the map.
+  const initial = settings && location.hash;
+  const landing = new AbortController();
+  if (settings && initial.startsWith('#set=')) {
+    for (const name of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'hashchange', 'pagehide']) {
+      window.addEventListener(name, () => landing.abort(), {passive:true, signal:landing.signal});
+    }
+  }
+  async function alignSelection(signal) {
+    const loaded = document.readyState === 'complete' || new Promise(resolve =>
+      window.addEventListener('pageshow', resolve, {once:true}));
+    await Promise.all([loaded, document.fonts?.ready, window.GoldMonths?.whenReady?.()]);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (landing.signal.aborted || signal.aborted || location.hash !== initial) return;
+      landing.abort();
+      const field = settings.querySelector('.eaGrid select');
+      if (!settings.open || !field?.getClientRects().length) return;
+      const rect = field.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > innerHeight)
+        settings.scrollIntoView({block:'start', behavior:'instant'});
+    }));
+  }
+
   // The recorded grid uses zeros as placeholders when no trades filled.
   // Preserve the actual trade count and suppress unavailable cash, DD and deltas.
   function maskEmpty(map, byCell, cells) {
@@ -443,7 +468,8 @@
       function restore() {
         const hash = location.hash;
         if (hash === last) return;
-        const changed = last === undefined || [last, hash].some(h => h.startsWith('#set='));
+        const fresh = last === undefined;
+        const changed = fresh || [last, hash].some(h => h.startsWith('#set='));
         last = hash;
         if (!changed) return;
         controller?.abort();
@@ -453,7 +479,11 @@
         const entry = read();
         comparisons(bot, entry, controller);
         for (const field of settings.querySelectorAll('input, select')) field.autocomplete = 'off';
-        if (entry.saved?.incoming) settings.scrollIntoView({block:'start'});
+        if (fresh && hash === initial && hash.startsWith('#set=') && entry.saved?.map) {
+          if (!landing.signal.aborted && entry.saved.incoming)
+            settings.scrollIntoView({block:'start', behavior:'instant'});
+          alignSelection(controller.signal);
+        } else if (entry.saved?.incoming) settings.scrollIntoView({block:'start'});
       }
       cleanups.push(() => controller?.abort());
       listen(window, 'hashchange', () => {

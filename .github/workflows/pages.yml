@@ -166,7 +166,7 @@ jobs:
                   'f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3',
                   'Review the anonymous numerical projection')
           require(hashlib.sha256(assets['recent.json']).hexdigest() ==
-                  '0666f99a4a3e6fc9e166cc62611b5a920c7cef29d38e6a491e9ff2a54f6f3673', 'Review the paired month evidence')
+                  '5e8a0ffd12679788f7ec81f9d69c2760f569034348f60d6dae65d97cde517bbf', 'Review the paired month evidence')
           records = json.loads(assets['recent.json'])
           def month_tile(t):
               return [t['trades'],t['net'],t['dd'],len(t['curve']) if t['stop'] else 0,int(t['rejected'])]
@@ -204,12 +204,12 @@ jobs:
           league_bytes = len(assets['league.js'])+len(assets['league.css'])+max(0,len(assets['compare.js'])-50408)
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  'b289c0984f87ede2dcbf1111b458265c671edfff1da683d7330a13dd7322e498','Review the monthly ranking data and client')
+                  '83cfb04158e17cbbcd494101dbc5c6b227f46c9b22d37d7df1e5f8086ea3d85c','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
-                  'd9664dbc7dbba2f98781fbce0bb2577bcc7316c68d68231e355a75e113bbc0d6','Review static test evidence')
+                  'dad004c6d78c5e270a861d22c84dcb9ba2b168ea025944d44df2cdb3a4ac83a3','Review static test evidence')
           # Both practice clients include the same opt-in reply controls (+1,663 bytes each).
           # Count the new picker markup only on its two verified hosts. Keep the prior global ceiling.
           game = assets['play.js']

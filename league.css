@@ -182,3 +182,9 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
  #league .lgJoint{column-gap:12px}
  #league .lgJoint label{font-size:14px;gap:5px}
 }
+
+.lgPast{border:1px solid var(--line);border-radius:11px;padding:12px;margin:14px 0}
+.lgPast h3{margin:0 0 6px;font-size:17px}
+.lgPast div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 12px;border-top:1px solid var(--line);padding:8px 0}
+.lgPast div>*{white-space:nowrap;font-size:14px}
+.lgPast>small{color:var(--sub);display:block;line-height:1.45}
