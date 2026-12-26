@@ -93,7 +93,7 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
  #league .lgViews{display:grid;width:100%;grid-template-columns:1.24fr 1fr .85fr;gap:0}
  #league .lgViews:has([data-lg-mode=august]:not([hidden])){grid-template-columns:1fr 1fr}
  #league .lgViews button{font-size:14px;padding:8px 4px;white-space:normal}
- #league .lgViews:has([data-lg-mode=base][hidden]){display:none}
+ #league .lgViews:not(:has(button:not([hidden]))){display:none}
  #league .lgRowTools{gap:6px;justify-content:flex-end}
  #league #lgFilter{min-height:44px;font-size:14px}
  #league #lgSummary{margin-top:0}
@@ -155,3 +155,12 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
 #league .lgActs .lgMatch{font-size:15px;padding-inline:8px}
 @media(max-width:600px){#league #lgCompare{width:100%}}
 #league .lgCard:first-child .lgMatch[aria-pressed=true]{color:var(--fg);background:#1b2635;border-color:#485b77}
+
+.lgCash input[type=range]{display:block;width:100%;min-height:44px;accent-color:var(--warm)}
+.lgCash output{display:block;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+ #league .lgViews:has([data-lg-mode=november]:not([hidden])){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.lgDialog .lgCash svg polyline{stroke:var(--warm);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lgDialog .lgCash svg circle{stroke:#172332;fill:var(--warm);stroke-width:1;vector-effect:non-scaling-stroke}

@@ -47,7 +47,7 @@ jobs:
               'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
-              'league.js':75*1024,'league.css':11*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'league.js':96*1024,'league.css':11*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
@@ -187,9 +187,11 @@ jobs:
           # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
           prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
           require(prefix_bytes == 2070 * len(b'/experts/mt5'), 'Check the in-house preset links')
-          # The rankings and same-period pair picker share an 86 KiB ceiling.
+          # The ranking payload includes pinned monthly summaries and daily account balances.
           league_bytes = len(assets['league.js'])+len(assets['league.css'])
-          require(league_bytes <= 86*1024, 'Unexpected ranking payload')
+          require(league_bytes <= 107*1024, 'Unexpected ranking payload')
+          require(hashlib.sha256(assets['league.js']).hexdigest() ==
+                  '31805418b9a70a12570a9e056d8927a968ba6ebaa319925a2bc74d3921cc58c5','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')
