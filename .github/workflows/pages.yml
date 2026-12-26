@@ -49,7 +49,7 @@ jobs:
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'league.js':73*1024,'league.css':10*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
-              'listings.json': 400 * 1024, 'benchmarks.json': 144 * 1024,
+              'listings.json': 400 * 1024, 'benchmarks.json': 148 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
               'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
@@ -94,7 +94,7 @@ jobs:
           limits.update({'ea-study.js':32*1024,'ea-study.css':14*1024,
                          'profile.js':96*1024,'profile.css':36*1024,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':9*1024,'compare.css':12*1024,
-                         'compare.js':49*1024,'hourly/martingale/index.html':14*1024,
+                         'compare.js':50*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
           lookup = Path('ea-paths.js')
           require(not lookup.is_symlink() and lookup.is_file() and lookup.stat().st_size <= 132*1024,'Bad lookup')
@@ -163,7 +163,7 @@ jobs:
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
           require(hashlib.sha256(assets['benchmarks.json']).hexdigest() ==
-                  'e142a110ef4577eea430e2a810a949b399385b520b88e437f506e749c2e6f683',
+                  '9abee78e7ce417531b0b965c26ce06fcaba95899202943e083d64f6a9b71f2fb',
                   'Review the anonymous numerical projection')
           books = hashlib.sha256(assets['h1-books.js'])
           require(books.hexdigest() == 'c30b992d9437b6261cb6f033ba461e1ea99b2b21744e0c671e9338f4e660b3f0',
@@ -194,12 +194,12 @@ jobs:
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
-                  '6f4f1162fb1afd8f4b13cbdef2a9dc94f937409e1eeef59b5524085a5340fb05','Review static test evidence')
+                  '1bd667bc6b703c613e6984c63cf0876031d7af89f1f7e8d35682649e765b3a2c','Review static test evidence')
           require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json']) <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  'f18d4e88fc638dffd7e7ca291aab9989cd881f282a8f625eb2b137b4221e69c0','Review static EA profiles')
+                  '3b79450cfc6da7688bb097e98665c78afdcac6cf14a72205e8303ca0748f930b','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)

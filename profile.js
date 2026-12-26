@@ -1686,7 +1686,7 @@ function replay(){
     points.push({time:iso(r.closed),cash:balance,net,extra,side:r.side,lots:r.lots});
     if(net<points[worst].net)worst=points.length-1;
   }
-  $('eaStatus').textContent='Local file · unverified EA identity · source clock · '+rows.length+' closed positions. Clear removes the file from this view.';
+  $('eaStatus').textContent='Local file · unverified EA identity · source clock · '+rows.length+' closed positions. After changing EA settings, rerun the test and import a fresh export. Clear removes this report.';
   const depth=declined&&dd===0n?'<0.01%':(dd/100n)+'.'+String(dd%100n).padStart(2,'0')+'%';
   show(points,[['Full net',usd(balance-start)],['Closed DD',depth],['Winners',wins+' / '+rows.length],['Extra costs',usd(extras)]]);
   disposeCost=EACosts.mount($('eaCostsReview'),rows,start,cost);

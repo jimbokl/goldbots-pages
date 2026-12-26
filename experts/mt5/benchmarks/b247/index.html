@@ -37,8 +37,31 @@
           <div data-player></div>
         </details>
     </section>
-  <section class="bmSection bmModel"><h2>Modeled settings</h2>
-        <p class="bmUnavailable">No input combinations are available to compare for this build.</p></section>
+  <section class="bmSection bmModel" aria-labelledby="bmModel">
+      <div class="bmSectionTop"><h2 id="bmModel">Modeled settings</h2><span>Training pick · Set 2</span></div>
+      <p class="bmContext">Separate MT5 tests used one-minute OHLC bars and $10,000 per period.
+      The highest training net among settings with trades wins, even at a loss.</p>
+      <dl class="bmInputs" aria-label="Training pick inputs"><div><dt>FastEMAPeriod</dt><dd>20</dd></div></dl>
+          <div class="bmPair"><div class="bmCard"><div class="bmCardTop"><h3>Training · Oct 2025 – Mar 2026</h3></div><div class="bmMoney"><strong class="bmDown">−$7,538.07</strong>
+          <span>-75.3807% return</span></div>
+        <dl><div><dt>Equity drawdown</dt><dd>95.4008%</dd></div>
+        <div><dt>Trades</dt><dd>327</dd></div></dl></div>
+          <div class="bmCard"><div class="bmCardTop"><h3>Same inputs · Apr – May 2026</h3></div><div class="bmMoney"><strong class="bmUp">+$1,252.12</strong>
+          <span>12.5212% return</span></div>
+        <dl><div><dt>Equity drawdown</dt><dd>59.9716%</dd></div>
+        <div><dt>Trades</dt><dd>119</dd></div></dl></div></div><p class="bmFootnote">3 of 3 settings traded in training.
+        Ties favor lower equity drawdown, then recorded order. The tick tests cannot confirm these inputs.</p>
+      <details class="bmTool" data-settings data-pick="1" data-count="3" hidden>
+        <summary>Compare all 3 settings</summary>
+        <div class="bmSwitch" role="group" aria-label="Settings view">
+          <button type="button" aria-controls="bmTable" aria-pressed="true">Results table</button>
+          <button type="button" aria-controls="bmMap" aria-pressed="false">Input map</button>
+        </div>
+        <p class="bmGuide">Choose Inspect to open a set on the input map. Pin it there to compare another set against it.</p>
+        <div id="bmTable"></div>
+        <div id="bmMap" hidden></div>
+      </details>
+    </section>
   <p class="bmAlert" role="status" hidden></p>
   <div class="bmEnd">
     <p>Historical simulations in USD. Fees and position sizing vary. These tests do not establish live performance.</p>
