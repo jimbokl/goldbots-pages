@@ -802,6 +802,46 @@
  window.GoldSettings={resolve,mount};
 })();
 
+// The range simulator uses a six-way rule/window choice, then up to five targets.
+// Identity still travels through the original slug, including for the named examples.
+window.GoldRangePicker=(group,choice,rows,selected,onPick,{exclude='',label}={})=>{
+ const key=r=>r.mode+':'+r.hours;
+ function caption(r){
+   return (['midas','onyx','helios','aurum','aurum-ii'].includes(r.slug)?r.name+' · ':'')+r.target+'R';
+ }
+ const pool=rows.filter(r=>r.slug!==exclude);
+ const selectedRow=rows.find(r=>r.slug===selected);
+ const byKey=new Map();
+ for(const r of pool){
+   if(!byKey.has(key(r)))byKey.set(key(r),[]);
+   byKey.get(key(r)).push(r);
+ }
+ group.replaceChildren();
+ for(const id of [...byKey.keys()].sort()){
+   const variants=byKey.get(id).sort((a,b)=>a.target-b.target);
+   const r=variants[0];
+   group.add(new Option((r.mode==='fade'?'Reversal':'Breakout')+' · '+r.hours+'h',id));
+ }
+ group.value=key(selectedRow||rows.find(r=>r.slug===exclude)||pool[0]||{});
+ function options(id){
+   const menu=byKey.get(group.value)||[];
+   choice.replaceChildren();
+   if(exclude)choice.add(new Option('No comparison',''));
+   for(const r of menu)choice.add(new Option(label?label(r,caption):caption(r),r.slug));
+   choice.value=id;
+ }
+ options(selectedRow?.slug||'');
+ group.disabled=choice.disabled=!pool.length;
+ group.onchange=()=>{
+   const before=pool.find(r=>r.slug===choice.value)||rows.find(r=>r.slug===exclude);
+   const menu=byKey.get(group.value);
+   const next=menu.find(r=>r.target===before?.target)||menu[0];
+   options(next.slug);
+   onPick();
+ };
+ choice.onchange=onPick;
+};
+
 ;(() => {
  'use strict';
  const $=id=>document.getElementById(id);
@@ -887,7 +927,7 @@
    listing.appendChild(item.parentElement);
    if(!item.hidden)count++;
   }
-  $('count').textContent=count+(count===1?' preset':' presets');
+  $('count').textContent=count+(count===1?' range setup':' range setups');
   $('empty').hidden=count>0;
   $('findEA').href='/experts/#q='+encodeURIComponent($('search').value.trim().slice(0,120));
  }
@@ -1031,8 +1071,11 @@
   if(listing){boards(data);return}
   active=bySlug.get(slug);
   const candidate=get('vs'),metric=get('metric');
-  const options=Array.from(select.options);
-  select.value=options.some(o=>o.value===candidate)?candidate:options.find(o=>o.defaultSelected).value;
+  const other=candidate===''||candidate!==slug&&bySlug.has(candidate)?candidate:select.dataset.default;
+  GoldRangePicker($('peerGroup'),select,rows,other,()=>{
+    syncLabPeer();draw();
+    if(!editor.editing)history.replaceState(history.state,'',hrefState());
+  },{exclude:slug});
   mode=['balance','dd'].includes(metric)?metric:'gain';
   pinned=/^\d{1,3}$/.test(get('day')) && +get('day')<=days.length?+get('day'):days.length;
   $('expired').hidden=true;
@@ -1091,7 +1134,6 @@
   };
  }else{
   for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>{mode=button.dataset.mode;draw()};
-  select.onchange=()=>{syncLabPeer();draw()};
   cursor.oninput=()=>{pinned=+cursor.value;inspect()};
   graph.onpointerdown=graph.onpointermove=e=>{
    cursor.value=Math.round((e.clientX-graph.getBoundingClientRect().left-6)*days.length/(right-6));

@@ -111,7 +111,7 @@
     $('adjusted').textContent='At '+usd(fee);
     const count = charge=>rows.filter(b=>net(b,charge)>0).length;
     $('profitable').replaceChildren();
-    node($('profitable'),'b',count(fee)+' of '+rows.length+' bots');
+    node($('profitable'),'b',count(fee)+' of '+rows.length+' setups');
     $('profitable').append('finish above zero at '+usd(fee)+' per trade.');
     for (const button of $('feeBars').querySelectorAll('button')) {
       button.setAttribute('aria-pressed',String(Number(button.value)===fee));
@@ -139,7 +139,7 @@
       const count = rows.filter(b=>net(b,fee)>0).length;
       const button = node(node($('feeBars'),'li'),'button');
       button.value=fee;
-      button.setAttribute('aria-label',usd(fee)+' per trade, '+count+' profitable bots');
+      button.setAttribute('aria-label',usd(fee)+' per trade, '+count+' profitable setups');
       button.onclick=()=>setFee(fee);
       node(button,'span',usd(fee));
       const meter=node(button,'meter');
@@ -161,7 +161,7 @@
       const winner=ties>1 ? ties+' tied' : leader.b.name;
       node(heading,'span',ranked?winner:'Partial week');
       node(heading,'strong',ranked?signed(leader.value):'Unranked',ranked?tone(leader.value):'');
-      node(box,'p',count+' weekday'+(count===1?'':'s')+' · '+entries.filter(e=>e.value>0).length+' of '+entries.length+' bots finished above zero.');
+      node(box,'p',count+' weekday'+(count===1?'':'s')+' · '+entries.filter(e=>e.value>0).length+' of '+entries.length+' setups finished above zero.');
       function populate() {
         const tbody=table(box,ranked?['#','Bot','Net USD']:['Bot','Net USD'],label+' closed results');
         for (const e of entries) {

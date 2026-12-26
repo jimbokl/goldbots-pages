@@ -215,6 +215,15 @@ td,th{padding:8px;border-bottom:1px solid var(--line)}
  .rankItem .identity{min-width:0;overflow-wrap:anywhere}
 }
 
+.legend #compareBox{flex-wrap:wrap;max-width:100%;margin-left:auto}
+.legend #compareBox[hidden]{display:none}
+.legend #compareBox i{background:var(--cyan)}
+.legend #compareBox select{min-height:44px;max-width:100%;font-size:16px}
+@media(max-width:600px){
+ .legend #compareBox{width:100%;margin:0}
+ .legend #compareBox select{flex:auto}
+}
+
 .gbAttribution{margin:8px 0 12px;border:1px solid #2e3b4e;background:#101722;padding:9px 13px;border-radius:10px;font:15px/1.35 Body;color:#c4cfe0}
 .gbAttribution summary{font-weight:bold;color:#b1dfe8}
 .gbAttribution p{margin:9px 0;max-width:84ch;color:#bac8dc}

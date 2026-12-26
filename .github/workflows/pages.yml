@@ -223,7 +223,7 @@ jobs:
           study_bytes = len(study_css) + sum(len(assets[name]) for name in study_files) + len(assets['research/gold-bot-monthly-results/index.html'])
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
-                  'dad004c6d78c5e270a861d22c84dcb9ba2b168ea025944d44df2cdb3a4ac83a3','Review static test evidence')
+                  'd099a5b0d6ec43922522c301fc207ee3f1bbf4a20a457b067f9ed6e5604c8fee','Review static test evidence')
           # Both practice clients include the same opt-in reply controls (+1,663 bytes each).
           # Count the new picker markup only on its two verified hosts. Keep the prior global ceiling.
           game = assets['play.js']
@@ -239,7 +239,7 @@ jobs:
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '201d686947c4d97b25a756ed0f5fcbaff0055b585c861aaac26c18c81c2bb8c0','Review static EA profiles')
+                  '28a6af10baa1ffe579cc2847c1dc037e2670dae633d72ed960713acb47c1f707','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
