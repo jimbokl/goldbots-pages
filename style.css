@@ -231,7 +231,6 @@ body:has(.studio-grid, main.learn, #directory, #leaders, #stressReport) > header
 #listing-extra{margin:12px auto;font:16px/1.5 Body,system-ui;color:#bdcfe4}
 #listing-extra a{color:#80dff3;display:inline-flex;align-items:center;min-height:44px}
 
-.eaCrumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#aabed2}.eaCrumbs a{display:inline-flex;align-items:center;min-height:44px;color:#ffd069;font:600 16px/1.3 Body,system-ui}
 /* Shared shell. Scope navigation resets to avoid inheriting game and report controls. */
 body header.gbBar[id] {
   position:relative;inset:auto;z-index:20;width:100%;height:auto;margin:0;padding:0;

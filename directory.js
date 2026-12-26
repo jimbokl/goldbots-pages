@@ -94,11 +94,14 @@ window.directoryProfiles=true;
   const parts=name.replace(/([a-z])([A-Z])/g,'$1 $2').match(/[a-z]+/gi)||[];
   return parts.length?(parts[0][0]+(parts[1]?.[0]||parts[0][1]||'')).toUpperCase():'EA';
  }
+ function profileHref(id,from){
+  return (window.GoldEAPath?.(id)||'/experts/'+id+'/')+(from?'#from='+encodeURIComponent(from):'');
+ }
  function listing(b){
   const item=element($('results'),'div','listing');
   const row=element(item,'a','row');
   const from=state().split('#')[1];
-  row.href=window.directoryProfiles?(window.GoldEAPath?.(b.id)||'/experts/'+b.id+'/')+(from?'#from='+encodeURIComponent(from):''):idLink(b.id);
+  row.href=window.directoryProfiles?profileHref(b.id,from):idLink(b.id);
   row.title=b.name;
   const name=element(row,'span','identity');
   element(name,'i','symbol tone'+(b.id%8),monogram(b.name)).setAttribute('aria-hidden','true');
@@ -146,6 +149,13 @@ window.directoryProfiles=true;
   $('empty').querySelector('p').textContent=noneSaved?'Use the heart on a listing to save it in this browser.':
    onlyFavorites?'No favorites match these filters. Try removing a filter.':'Try a shorter name or remove a filter.';
   $('count').textContent=filtered.length?num(start+1)+'–'+num(Math.min(start+size,filtered.length))+' of '+num(filtered.length):'0 listings';
+  if(window.directoryProfiles){
+   const from=state().split('#')[1];
+   for(const a of document.querySelectorAll('.evidence-row a[id^="id="]')){
+    const id=Number(a.id.slice(3));
+    if(items[id-1])a.href=profileHref(id,from);
+   }
+  }
   filtered.slice(start,start+size).forEach(listing);
   history.replaceState(null,'',state());
  }

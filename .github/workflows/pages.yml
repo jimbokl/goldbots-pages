@@ -91,7 +91,8 @@ jobs:
                          'walk.css':24*1024,'walk-worker.js':28*1024})
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
-          limits.update({'profile.js':73728,'profile.css':20480,'profile-images.json':190*1024,
+          limits.update({'ea-study.js':30*1024,'ea-study.css':14*1024,
+                         'profile.js':96*1024,'profile.css':32*1024,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':8192,'compare.css':12*1024,
                          'compare.js':48*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
@@ -112,7 +113,7 @@ jobs:
           limits.update({p:16*1024 for p in catalogs})
           limits.update({p:1024 for p in aliases})
           limits.update({'ea-paths.js':132*1024,'ea-move.js':512})
-          require(len(limits) == 6738, 'Incorrect public file count')
+          require(len(limits) == 6740, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -160,7 +161,7 @@ jobs:
                   'Review historical unit data before publication')
           integrity = 'sha256-' + base64.b64encode(books.digest()).decode('ascii')
           total = sum(map(len, assets.values()))
-          extra = sum(len(assets[name]) for name in profiles_ea + catalogs + list(aliases) + ['profile.js','profile.css','ea-paths.js','sitemap.xml','art/portraits.jpg','profile-images.json'])
+          extra = sum(len(assets[name]) for name in profiles_ea + catalogs + list(aliases) + ['ea-study.js','ea-study.css','profile.js','profile.css','ea-paths.js','sitemap.xml','art/portraits.jpg','profile-images.json'])
           # The same static Tools menu is available on JS-disabled pages. Count only those
           # verified repeated bytes against the new allowance, preserving the original limit.
           tools = re.search(rb'<details class="gbTools">.*?</details>', assets['compare/index.html']).group()
@@ -181,7 +182,7 @@ jobs:
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '49070e96a7427c7318cd45514b11286b91e8ef71f9af54ec1b40aaad0919e73e','Review static EA profiles')
+                  'cba1ab88e726790d3c275d605e16cb1ff8609c6de2ae0fd216c59a1e963a02d1','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -269,6 +270,9 @@ jobs:
                           'Missing pinned hourly inputs')
               if mode in ('profile','compare','recovery'):
                   expected_scripts=(['/presets.js'] if mode=='compare' else [])+['/'+mode+'.js']
+                  if mode in ('profile','compare'):
+                      expected_scripts.insert(-1, '/ea-study.js')
+                      require(page.has('link', rel='stylesheet', href='/ea-study.css'), path)
                   require(sources==expected_scripts and all('defer' in script for script in scripts)
                           and page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('h1'),path)
                   continue

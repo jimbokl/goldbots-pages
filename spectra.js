@@ -718,9 +718,10 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     root.replaceChildren(panel);
     const events = new AbortController();
     const on = (el, type, fn) => el.addEventListener(type, fn, {signal: events.signal});
-    let observer;
+    let observer, restoreFrame = null;
     function cleanup() {
       events.abort();
+      if (restoreFrame !== null) cancelAnimationFrame(restoreFrame);
       observer?.disconnect();
       panel.remove();
       if (mounted.get(root) === cleanup) mounted.delete(root);
@@ -812,6 +813,27 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
         ArrowUp: cursor + 1, Home: 0, End: n}[e.key];
       if (index !== undefined) { e.preventDefault(); inspect(index); }
     });
+    // History traversal may restore native controls after pageshow without firing
+    // input/change. Read the completed form on the next frame, scoped to this run.
+    function reconcile() {
+      restoreFrame = null;
+      if (!runs.validity.valid || !seed.validity.valid) {
+        runs.value = result.runs;
+        seed.value = result.seed;
+      }
+      if (+runs.value !== result.runs || +seed.value !== result.seed) {
+        update(result.mode);
+      } else {
+        threshold();
+        draw(); // The sample-path checkbox may also have been restored.
+      }
+    }
+    on(window, 'pageshow', event => {
+      // On a fresh visit a visitor may already be editing while assets load.
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type === 'navigate') return;
+      if (restoreFrame === null) restoreFrame = requestAnimationFrame(reconcile);
+    });
+    if (!form.checkValidity()) form.reset();
     update('bootstrap');
     observer = new ResizeObserver(draw);
     observer.observe(canvas);

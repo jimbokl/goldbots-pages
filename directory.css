@@ -178,6 +178,23 @@ body{font-variant-numeric:tabular-nums}
  .related,.backbar{font-size:14px}
 }
 
+#directory #page {height: 44px}
+#directory #pager button {min-height: 44px}
+body:has(#directory) footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#results .listing .symbol:has(.gbPortrait) {background: #090c14}
+#results .listing .symbol .gbPortrait {
+  width: auto;
+  aspect-ratio: 1;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+}
+
 /* The existing router hides #status when the interactive directory is ready. */
 #status:not([hidden]) + #directory-search { display: none }
 #directory #status { padding: 12px 0; color: #c1ccdc; text-align: left }

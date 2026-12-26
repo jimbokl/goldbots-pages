@@ -72,7 +72,8 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
       if (!group) return null;
     } else {
       const path = new URL(row.href,location.origin).pathname;
-      const route = {range:/^\/(?:bots\/[\w-]+|lab|tier-list)\/$/, aurum:/^\/aurum-orb-guard\/$/, spectra:/^\/spectra\/$/};
+      const route = {range:/^\/(?:bots\/[\w-]+|lab|tier-list)\/$/,
+        aurum:/^\/(?:experts\/mt5\/)?aurum-orb-guard\/$/, spectra:/^\/(?:experts\/mt5\/)?spectra\/$/};
       if (!route[row.family].test(path)) return null;
     }
     const r = {...row,group};
@@ -202,7 +203,7 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
     add(info,'strong',r.name);
     add(info,'small',[r.platform,kinds.get(r.kind),r.evidence,'#'+r.id].join(' · '));
     link(item,'Listing ↗',window.GoldEAPath?.(r.id)||'/experts/#id='+r.id,'Listing for '+r.name+' · '+r.platform+' #'+r.id);
-    link(item,'Check trades','/trade-history/','Check trades from your own history for '+r.name);
+    link(item,'Check trades','/trade-history/#ea='+r.id,'Check trades from your own history for '+r.name);
   }
 
   // Each risk/step pair has at most five strategies. Keep those five together

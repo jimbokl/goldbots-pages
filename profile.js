@@ -86,23 +86,436 @@
   sync();
 })();
 
-(() => {
-  const selector=document.getElementById('layer');
-  if(!selector)return;
-  selector.onchange=()=>{
-    const multiplier=Number(selector.value)||100;
-    let size=1, total=0;
-    const steps=[];
-    for(let i=0;i<5;i++){
-      if(i)size=Math.min(10, Math.floor(size*multiplier/100));
-      if(size+total>25){steps.push('Cap reached');break}
-      total+=size;
+;(() => {
+  'use strict';
+  const selector = document.getElementById('layer');
+  const output = document.getElementById('lots');
+  if (!selector || !output) return;
+
+  function render() {
+    if (!['0','115','150','200','300','400'].includes(selector.value)) selector.value = '0';
+    const multiplier = Number(selector.value) || 100;
+    // Work in hundredths of a lot. Each order starts from the previous rounded size.
+    let size = 1, total = 0;
+    const steps = [];
+    for (let i=0; i<5; i++) {
+      if (i) size = Math.min(10, Math.floor(size*multiplier/100));
+      if (size+total>25) {
+        steps.push('Cap reached');
+        break;
+      }
+      total += size;
       steps.push((size/100).toFixed(2));
     }
-    document.getElementById('lots').textContent=steps.join(' → ')+' · '+(total/100).toFixed(2)+' lots in this basket';
-  };
-  selector.onchange();
+    const text = steps.join(' → ')+' · '+(total/100).toFixed(2)+' lots in this basket';
+    if (output.textContent!==text) output.textContent = text;
+  }
+
+  // A restored control may already be available or change silently after
+  // pageshow or popstate. Check again before paint without capturing a value.
+  function restore() {
+    render();
+    requestAnimationFrame(render);
+  }
+  selector.addEventListener('input',render);
+  selector.addEventListener('change',render);
+  window.addEventListener('pageshow',restore);
+  window.addEventListener('popstate',restore);
+  render();
 })();
+;
+// Extra round-trip costs on a fixed sequence of closed positions.
+;(function () {
+  'use strict';
+  const scale = 100000000n, half = scale/2n;
+  const installed = new WeakMap();
+  const digits = new Intl.NumberFormat('en-US').format;
+  const usd = cents => {
+    const n = cents<0n ? -cents : cents;
+    return (cents<0n?'−$':'$')+digits(n/100n)+'.'+String(n%100n).padStart(2,'0');
+  };
+  const charge = (units,rate)=>(units*rate+half)/scale;
+
+  function prepare(rows) {
+    let previous = -1, total = 0n, net = 0n;
+    const sizes = new Map(), trades = [];
+    for (const {closed,side,lots,netCents} of rows) {
+      if (!Number.isSafeInteger(closed) || closed<0 || closed<previous || closed>=253402300800000 ||
+          typeof side!=='string' || !/^(buy|sell)$/i.test(side) || !Number.isSafeInteger(netCents) ||
+          !Number.isFinite(lots) || lots<=0 || lots>=10000000) {
+        throw new RangeError('Invalid close.');
+      }
+      const fixed = lots.toFixed(8);
+      if (Number(fixed)!==lots) throw new RangeError('Invalid lots.');
+      const units = BigInt(fixed.replace('.',''));
+      previous = closed;
+      total += units;
+      net += BigInt(netCents);
+      sizes.set(units,(sizes.get(units) || 0n)+1n);
+      // The readers encode the file's own calendar fields as epoch ms.
+      trades.push({day:Math.floor(closed/86400000),units,cents:BigInt(netCents)});
+    }
+    return {trades,sizes,total,net};
+  }
+
+  function replay(trades,start,rate) {
+    let balance = start, low = start, paid = 0n, hit = 0;
+    let day, daily = 0n, bestDay = null, best = null, days = 0;
+    for (let i=0;i<trades.length;i++) {
+      const row = trades[i], cost = charge(row.units,rate), amount = row.cents-cost;
+      paid += cost;
+      balance += amount;
+      if (balance<low) low = balance;
+      if (!hit && balance<=0n) hit = i+1;
+      if (day!==row.day) {
+        if (days && (bestDay===null || daily>bestDay)) bestDay = daily;
+        day = row.day;
+        days++;
+        daily = 0n;
+      }
+      daily += amount;
+      if (best===null || amount>best) best = amount;
+    }
+    if (bestDay===null || daily>bestDay) bestDay = daily;
+    const net = balance-start;
+    return {rate,net,paid,low,balance,hit,days,
+      withoutClose:trades.length>1 ? net-best : null,
+      withoutDay:days>1 ? net-bestDay : null};
+  }
+
+  // The per-close cent steps can skip zero or leave many fees exactly flat.
+  function breakEven({trades,sizes,total,net}) {
+    if (net<0n) return 'File net is already below zero. No added fee can bring it to zero.';
+    function paid(rate) {
+      let sum = 0n;
+      for (const [units,count] of sizes) sum += charge(units,rate)*count;
+      return sum;
+    }
+    function firstAtLeast(target) {
+      // The rounded total differs from the unrounded total by at most
+      // half a cent per close. Search whole cents per lot inside this bound.
+      const error = BigInt(trades.length)*half, value = target*scale;
+      let lo = value>error ? (value-error)/total : 0n;
+      let hi = (value+error+total-1n)/total;
+      while (lo<hi) {
+        const mid = (lo+hi)/2n;
+        if (paid(mid)>=target) hi = mid;
+        else lo = mid+1n;
+      }
+      return lo;
+    }
+    const first = firstAtLeast(net);
+    if (paid(first)>net) {
+      const prev = first-1n;
+      return 'No exact cent rate. '+usd(prev)+' per lot leaves '+usd(net-paid(prev))+
+        '. At '+usd(first)+' per lot, net falls to '+usd(net-paid(first))+'.';
+    }
+    const loss = firstAtLeast(net+1n), last = loss-1n;
+    const flat = first===last ? 'at '+usd(first) : 'from '+usd(first)+' through '+usd(last);
+    return 'Net is zero '+flat+' per lot. At '+usd(loss)+' per lot, net falls to '+usd(net-paid(loss))+'.';
+  }
+
+  function add(parent,tag,text,cls) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text!=null) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function table(parent,cls,name,labels) {
+    const el = add(parent,'table',null,cls);
+    el.setAttribute('aria-label',name);
+    const headings = add(add(el,'thead'),'tr');
+    for (const label of labels) add(headings,'th',label).scope='col';
+    return add(el,'tbody');
+  }
+  function money(cell,cents) {
+    const value = add(cell,'span',cents===null?'No closes left':usd(cents),'ecValue');
+    if (cents!==null && cents<0n) value.classList.add('ecLoss');
+  }
+
+  function render(box,data,start,fee) {
+    const rates = [...new Set([0n,100n,500n,1000n,fee,fee*2n])].sort((a,b)=>a<b?-1:a>b?1:0);
+    const runs = rates.map(rate=>replay(data.trades,start,rate));
+    const columns = runs.filter(r=>!r.rate || r.rate===fee);
+    const head = add(box,'div',null,'ecHead');
+    add(head,'h2','Extra cost check');
+    const count = data.trades.length, days = runs[0].days;
+    add(head,'span',digits(count)+(count===1?' close':' closes')+' · '+digits(days)+
+      (days===1?' closing day':' closing days'));
+    if (fee) {
+      const pair = add(box,'div',null,'ecPair');
+      for (const run of columns) {
+        const side = add(pair,'div');
+        add(side,'span',run.rate?'Net at '+usd(run.rate)+' / lot':'File net');
+        money(side,run.net);
+      }
+    }
+    add(box,'p','We subtract an extra round-trip fee from each close using the original lots. Each USD charge rounds to cents.');
+    const point = add(box,'div',null,'ecBreak');
+    add(point,'strong','Break-even extra fee');
+    add(point,'span',breakEven(data));
+    const labels = ['Extra / lot','Extra paid','Net','Low balance','End balance'];
+    const body = table(box,'ecLevels','Extra fees on the same recorded lots',labels);
+    for (const run of runs) {
+      const tr = add(body,'tr',null,run.rate===fee?'ecCurrent':'');
+      const th = add(tr,'th');
+      th.scope = 'row';
+      money(th,run.rate);
+      add(th,'span',' / lot','ecMobile').setAttribute('aria-hidden','true');
+      if (run.rate===fee || !run.rate) {
+        add(th,'span',!fee?'File · applied':!run.rate?'File':'Applied','ecFlag');
+      }
+      for (const [i,key] of ['paid','net','low','balance'].entries()) {
+        const td = add(tr,'td');
+        add(td,'span',labels[i+1],'ecMobile').setAttribute('aria-hidden','true');
+        money(td,run[key]);
+        if (key==='low' && run.hit) add(td,'span','First ≤ $0 at close #'+run.hit,'ecHit');
+      }
+    }
+    add(box,'p','Low balance includes the start and every close. The calculation keeps all later trades even if cash reaches zero or below.');
+    add(box,'h3','How much depends on one result?');
+    const removal = table(box,'ecRemove','Net after separate omissions',
+      ['Net remaining',...columns.map(r=>r.rate?usd(r.rate)+' / lot':'File')]);
+    for (const [key,label] of [['withoutClose','Without best trade'],['withoutDay','Without best day']]) {
+      const tr = add(removal,'tr');
+      add(tr,'th',label).scope = 'row';
+      for (const run of columns) money(add(tr,'td'),run[key]);
+    }
+    add(box,'p','Each column drops its highest-net close or closing day separately. The best can change with fees and can be a loss. Days follow the file’s clock.');
+    add(box,'p','Illustrative costs only. Fixed lots and recorded closes cannot show changes in execution, margin calls or future returns.','ecLimit');
+    const more = add(box,'details');
+    add(more,'summary','How the calculation works');
+    add(more,'p','The file row adds nothing. Examples use $1, $5 and $10 per lot, plus the applied fee and twice that amount. Each distinct rate appears once.');
+    add(more,'p','Every fee is extra to costs already recorded. We use up to eight decimal places for lots and round a half-cent up.');
+    add(more,'p','Break-even uses the full file and whole cents per lot. Rounding can leave a range of flat rates or move net straight from positive to negative. Only closed results count. Open losses are unknown.');
+  }
+
+  function mount(root,rows,start,fee) {
+    installed.get(root)?.();
+    const box = document.createElement('section');
+    box.className = 'eaCostStudy';
+    box.setAttribute('aria-label','Extra cost comparison');
+    const status = text=>add(box,'p',text).setAttribute('role','status');
+    if (!Array.isArray(rows) || !Number.isSafeInteger(start) || start<=0 ||
+        !Number.isSafeInteger(fee) || fee<0) {
+      status('Cost check unavailable. Use closed positions, a positive start and a nonnegative extra fee.');
+    } else if (!rows.length) {
+      status('No closed positions to compare.');
+    } else {
+      let data;
+      try { data = prepare(rows); }
+      catch { status('Cost check unavailable. Check close order, lot sizes and net amounts.'); }
+      if (data) render(box,data,BigInt(start),BigInt(fee));
+    }
+    return install(root,box);
+  }
+
+  // Keep the cleanup handle independent of the file and computed rows.
+  function install(root,box) {
+    function cleanup() {
+      if (installed.get(root)!==cleanup) return;
+      installed.delete(root);
+      box.replaceChildren();
+      box.remove();
+    }
+    root.replaceChildren(box);
+    installed.set(root,cleanup);
+    return cleanup;
+  }
+  window.EACosts = Object.freeze({mount});
+})();
+;
+// The importer supplies close-ordered rows with the selected costs already applied.
+;(() => {
+  'use strict';
+  const active = new WeakMap();
+  const names = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const number = n => n.toLocaleString('en-US');
+  const pad = n => String(n).padStart(2,'0');
+  const count = n => number(n)+(n===1?' close':' closes');
+  const tone = n => n>0?'emUp':n<0?'emDown':'emFlat';
+  function cash(cents,signed=true) {
+    const n = Math.abs(cents);
+    return (cents<0?'−':signed && cents?'+':'')+'$'+number(Math.floor(n/100))+'.'+pad(n%100);
+  }
+  function add(parent,tag,cls,text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text!=null) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  function checked(n) {
+    if (!Number.isSafeInteger(n)) throw new RangeError();
+    return n;
+  }
+  function bucket() {
+    return {net:0,n:0,worst:Infinity};
+  }
+  function include(group,value,index) {
+    group.n++;
+    group.net = checked(group.net+value);
+    if (value<group.worst) {
+      group.worst = value;
+      group.index = index;
+    }
+  }
+  function summarize(rows,start) {
+    if (!Array.isArray(rows) || checked(start)<=0) throw new RangeError();
+    const years = new Map(), clock = new Date(0);
+    let year, month, day, last = -Infinity, balance = start, scale = 0;
+    for (let i=0;i<rows.length;i++) {
+      const {closed,netCents} = rows[i];
+      if (checked(closed)<last || !Number.isFinite(clock.setTime(closed))) throw new RangeError();
+      last = closed;
+      balance = checked(balance+checked(netCents));
+      // UTC fields encode the source clock. Never convert to the visitor's time zone.
+      const y = clock.getUTCFullYear(), m = clock.getUTCMonth(), d = clock.getUTCDate();
+      if (year?.y!==y) {
+        year = {...bucket(),y,months:[]};
+        years.set(y,year);
+        month = null;
+      }
+      if (month?.m!==m) {
+        month = {...bucket(),m,days:[]};
+        year.months[m] = month;
+        day = null;
+      }
+      if (day?.d!==d) {
+        day = {...bucket(),d};
+        month.days.push(day);
+      }
+      include(year,netCents,i+1);
+      include(month,netCents,i+1);
+      include(day,netCents,i+1);
+      year.balance = balance;
+    }
+    for (const y of years.values()) {
+      for (const m of y.months) if (m) scale = Math.max(scale,Math.abs(m.net));
+    }
+    return {years,scale};
+  }
+
+  // Both signs start at the midpoint. Figures remain readable without color.
+  function bar(parent,value,limit) {
+    const track = add(parent,'span','emTrack');
+    track.setAttribute('aria-hidden','true');
+    if (!value) return;
+    const fill = add(track,'span',tone(value));
+    fill.style.width = Math.abs(value)/limit*50+'%';
+  }
+
+  function display(root,{years,scale},pick,signal) {
+    const header = add(root,'div','emHead');
+    const select = add(add(header,'label','', 'Year '),'select');
+    for (const y of Array.from(years.keys()).reverse()) select.add(new Option(String(y),String(y)));
+    const total = add(header,'div','emTotal');
+    total.setAttribute('aria-live','polite');
+    add(root,'p','emNote','Net after selected costs by close date on the report clock. Balance carries across years. A dash means no recorded closes. All months share one bar scale.');
+    const grid = add(root,'div','emGrid');
+    const drill = add(root,'div','emDrill');
+    const listen = (element,fn) => element.addEventListener('click',fn,{signal});
+    function worst(parent,group,period) {
+      const label = 'Worst close #'+group.index+' · '+cash(group.worst);
+      const node = add(parent,pick?'button':'span','emWorst',label);
+      if (pick) {
+        node.type = 'button';
+        node.setAttribute('aria-label',label+' for '+period);
+        listen(node,()=>pick(group.index));
+      }
+    }
+    function choose(year,month,button,move) {
+      for (const b of grid.querySelectorAll('button')) b.setAttribute('aria-pressed',String(b===button));
+      drill.replaceChildren();
+      const period = names[month.m]+' '+year.y;
+      const title = add(drill,'div','emHead');
+      const heading = add(title,'h3','',period+' · '+cash(month.net));
+      heading.tabIndex = -1;
+      worst(title,month,period);
+      add(drill,'p','emNote',count(month.n)+' across '+month.days.length+
+        (month.days.length===1?' day':' days')+' with closes. Ties use the first close. Day bars compare days within this month.');
+      const days = add(drill,'ul','emDays');
+      const limit = Math.max(...month.days.map(day=>Math.abs(day.net)));
+      for (const day of month.days) {
+        const row = add(days,'li','');
+        const date = pad(day.d)+' '+names[month.m];
+        const info = add(row,'div','emDay');
+        add(info,'b','',date);
+        add(info,'span','',count(day.n));
+        add(info,'b',tone(day.net),cash(day.net));
+        bar(info,day.net,limit);
+        worst(row,day,date+' '+year.y);
+      }
+      const back = add(drill,'button','emBack','Back to months');
+      back.type = 'button';
+      listen(back,()=>button.focus());
+      if (move) heading.focus();
+    }
+    function render() {
+      const year = years.get(Number(select.value));
+      total.replaceChildren();
+      add(total,'strong',tone(year.net),year.y+' net '+cash(year.net));
+      add(total,'span','',count(year.n)+' · Balance after last close '+cash(year.balance,false));
+      grid.replaceChildren();
+      names.forEach((name,m)=>{
+        const month = year.months[m];
+        if (!month) {
+          const gap = add(grid,'div','emGap',name+' —');
+          gap.title = 'No recorded closes';
+          return;
+        }
+        const button = add(grid,'button','emMonth');
+        button.type = 'button';
+        add(button,'span','',name);
+        add(button,'b',tone(month.net),cash(month.net));
+        bar(button,month.net,scale);
+        add(button,'small','',count(month.n));
+        button.setAttribute('aria-label',name+' '+year.y+', net '+cash(month.net)+', '+count(month.n)+'. Show days');
+        listen(button,()=>choose(year,month,button,true));
+        if (m===year.months.length-1) choose(year,month,button,false);
+      });
+    }
+    select.addEventListener('change',render,{signal});
+    render();
+  }
+
+  function mount(root,rows,start,onPick) {
+    active.get(root)?.();
+    const controller = new AbortController();
+    const box = document.createElement('details');
+    box.className = 'eaMonthly';
+    add(box,'summary','','Monthly results');
+    root.replaceChildren(box);
+    function open() {
+      if (!box.open) return;
+      box.removeEventListener('toggle',open);
+      let data;
+      try {
+        data = summarize(rows,start);
+      } catch {
+        add(box,'p','emNote','Monthly results unavailable. Check close order, dates and amounts.');
+        return;
+      } finally {
+        rows = null;
+      }
+      if (!data.years.size) add(box,'p','emNote','No closed trades in this report.');
+      else display(box,data,typeof onPick==='function'?onPick:null,controller.signal);
+    }
+    box.addEventListener('toggle',open,{signal:controller.signal});
+    function cleanup() {
+      if (controller.signal.aborted) return;
+      controller.abort();
+      rows = null;
+      box.remove();
+      active.delete(root);
+    }
+    active.set(root,cleanup);
+    return cleanup;
+  }
+  window.EAMonthly = {mount};
+})();
+;
 
 (() => {
 const marks=[[1735849800,265983],[1735936200,263929],[1736195400,263416],[1736368200,265976],[1736454600,267032],[1736541000,268973],[1736800200,265964],[1736886600,267449],[1736973000,269546],[1737059400,271565],[1737145800,270256],[1737491400,274125],[1737577800,275579],[1737664200,275373],[1737750600,277339],[1738009800,273937],[1738096200,276291],[1738182600,275710],[1738269000,279482],[1738355400,279694],[1738614600,281646],[1738701000,284136],[1738787400,286493],[1738873800,285443],[1738960200,286005],[1739219400,290325],[1739305800,289541],[1739392200,289983],[1739478600,292592],[1739565000,288223],[1739910600,293479],[1739997000,293449],[1740083400,293627],[1740169800,293420],[1740429000,294771],[1740515400,291291],[1740601800,291583],[1740688200,287387],[1740774600,285050],[1741033800,288324],[1741120200,291862],[1741206600,292209],[1741293000,291463],[1741379400,290740],[1741635000,288818],[1741721400,292018],[1741807800,293446],[1741894200,298317],[1741980600,298446],[1742239800,299926],[1742326200,303712],[1742412600,304220],[1742499000,304512],[1742585400,302063],[1742844600,300536],[1742931000,301883],[1743017400,301729],[1743103800,305699],[1743190200,308079],[1743449400,312200],[1743535800,311720],[1743622200,312584],[1743708600,310702],[1743795000,302823],[1744054200,297422],[1744140600,298114],[1744227000,309121],[1744313400,317159],[1744399800,323139],[1744659000,321125],[1744745400,322683],[1744831800,333955],[1744918200,331275],[1745263800,342217],[1745350200,337529],[1745436600,329575],[1745523000,333693],[1745609400,329471],[1745868600,334975],[1745955000,332220],[1746041400,329923],[1746127800,322582],[1746214200,322840],[1746473400,333637],[1746559800,341563],[1746646200,337355],[1746732600,329196],[1746819000,332993],[1747078200,323795],[1747164600,324931],[1747251000,317394],[1747337400,323000],[1747423800,319352],[1747683000,323425],[1747769400,328976],[1747855800,332462],[1747942200,329002],[1748028600,336429],[1748374200,330481],[1748460600,329410],[1748547000,331917],[1748633400,329326],[1748892600,337892],[1748979000,335313],[1749065400,337320],[1749151800,335782],[1749238200,331509],[1749497400,333136],[1749583800,333126],[1749670200,334497],[1749756600,338685],[1749843000,343524],[1750102200,338463],[1750188600,338449],[1750275000,336543],[1750447800,336936],[1750707000,338064],[1750793400,331867],[1750879800,333402],[1750966200,333100],[1751052600,327147],[1751311800,330614],[1751398200,333839],[1751484600,335609],[1751916600,333853],[1752003000,330339],[1752089400,331445],[1752175800,332436],[1752262200,335834],[1752521400,334824],[1752607800,332702],[1752694200,334739],[1752780600,333975],[1752867000,335072],[1753126200,339826],[1753212600,343160],[1753299000,339120],[1753385400,337233],[1753471800,333963],[1753731000,331411],[1753817400,332710],[1753903800,327318],[1753990200,329110],[1754076600,335100],[1754335800,337652],[1754422200,337962],[1754508600,337169],[1754595000,338987],[1754681400,339433],[1754940600,335289],[1755027000,334817],[1755113400,335555],[1755199800,334050],[1755286200,333727],[1755545400,333181],[1755631800,331708],[1755718200,334857],[1755804600,334154],[1755891000,337000],[1756150200,336835],[1756236600,338847],[1756323000,339547],[1756409400,341949],[1756495800,344425],[1756841400,353651],[1756927800,356385],[1757014200,354926],[1757100600,359366],[1757359800,363342],[1757446200,363559],[1757532600,363954],[1757619000,363473],[1757705400,364611],[1757964600,367941],[1758051000,368876],[1758137400,366300],[1758223800,364255],[1758310200,368369],[1758655800,375870],[1758742200,371849],[1758828600,375166],[1758915000,377283],[1759174200,382586],[1759260600,385323],[1759347000,386472],[1759433400,385710],[1759519800,388676],[1759779000,396405],[1759865400,398006],[1759951800,404451],[1760038200,397807],[1760383800,410473],[1760470200,414961],[1760556600,421081],[1760643000,429502],[1760729400,421644],[1760988600,436705],[1761075000,410402],[1761161400,410550],[1761334200,411305],[1761593400,398936],[1761679800,395555],[1761766200,395348],[1761852600,402008],[1761939000,400168],[1762201800,401141],[1762288200,393757],[1762374600,398566],[1762461000,398267],[1762547400,399838],[1762806600,411106],[1762893000,412569],[1762979400,419549],[1763065800,416951],[1763152200,408360],[1763411400,402752],[1763497800,407227],[1763584200,407930],[1763670600,407733],[1763757000,406867],[1764016200,412487],[1764102600,413233],[1764189000,416514],[1764275400,415626],[1764621000,423762],[1764707400,419862],[1764793800,421016],[1764880200,420750],[1764966600,420284],[1765225800,418930],[1765312200,421067],[1765398600,423275],[1765485000,426866],[1765571400,429349],[1765830600,430508],[1765917000,431087],[1766003400,434142],[1766089800,433239],[1766176200,434532],[1766435400,443240],[1766521800,449205],[1766597400,447783],[1766781000,452354],[1767040200,434071],[1767126600,435046],[1767213000,431493],[1767385800,432852],[1767645000,444553],[1767731400,448552],[1767817800,445809],[1767904200,446997],[1767990600,450536],[1768249800,460255],[1768336200,458885],[1768422600,463420],[1768595400,458825],[1768941000,475040],[1769027400,479726],[1769113800,492571],[1769200200,498091],[1769459400,505636],[1769545800,514159],[1769632200,535462],[1769718600,531829],[1769805000,489057],[1770064200,467050],[1770150600,493920],[1770237000,492262],[1770323400,482563],[1770409800,495496],[1770669000,508038],[1770755400,502829],[1770841800,508497],[1770928200,492268],[1771014600,502883],[1771360200,487782],[1771446600,497756],[1771533000,499567],[1771619400,508491],[1771878600,522520],[1771965000,516839],[1772051400,518643],[1772224200,525696],[1772483400,533358],[1772569800,512270],[1772656200,513729],[1772742600,508068],[1772829000,515378],[1773084600,513989],[1773171000,520092],[1773257400,517714],[1773343800,509358],[1773430200,503506],[1773689400,501044],[1773775800,499980],[1773862200,484890],[1773948600,464437],[1774035000,449853],[1774294200,441066],[1774380600,440744],[1774467000,451297],[1774553400,438088],[1774639800,452310],[1774899000,450173],[1774985400,467276],[1775071800,476565],[1775158200,466522],[1775503800,465015],[1775590200,468761],[1775676600,470864],[1775763000,477368],[1775849400,476358],[1776108600,474322],[1776195000,484074],[1776281400,480298],[1776367800,479083],[1776454200,485686],[1776713400,481726],[1776799800,471390],[1776886200,474439],[1776972600,470023],[1777059000,471896],[1777318200,468225],[1777404600,459626],[1777491000,454289],[1777577400,461775],[1777663800,462434],[1777923000,452240],[1778009400,455621],[1778095800,469842],[1778182200,470519],[1778268600,472382],[1778527800,472428],[1778614200,470360],[1778700600,468716],[1778787000,466330],[1778873400,455024],[1779132600,455160],[1779219000,448697],[1779305400,454504],[1779391800,453890],[1779478200,450711],[1779823800,450212],[1779910200,445106],[1779996600,449979],[1780083000,455532],[1780342200,448473],[1780428600,448959],[1780515000,444802],[1780601400,448015],[1780687800,432388],[1780947000,432775],[1781033400,425737],[1781119800,408496],[1781206200,419565],[1781292600,420856],[1781551800,432145],[1781638200,433957],[1781724600,422711],[1781811000,420509],[1782156600,418742],[1782243000,412180],[1782329400,398404],[1782415800,403605],[1782502200,406643],[1782761400,401721],[1782847800,402123],[1782934200,405891],[1783020600,411267],[1783366200,416290],[1783452600,410352],[1783539000,408829],[1783625400,412097],[1783711800,410181],[1783971000,399822],[1784057400,405160],[1784143800,405603],[1784230200,397874],[1784316600,400532],[1784575800,401297],[1784662200,408411],[1784748600,413436],[1784835000,404824],[1784921400,405146],[1785180600,408576],[1785267000,402337],[1785353400,408404],[1785439800,411288],[1785526200,405051],[1785785400,405296],[1785871800,408012],[1785958200,425287],[1786044600,423727],[1786131000,434841],[1786390200,439059],[1786476600,437034],[1786563000,441668],[1786649400,435151],[1786735800,437718],[1786995000,441447],[1787081400,435485],[1787167800,450701],[1787254200,452278],[1787340600,461812],[1787599800,464145],[1787686200,466092],[1787772600,459846],[1787859000,460571],[1787945400,446206],[1788204600,444047],[1788291000,433430],[1788377400,438136],[1788463800,447574],[1788550200,443557],[1788895800,436863],[1788982200,439959],[1789068600,432727],[1789155000,434746],[1789414200,429630],[1789500600,430113],[1789587000,425353],[1789673400,434324],[1789759800,438050],[1790019000,434875],[1790105400,435990],[1790191800,428658],[1790278200,427214],[1790364600,428872],[1790623800,413349],[1790710200,417127],[1790796600,415411],[1790883000,417666],[1790969400,414833],[1791228600,414210],[1791315000,417182],[1791401400,410661],[1791487800,413012],[1791574200,419455],[1791833400,416663],[1791919800,416504],[1792006200,410194],[1792092600,415915],[1792179000,416848],[1792438200,414314],[1792524600,412240],[1792611000,412646],[1792697400,403092],[1792783800,399836],[1793043000,401176],[1793129400,406090],[1793215800,405480],[1793302200,401663],[1793388600,387568],[1793651400,394181],[1793737800,392250],[1793824200,406259],[1793910600,410428],[1793997000,406380],[1794256200,414478],[1794342600,403528],[1794429000,398600],[1794515400,388421],[1794601800,387817],[1794861000,385841],[1794947400,384900],[1795033800,372518],[1795120200,366831],[1795206600,351505],[1795465800,364499],[1795552200,355136],[1795638600,358449],[1796070600,362648],[1796157000,364160],[1796243400,369150],[1796329800,377330],[1796416200,380590],[1796675400,380030],[1796761800,379040],[1796848200,379390],[1796934600,371890],[1797021000,374250],[1797280200,368830],[1797366600,373240],[1797453000,367050],[1797539400,372830],[1797625800,367240],[1797885000,363190],[1797971400,360940],[1798057800,363120]];
@@ -917,9 +1330,10 @@ return parseDeals;
     root.replaceChildren(panel);
     const events = new AbortController();
     const on = (el, type, fn) => el.addEventListener(type, fn, {signal: events.signal});
-    let observer;
+    let observer, restoreFrame = null;
     function cleanup() {
       events.abort();
+      if (restoreFrame !== null) cancelAnimationFrame(restoreFrame);
       observer?.disconnect();
       panel.remove();
       if (mounted.get(root) === cleanup) mounted.delete(root);
@@ -1011,6 +1425,27 @@ return parseDeals;
         ArrowUp: cursor + 1, Home: 0, End: n}[e.key];
       if (index !== undefined) { e.preventDefault(); inspect(index); }
     });
+    // History traversal may restore native controls after pageshow without firing
+    // input/change. Read the completed form on the next frame, scoped to this run.
+    function reconcile() {
+      restoreFrame = null;
+      if (!runs.validity.valid || !seed.validity.valid) {
+        runs.value = result.runs;
+        seed.value = result.seed;
+      }
+      if (+runs.value !== result.runs || +seed.value !== result.seed) {
+        update(result.mode);
+      } else {
+        threshold();
+        draw(); // The sample-path checkbox may also have been restored.
+      }
+    }
+    on(window, 'pageshow', event => {
+      // On a fresh visit a visitor may already be editing while assets load.
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type === 'navigate') return;
+      if (restoreFrame === null) restoreFrame = requestAnimationFrame(reconcile);
+    });
+    if (!form.checkValidity()) form.reset();
     update('bootstrap');
     observer = new ResizeObserver(draw);
     observer.observe(canvas);
@@ -1028,11 +1463,18 @@ root.innerHTML = `
 <div class="eaModes" role="group" aria-label="Replay source">
 <button id="eaMarket" aria-pressed="true">Gold history</button>
 <button id="eaReport" aria-pressed="false">My backtest</button>
+<button id="eaArchive" aria-expanded="false" aria-controls="eaArchiveBox">MT5 benchmark file</button>
+</div>
+<div class="eaFrame" id="eaArchiveBox" hidden>
+<h2>Check an archived build</h2>
+<p>Already have the private GoldBots-reports.json pack? Open it here to check for an exact listing match or explore other recorded builds. Nothing leaves this tab.</p>
+<input type="file" id="eaArchiveFile" accept=".json" autocomplete="off" aria-label="Local GoldBots benchmark file">
+<p id="eaArchiveStatus" role="status"></p>
 </div>
 <div class="eaFrame">
 <div id="eaReference">
 <div class="eaTop"><h2>XAUUSD <span>Market replay</span></h2>
-<select id="eaRange" aria-label="Historical period"><option value="2026-12">Dec 2026 · partial</option><option value="2026" selected>2026 to Dec 23</option><option value="2025">2025</option><option value="">All sessions</option></select></div>
+<select autocomplete="off" id="eaRange" aria-label="Historical period"><option value="2026-12">Dec 2026 · partial</option><option value="2026" selected>2026 to Dec 23</option><option value="2025">2025</option><option value="">All sessions</option></select></div>
 <p>Gold price in USD per ounce. This EA has no verified performance here. Each point is the last available sample of a New York session.</p>
 </div>
 <div id="eaImport" hidden>
@@ -1043,8 +1485,8 @@ root.innerHTML = `
 <button type="button" id="eaClear" hidden>Clear file</button></div>
 <p role="status" id="eaStatus"></p>
 <form id="eaCosts" hidden>
-<label>Starting USD<input id="eaStart" inputmode="decimal" required></label>
-<label>Extra USD per lot<input id="eaFee" inputmode="decimal" required></label>
+<label>Starting USD<input id="eaStart" aria-describedby="eaStatus" inputmode="decimal" required></label>
+<label>Extra USD per lot<input id="eaFee" aria-describedby="eaStatus" inputmode="decimal" required></label>
 <button>Recalculate</button>
 <p>Recorded lots stay fixed. Added round-trip cost is rounded to cents per position. CSV starts with an editable $1,000 illustration. Drawdown uses closed balances, excluding margin and floating losses.</p>
 </form>
@@ -1053,14 +1495,14 @@ root.innerHTML = `
 <div class="eaTop"><div><span id="eaStamp"></span><strong id="eaValue"></strong></div><b id="eaDelta"></b></div>
 <canvas id="eaCanvas" role="img"></canvas>
 <div class="eaEnds"><span id="eaFirst"></span><span id="eaLast"></span></div>
-<input type="range" min="0" id="eaSeek" aria-label="Replay position">
+<input type="range" autocomplete="off" min="0" id="eaSeek" aria-label="Replay position">
 <div class="eaActions">
 <button id="eaPlay">Replay</button>
 <button id="eaPrevious" aria-label="Previous observation">←</button><button id="eaNext" aria-label="Next observation">→</button>
 <button id="eaEnd">End</button><button id="eaWorst" hidden>Worst trade</button>
 </div>
 <p id="eaTicket"></p><div id="eaMetrics"></div>
-</div></div><div id="eaMonte"></div>`;
+</div></div><div id="eaCostsReview"></div><div id="eaCalendar"></div><div id="eaMonte"></div>`;
 const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const usd = cents => dollars.format(cents/100);
 const iso = t => new Date(t).toISOString().slice(0,19).replace('T',' ');
@@ -1068,6 +1510,31 @@ const bid = $('detailFavorite').dataset.favorite;
 $('eaHelp').href='/trade-history/#ea='+bid;
 root.hidden=$('analyze').hidden=false;
 let report=false, rows=[], series=[], cursor=0, timer, request=0, cleanup, low, high, worst;
+let disposeCost,disposeMonths,archiveJob=0;
+function archive(open){
+  archiveJob++;
+  $('eaArchiveBox').hidden=!open;
+  $('eaArchive').setAttribute('aria-expanded',open);
+  $('eaArchiveStatus').textContent=$('eaArchiveFile').value='';
+  if(open){
+    stop();
+    $('eaArchiveFile').focus();
+  }else window.EAStudy?.close();
+}
+$('eaArchive').onclick=()=>archive($('eaArchiveBox').hidden);
+$('eaArchiveFile').onchange=async()=>{
+  const job=++archiveJob,file=$('eaArchiveFile').files[0];
+  $('eaArchiveFile').value=$('eaArchiveStatus').textContent='';
+  if(!file)return;
+  try{
+    const builds=await EAStudy.read(file);
+    if(job!==archiveJob)return;
+    stop();
+    EAStudy.show(builds,{listing:Number(bid)});
+  }catch{
+    if(job===archiveJob)$('eaArchiveStatus').textContent='Use the original GoldBots-reports.json file. For your own CSV or MT5 HTML, choose My backtest.';
+  }
+};
 function stop(){
   clearInterval(timer);timer=null;
   $('eaPlay').textContent=cursor===series.length-1?'Replay':'Play';
@@ -1108,8 +1575,10 @@ function seek(i){
   $('eaValue').textContent=usd(point.cash);
   $('eaDelta').textContent=(delta>0?'+':'')+usd(delta)+' since start';
   $('eaDelta').className=delta<0?'negative':'';
+  const focused=document.activeElement;
   $('eaPrevious').disabled=!cursor;
   $('eaNext').disabled=$('eaEnd').disabled=cursor===series.length-1;
+  if(focused?.disabled&&['eaPrevious','eaNext','eaEnd'].includes(focused.id))$('eaSeek').focus({preventScroll:true});
   $('eaTicket').textContent=report?(cursor?'Close #'+cursor+' · '+point.side.toUpperCase()+' · '+point.lots+' lots · net '+usd(point.net)+' · extra cost '+usd(point.extra):'Starting balance'):'Sample '+(cursor+1)+' of '+series.length+' · UTC';
   const label=(report?'Closed balance':'Gold price')+' · '+point.time+' · '+usd(point.cash)+' · '+$('eaTicket').textContent;
   $('eaCanvas').setAttribute('aria-label',label);
@@ -1138,19 +1607,31 @@ function market(){
   show(points,[['Sessions',points.length],['First sample',usd(points[0].cash)],['Sample low',usd(Math.min(...points.map(p=>p.cash)))],['Sample high',usd(Math.max(...points.map(p=>p.cash)))]]);
 }
 function hide(){
-  stop();cleanup?.();cleanup=null;series=[];
+  stop();cleanup?.();disposeCost?.();disposeMonths?.();
+  cleanup=disposeCost=disposeMonths=null;series=[];
   $('eaGraph').hidden=true;$('eaMonte').replaceChildren();
   $('eaCanvas').width=0;
   for(const id of ['eaStamp','eaValue','eaDelta','eaTicket','eaFirst','eaLast','eaMetrics'])$(id).replaceChildren();
   $('eaCanvas').removeAttribute('aria-label');$('eaSeek').removeAttribute('aria-valuetext');$('eaSeek').max=0;
 }
+function invalidField(id,message){
+  $(id).setAttribute('aria-invalid','true');
+  $('eaStatus').textContent=message;
+  $(id).focus({preventScroll:true});
+  $('eaStatus').scrollIntoView({block:'center'});
+}
+function validFields(){
+  for(const id of ['eaStart','eaFee'])$(id).removeAttribute('aria-invalid');
+}
 function clear(){
+  validFields();
   request++;rows=[];hide();
   $('eaFile').value=$('eaStatus').textContent='';
   $('eaClear').hidden=$('eaCosts').hidden=true;
   $('eaStart').value='1000';$('eaFee').value='0';
 }
 function mode(local){
+  archive(false);
   if(local!==report){
     clear();report=local;
     $('eaReference').hidden=local;$('eaImport').hidden=!local;
@@ -1165,28 +1646,39 @@ function surcharge(lots,cents){
   return Number((units*BigInt(cents)+50000000n)/100000000n);
 }
 function replay(){
-  hide();
+  validFields();hide();
   const cents = id => /^\d{1,8}(\.\d{1,2})?$/.test($(id).value)?Math.round(Number($(id).value)*100):NaN;
   const start=cents('eaStart'),cost=cents('eaFee');
   if(!(start>0&&cost>=0)){
-    $('eaStatus').textContent='Use a positive deposit and nonnegative cost with at most two decimal places.';return;
+    return invalidField(!(start>0)?'eaStart':'eaFee','Use a positive deposit and nonnegative cost with at most two decimal places.');
   }
-  let balance=start,peak=start,dd=0,wins=0,extras=0;
+  let balance=start,peak=start,dd=0n,wins=0,extras=0;
   const points=[{time:'Start',cash:start}];
   worst=1;
   for(const r of rows){
     const extra=surcharge(r.lots,cost),net=r.netCents-extra;
     balance+=net;extras+=extra;
-    if(![r.netCents,extra,net,balance,extras,balance-start].every(Number.isSafeInteger)){
-      $('eaStatus').textContent='Amounts exceed the supported precision.';return;
+    // Even integer cents can lose a cent when converted to USD for display.
+    if(![r.netCents,extra,net,balance,extras,balance-start].every(n=>Number.isSafeInteger(n)&&Math.abs(n)<2**51)){
+      return invalidField('eaFee','Amounts exceed the supported precision. Reduce extra costs or check your report.');
     }
-    peak=Math.max(peak,balance);dd=Math.max(dd,100*(peak-balance)/peak);
+    peak=Math.max(peak,balance);
+    // Compare rounded basis points. Rounding is monotone, so ties stay half-up
+    // even at exact boundaries like $10.15 below a $1,000 high.
+    const top=BigInt(peak);
+    const decline=((top-BigInt(balance))*20000n+top)/(2n*top);
+    if(decline>dd)dd=decline;
     if(net>0)wins++;
     points.push({time:iso(r.closed),cash:balance,net,extra,side:r.side,lots:r.lots});
     if(net<points[worst].net)worst=points.length-1;
   }
   $('eaStatus').textContent='Local file · unverified EA identity · source clock · '+rows.length+' closed positions. Clear removes the file from this view.';
-  show(points,[['Full net',usd(balance-start)],['Closed DD',dd.toFixed(2)+'%'],['Winners',wins+' / '+rows.length],['Extra costs',usd(extras)]]);
+  show(points,[['Full net',usd(balance-start)],['Closed DD',(dd/100n)+'.'+String(dd%100n).padStart(2,'0')+'%'],['Winners',wins+' / '+rows.length],['Extra costs',usd(extras)]]);
+  disposeCost=EACosts.mount($('eaCostsReview'),rows,start,cost);
+  const adjusted=rows.map((r,i)=>({closed:r.closed,netCents:points[i+1].net}));
+  disposeMonths=EAMonthly.mount($('eaCalendar'),adjusted,start,n=>{
+    stop();seek(n);$('eaSeek').focus({preventScroll:true});$('eaGraph').scrollIntoView({block:'center'});
+  });
   if(rows.length<=500){
     cleanup=window.GuardMonte.mount($('eaMonte'),{initial_cents:start,trades:points.slice(1).map(p=>({pnl_cents:p.net}))});
   }else $('eaMonte').textContent='Monte Carlo is available for files with up to 500 closes.';
@@ -1221,7 +1713,8 @@ $('eaFile').onchange=async()=>{
   }
 };
 $('eaClear').onclick=()=>{clear();$('eaFile').focus()};
-$('eaCosts').oninput=()=>{hide();$('eaStatus').textContent='Recalculate to apply these terms.'};
+$('eaCosts').oninput=()=>{validFields();hide();$('eaStatus').textContent='Recalculate to apply these terms.'};
+$('eaCosts').noValidate=true;
 $('eaCosts').onsubmit=e=>{e.preventDefault();replay()};
 $('eaMarket').onclick=()=>mode(false);
 $('eaReport').onclick=()=>mode(true);
@@ -1239,7 +1732,17 @@ $('eaEnd').onclick=()=>{stop();seek(series.length-1)};
 $('eaWorst').onclick=()=>{stop();seek(worst)};
 $('eaSeek').oninput=e=>{stop();seek(+e.target.value)};
 new ResizeObserver(paint).observe($('eaCanvas'));
-window.addEventListener('pagehide',()=>{if(report)mode(false);else stop()});
+window.addEventListener('pagehide',()=>{
+  archive(false);
+  if(report)mode(false);else stop();
+});
+window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
+  if(!report){
+    // Session traversal can restore the select and range after script initialization.
+    const n=Number($('eaSeek').value);
+    market();seek(n);
+  }
+}));
 market();
 
 })();

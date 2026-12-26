@@ -854,9 +854,10 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
     root.replaceChildren(panel);
     const events = new AbortController();
     const on = (el, type, fn) => el.addEventListener(type, fn, {signal: events.signal});
-    let observer;
+    let observer, restoreFrame = null;
     function cleanup() {
       events.abort();
+      if (restoreFrame !== null) cancelAnimationFrame(restoreFrame);
       observer?.disconnect();
       panel.remove();
       if (mounted.get(root) === cleanup) mounted.delete(root);
@@ -948,6 +949,27 @@ const GUARD_GRID=expandRiskPack({"grid":{"10-11-2-2-0":[[[5,13,0.165879,173,160,
         ArrowUp: cursor + 1, Home: 0, End: n}[e.key];
       if (index !== undefined) { e.preventDefault(); inspect(index); }
     });
+    // History traversal may restore native controls after pageshow without firing
+    // input/change. Read the completed form on the next frame, scoped to this run.
+    function reconcile() {
+      restoreFrame = null;
+      if (!runs.validity.valid || !seed.validity.valid) {
+        runs.value = result.runs;
+        seed.value = result.seed;
+      }
+      if (+runs.value !== result.runs || +seed.value !== result.seed) {
+        update(result.mode);
+      } else {
+        threshold();
+        draw(); // The sample-path checkbox may also have been restored.
+      }
+    }
+    on(window, 'pageshow', event => {
+      // On a fresh visit a visitor may already be editing while assets load.
+      if (!event.persisted && performance.getEntriesByType('navigation')[0]?.type === 'navigate') return;
+      if (restoreFrame === null) restoreFrame = requestAnimationFrame(reconcile);
+    });
+    if (!form.checkValidity()) form.reset();
     update('bootstrap');
     observer = new ResizeObserver(draw);
     observer.observe(canvas);
@@ -2120,13 +2142,31 @@ window.GoldGrid=({get,library,original,accounts,load,restore,solo=false})=>{
   }
   function setRisk(bp){fields[0].value=String(bp);dirty()}
   let saved=null,savedHash='',cinema,unmount,removeNeighbors;
+  let displayed=null,scenarioIndex;
+  function fillSettings(key){
+    const values=key.split('-');
+    fields.forEach((field,i)=>{field.value=values[i];field.disabled=i>0&&!!suffix});
+    get('gslide').value=values[0];
+  }
+  // Chrome can restore individual controls silently after pageshow or popstate.
+  // Use the last rendered settings, including any genuine draft kept in BFCache.
+  function reconcile(){
+    if(!displayed)return false;
+    const runs=get('runs');
+    if(runs.selectedIndex===scenarioIndex&&id()===displayed&&get('gslide').value===fields[0].value)return true;
+    runs.selectedIndex=scenarioIndex;
+    fillSettings(displayed);
+    return false;
+  }
+  const canShare=()=>reconcile()&&displayed===saved;
   const jump=where=>{
     get(where).focus({preventScroll:true});
     get(where).scrollIntoView({block:'start'});
   };
   function dirty(){
     preview();
-    const pending=id()!==saved;
+    displayed=id();
+    const pending=displayed!==saved;
     const halt=!pending&&!!rowFor(library,saved)[0][0][5];
     get('gstatus').dataset.halt=String(halt);
     get('glink').disabled=pending;
@@ -2155,7 +2195,8 @@ window.GoldGrid=({get,library,original,accounts,load,restore,solo=false})=>{
     deposit=run.initial_cents;
     saved=key||(index===6?'50-11-4-4-0':base+suffix);
     savedHash=!variant;
-    fields.forEach((v,i)=>{v.value=saved.split('-')[i];v.disabled=i>0&&!!variant});
+    scenarioIndex=index;
+    fillSettings(saved);
     get('gvariant').hidden=!variant;
     get('gcontract').textContent=(['larger','larger_stress','standard'].includes(variant)?100:10)+' oz per lot · '+usd(deposit);
     dirty();
@@ -2238,13 +2279,14 @@ window.GoldGrid=({get,library,original,accounts,load,restore,solo=false})=>{
   get('gparams').onsubmit=e=>{e.preventDefault();if(apply(id()))jump(get('diagnostics').hidden?'gparams':'showtime')};
   get('greset').onclick=restore;
   get('glink').onclick=async()=>{
+    if(!canShare())return;
     const current=location.href;
     const link=current.split('&trade=')[0];
     try{await navigator.clipboard.writeText(link);if(location.href===current&&id()===saved)get('gstatus').textContent='Run link copied. Monte Carlo controls stay local.'}
     catch{if(location.href===current&&id()===saved)get('gstatus').textContent=link}
   };
   for(const b of document.querySelectorAll('[data-jump]'))b.onclick=()=>jump(b.dataset.jump);
-  return {mountRun,seek:i=>cinema?.seekTrade(i),apply};
+  return {mountRun,seek:i=>cinema?.seekTrade(i),apply,reconcile,canShare};
 };
 })();
 ;
@@ -2473,8 +2515,19 @@ el('newer').onclick=()=>{pause();displayPage(page+1)};
 const grid=window.GoldGrid?.({get:el,library:GUARD_GRID,original:data.runs[0],accounts:data.runs,load:choose,restore:()=>{
   history.pushState(null,'','#run=0');fromHash();
 }});
+function reconcileTrade(){
+  if(+seek.value===index)return true;
+  seek.value=index;
+  return false;
+}
+// History can fill the controls after navigation events. Read the current
+// selection in the deferred callback so a newer edit or trade wins.
+const afterNavigation=()=>setTimeout(()=>{grid?.reconcile();reconcileTrade()},0);
+window.addEventListener('pageshow',afterNavigation);
+window.addEventListener('popstate',afterNavigation);
 el('tradeLink').onclick=async()=>{
   if(!index||!run.trades[index-1]||!window.GuardCue)return;
+  if(!reconcileTrade()||(grid&&!grid.canShare()))return;
   const item=index,book=run;
   const hash=location.hash;
   const base=/^#(?:run|v1)=/.test(hash)?hash:'#run='+runs.selectedIndex;
