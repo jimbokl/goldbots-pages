@@ -863,6 +863,131 @@ window.H1_TEAM_REV="c6b6a4a1a2c6e63586e29a72";
   window.TeamLedger=Object.freeze({mount});
 })();
 ;
+// Compare priority only. Recompute the same admission policy on each order.
+;(function(root){
+  'use strict';
+  function orders(ids){
+    return ids.length<2?[ids]:ids.flatMap(id=>orders(ids.filter(k=>k!==id)).map(r=>[id,...r]));
+  }
+  function summarize(tape,terms,bots){
+    const r=root.H1Team.simulate(tape,{...terms,bots});
+    return {bots,net:r.net,fees:r.fees,dd:r.closed,over:r.over,fills:r.exits.length,
+      cap:r.decisions.filter(d=>d.reason==='cap').length};
+  }
+  function mount(el,tape,terms,names,format,write,use){
+    el.replaceChildren();
+    el.hidden=terms.bots.length<2;
+    el.ontoggle=null;el.open=false;
+    if(el.hidden)return;
+    const all=orders([...terms.bots].sort());
+    const rows=[];
+    const add=(p,k,t,c)=>{
+      const x=document.createElement(k);
+      if(t)x.textContent=t;
+      if(c)x.className=c;
+      p.append(x);
+      return x;
+    };
+    add(el,'summary','Compare all '+all.length+' priority orders');
+    const status=add(el,'p','','prStatus');
+    status.setAttribute('role','status');
+    let task;
+    function next(){
+      if(!el.open||!status.isConnected)return;
+      const end=Math.min(rows.length+8,all.length);
+      try{
+        while(rows.length<end)rows.push(summarize(tape,terms,all[rows.length]));
+        if(rows.length===all.length)show();
+        else{
+          status.textContent='Checking orders · '+rows.length+' / '+all.length;
+          task=requestAnimationFrame(next);
+        }
+      }catch{status.textContent='Unable to finish the comparison. Run the portfolio again.';}
+    }
+    function show(){
+      const active=rows.filter(r=>r.fills);
+      rows.sort((a,b)=>Number(!a.fills)-Number(!b.fills)||a.net-b.net);
+      const current=rows.findIndex(r=>r.bots.join()===terms.bots.join());
+      const base=rows[current], nets=active.map(r=>r.net),positive=nets.filter(n=>n>0).length;
+      const lo=Math.min(0,...nets),hi=Math.max(0,...nets),span=hi-lo||1;
+      const empty=rows.length-nets.length;
+      status.textContent=active.length?
+        positive+' of '+rows.length+' finished positive · '+new Set(nets).size+' distinct net amounts'+
+        (empty?' · '+empty+' with no fills':''):'No orders filled at these settings.';
+      const label=add(el,'p','Same dates and risk limits. Each order starts flat. These tests reuse the same signals.','prNote');
+      if(!active.length)return;
+      const sorted=rows.slice(0,active.length);
+      const mid=Math.floor(sorted.length/2);
+      const median=sorted.length%2?sorted[mid].net:(sorted[mid-1].net+sorted[mid].net)/2;
+      const midLabel=Number.isInteger(median)?format(median):(median>0?'+':'−')+'$'+(Math.abs(median)/1e4).toFixed(5);
+      add(status,'span',' · Median '+midLabel,'prMoney');
+      const graph=add(el,'div',null,'prGraph');
+      graph.setAttribute('aria-hidden','true');
+      graph.style.setProperty('--axis',hi/span*100+'%');
+      const bars=rows.map((r,i)=>{
+        const bar=add(graph,'i',null,r.net<0?'prLoss':r.net===0?'prFlat':'');
+        bar.style.height='max(2px,'+Math.abs(r.net)/span*100+'%)';
+        bar.style.top=(hi-Math.max(0,r.net))/span*100+'%';
+        if(i===current)bar.classList.add('prHere');
+        return bar;
+      });
+      const ends=add(el,'div',null,'prEnds');
+      add(ends,'span',format(Math.min(...nets)));
+      add(ends,'span',empty?'No fills':format(Math.max(...nets)));
+      const slider=add(el,'input');
+      slider.type='range';slider.min=0;slider.max=rows.length-1;slider.value=current;
+      slider.setAttribute('aria-label','Priority order by net after fees');
+      const panel=add(el,'div',null,'prRead');
+      const title=add(panel,'b'),order=add(panel,'p'),stats=add(panel,'p');
+      const actions=add(el,'div',null,'ttActions');
+      const apply=add(actions,'button','Replay this order','ttBtn ttGold');
+      const home=add(actions,'button','Current order','ttBtn');
+      const csv=add(actions,'button','Download CSV','ttBtn');
+      for(const b of [apply,home,csv])b.type='button';
+      let last=current;
+      function update(){
+        const i=+slider.value,r=rows[i];
+        bars[last].classList.remove('prOn');bars[i].classList.add('prOn');last=i;
+        title.replaceChildren();
+        add(title,'span',r.fills?format(r.net):'No fills','prMoney');
+        if(i===current)title.append(' · Current order');
+        else if(base.fills&&r.fills){
+          title.append(' · ');
+          add(title,'span',format(r.net-base.net),'prMoney');
+          title.append(' vs current');
+        }
+        order.textContent=r.bots.map(k=>names[k]).join(' → ');
+        stats.textContent=r.fills+' fills · '+r.cap+' cap refusals · '+(r.dd==null?'—':r.dd.toFixed(4)+'%')+' closed drawdown';
+        slider.setAttribute('aria-valuetext',[i+1+' of '+rows.length,title.textContent,order.textContent,stats.textContent].join('. '));
+        apply.disabled=i===current;
+      }
+      slider.oninput=update;
+      home.onclick=()=>{slider.value=current;update();slider.focus();};
+      apply.onclick=()=>use(rows[+slider.value].bots);
+      csv.onclick=()=>{
+        const money=n=>(n/10000).toFixed(4);
+        const lines=rows.map(r=>[r.bots.join('.'),r.fills,r.cap,money(r.fees),r.fills?money(r.net):'',r.dd??'',r.over,
+          '/hourly/portfolio/'+write({...terms,bots:r.bots})].join(','));
+        const url=URL.createObjectURL(new Blob(['priority,fills,cap_refusals,fees_usd,net_usd,closed_dd_pct,over_budget,setup\r\n'+lines.join('\r\n')+'\r\n'],{type:'text/csv'}));
+        const a=document.createElement('a');a.href=url;a.download='goldbots-priority.csv';a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),20000);
+      };
+      graph.addEventListener('click',e=>{
+        const box=graph.getBoundingClientRect();
+        slider.value=Math.floor((e.clientX-box.left)*rows.length/box.width);
+        update();slider.focus({preventScroll:true});
+      });
+      label.textContent+=' Net after fees runs from low to high. Gold marks your current order. Drag to preview.';
+      update();
+    }
+    el.ontoggle=()=>{
+      cancelAnimationFrame(task);
+      if(el.open&&rows.length<all.length)next();
+    };
+  }
+  root.TeamPriority=Object.freeze({mount});
+})(self);
+;
 ;(()=>{
   'use strict';
   const $=id=>document.getElementById(id);
@@ -899,7 +1024,7 @@ window.H1_TEAM_REV="c6b6a4a1a2c6e63586e29a72";
   let request=null,run,player,ledger,selected=null,epoch=0,dirty=false;
   $('ttConfig').open=!compact.matches;
   function notice(text=''){
-    epoch++;$('ttUrl').hidden=true;$('ttStatus').textContent=text;
+    epoch++;$('ttRemoval').textContent='';$('ttUrl').hidden=true;$('ttStatus').textContent=text;
   }
   function termsLink(id,d=null){
     const {deposit,risk,mode,fee,step}=request;
@@ -1101,6 +1226,9 @@ window.H1_TEAM_REV="c6b6a4a1a2c6e63586e29a72";
     $('ttTool').hidden=false;
     $('ttLoad').hidden=true;
     populate();summary();contributions();
+    TeamPriority.mount($('ttOrders'),tape,next,names,signed,links.write,bots=>{
+      if(!dirty&&request===next)apply({...next,bots},selected,true);
+    });
     player=TeamPlayer.mount($('ttPlayer'),run,request,pick);
     ledger=TeamLedger.mount($('ttLedger'),run,match?.n??null,pick);
     if(match&&match.reason==='filled')player.select(match.n);
@@ -1145,9 +1273,9 @@ window.H1_TEAM_REV="c6b6a4a1a2c6e63586e29a72";
       return;
     }
     const keep=selected&&next.bots.includes(selected.slug);
-    const dropped=selected&&!keep;
+    const dropped=selected&&!keep?names[selected.slug]:null;
     apply(next,keep?selected:null,true);
-    if(dropped)notice('The selected strategy is no longer in this portfolio. The previous decision has been cleared.');
+    if(dropped)$('ttRemoval').textContent=dropped+' was removed. The previous decision has been cleared.';
   };
   $('ttReset').onclick=()=>apply(links.read('').request,null,true);
   $('ttShare').onclick=copy;

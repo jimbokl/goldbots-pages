@@ -364,3 +364,27 @@
 }
 
 .teamLedger .tlPager button{min-width:44px}
+
+#ttRemoval:empty{display:none}
+#ttRemoval:not(:empty){border-left:3px solid var(--gold);padding:10px 14px;background:#211e16;color:#ffdfa0;margin-bottom:16px}
+#ttOrders{padding:0;margin-top:12px}
+#ttOrders[open]{padding-bottom:18px}
+#ttOrders summary{min-height:48px;color:var(--gold);font-size:18px;font-weight:650;cursor:pointer;padding:15px 18px;line-height:1.35}
+#ttOrders>:not(summary){margin-inline:clamp(12px,2vw,20px)}
+#ttOrders .prStatus{color:white;font-weight:650;font-size:17px}
+#ttOrders .prNote{margin-block:6px 12px;font-size:15px}
+.prMoney{white-space:nowrap;display:inline-block}
+.prGraph{cursor:pointer;height:146px;position:relative;display:flex;background:repeating-linear-gradient(#ffffff0e 0 1px,transparent 1px 25%),#0a1119;border-block:1px solid #415164}
+.prGraph::before{content:'';position:absolute;inset:var(--axis) 0 auto;height:1px;background:#8b9db2}
+.prGraph i{position:relative;flex:1;background:#58d4c6;box-shadow:inset -1px 0 #11182150;cursor:pointer}
+.prGraph .prLoss{background:#ff936d}
+.prGraph .prFlat{background:#a5b6cd;transform:translateY(-1px)}
+.prGraph .prHere{background:var(--gold);box-shadow:0 0 0 1px var(--gold);z-index:1}
+.prGraph .prOn{outline:2px solid white;z-index:2}
+.prEnds{display:flex;justify-content:space-between;font-size:14px;color:#cad9e8;margin-top:8px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+#ttOrders input{width:calc(100% - clamp(24px,4vw,40px));height:44px;accent-color:var(--gold);display:block;cursor:pointer;min-height:44px}
+.prRead{background:#0b121e;padding:14px;border-radius:10px;font-variant-numeric:tabular-nums}
+.prRead b{color:var(--gold);font-size:19px}
+#ttOrders .prRead p{margin-block:5px 0;font-size:16px;line-height:1.45}
+#ttOrders .prRead p:first-of-type{color:#f2f7ff}
+@media(max-width:500px){#ttOrders .ttBtn{flex:1 1 158px}#ttOrders summary{font-size:17px;padding-inline:12px}}
