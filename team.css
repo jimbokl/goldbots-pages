@@ -270,6 +270,13 @@
   .tpStats dd{font-size:clamp(15px,5.25cqi,18px)}
 }
 
+@container team (380px < width < 600px){
+  .tpStats dd{font-size:clamp(16px,6.25cqi,23px)}
+}
+@container team (min-width:600px){
+  .tpStats dd{font-size:clamp(18px,3cqi,26px)}
+}
+
 .teamLedger{
   container:tl/inline-size;
   color-scheme:dark;

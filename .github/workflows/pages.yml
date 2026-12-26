@@ -29,6 +29,7 @@ jobs:
       - name: Validate and stage public files
         shell: python3 -I {0}
         run: |
+          import base64
           import hashlib
           import re
           import subprocess
@@ -82,13 +83,14 @@ jobs:
           hourly = ['/hourly/'] + [f'/hourly/{name}/' for name in ('ema','rsi','channel','bands','regime')]
           limits.update({p[1:]+'index.html':12*1024 for p in hourly})
           limits.update({'hourly.js':144*1024, 'hourly.css':26*1024})
-          limits.update({'hourly/lab/index.html':12*1024,'bench.js':188*1024,'bench.css':31*1024})
-          limits.update({'hourly/optimizer/index.html':12*1024,'sweep.js':168*1024,
+          limits.update({'hourly/lab/index.html':12*1024,'bench.js':116*1024,'bench.css':31*1024})
+          limits.update({'hourly/optimizer/index.html':12*1024,'sweep.js':90*1024,
                          'sweep.css':24*1024,'h1-worker.js':18*1024})
           limits.update({'hourly/walk-forward/index.html':12*1024,'walk.js':400*1024,
                          'walk.css':24*1024,'walk-worker.js':28*1024})
-          limits.update({'hourly/portfolio/index.html':10*1024,'team.js':144*1024,'team.css':19*1024})
-          require(len(limits) == 154, 'Incorrect public file count')
+          limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
+          limits.update({'h1-books.js':80*1024})
+          require(len(limits) == 155, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -131,6 +133,10 @@ jobs:
           require(hashlib.sha256(assets['listings.json']).hexdigest() ==
                   'c9079fbaf09271f286b88941ab627abbb4cdf9c23b6b11c436d65be704fd8769',
                   'Review listing URLs and the order of directory permalinks')
+          books = hashlib.sha256(assets['h1-books.js'])
+          require(books.hexdigest() == 'c30b992d9437b6261cb6f033ba461e1ea99b2b21744e0c671e9338f4e660b3f0',
+                  'Review historical unit data before publication')
+          integrity = 'sha256-' + base64.b64encode(books.digest()).decode('ascii')
           total = sum(map(len, assets.values()))
           require(total <= 9216 * 1024, 'Release exceeds 9 MiB')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
@@ -193,6 +199,10 @@ jobs:
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
                   continue
+              if mode in ('bench', 'team', 'sweep'):
+                  require(len(sources)==2 and sources.pop(0)=='/h1-books.js' and
+                          scripts.pop(0)=={'src':'/h1-books.js','integrity':integrity,'defer':None},
+                          'Missing pinned hourly inputs')
               if mode == 'team':
                   require(sources == ['/team.js'] and 'defer' in scripts[0] and page.has('h1')
                           and page.has('link', rel='stylesheet', href='/team.css')

@@ -10,6 +10,7 @@
 <meta property="og:title" content="What would five gold bots do on your account?">
 <meta property="og:image" content="https://goldbots.online/art/roster.jpg">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/hourly.css"><link rel="stylesheet" href="/bench.css">
+<script defer src="/h1-books.js" integrity="sha256-wwuZLZQ3tiYctvAzukYeHqmbKyF0TgxnHpM49OZgs/A="></script>
 <script defer src="/bench.js"></script>
 </head>
 <body class="hour bench">
@@ -65,9 +66,13 @@
 <div id="hbScores"></div>
 <div id="hbOverlap"></div>
 <details id="hbFiles">
-<summary>Download the five account reports</summary>
+<summary>Download or reopen account reports</summary>
 <p>Keep the replay link, settings, costs and every decision on this device. Choose JSON for the complete experiment or CSV for the ledger. The files include the applied virtual deposit and risk.</p>
 <div class="hbJump"><button id="hbJSON" type="button">Full report · JSON</button><button type="button" id="hbCSV">Decisions · CSV</button></div>
+<p>Open an original GoldBots hourly JSON file up to 2 MiB. The Lab replays all five accounts and compares every decision before reopening the setup. This check cannot prove who created the file or when.</p>
+<div class="hbJump"><button id="hbLoad" type="button">Open report · JSON</button>
+<input hidden id="hbInput" type="file" accept=".json,application/json" aria-label="Hourly JSON report">
+<button id="hbCancel" hidden type="button">Cancel check</button></div>
 <p role="status" id="hbFileNotice"></p>
 </details>
 </section>

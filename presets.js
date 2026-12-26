@@ -15,8 +15,15 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
   const byName = new Intl.Collator('en',{numeric:true, sensitivity:'base'}).compare;
   const normalize = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s_./–—-]+/g,' ').trim();
   const controls = {q:$('Query'), family:$('Family'), deposit:$('Deposit'), risk:$('Risk'), step:$('Step'),
-    outcome:$('Result'), sort:$('Sort'), platform:$('Platform'), kind:$('Kind'), evidence:$('Evidence')};
+    outcome:$('Result'), sort:$('Sort'), platform:$('Platform'), kind:$('Kind'), evidence:$('Evidence'), proof:$('Proof')};
   const listingFilters = ['platform','kind','evidence'];
+  const advice = {
+    'Demo listed':'A demo offer was indexed. Check the version, restrictions and current terms.',
+    'Pinned source':'The link identifies a code revision. Check its license and dependencies. A compiled EA is unconfirmed.',
+    'Attachment listed':'An attachment was listed. Check its filename, version and required files.',
+    'Card only':'Only a marketplace card was indexed. Verify the publisher and exact version.',
+    'Product page':'The publisher describes this EA. Ask for the version and a reproducible test.'
+  };
   const initial = Object.fromEntries(Object.entries(controls).map(([k,el])=>[k,el.value]));
   const kinds = new Map(Array.from($('Kind').options, o=>[o.value,o.text]));
   const tabs = document.querySelectorAll('.pc-tabs button');
@@ -127,7 +134,37 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
     const diff = key === 'name' ? byName(left,right) : left-right;
     return (sort.startsWith('-') ? -diff : diff) || byName(a.name,b.name) || byName(a.id,b.id);
   }
+  // Listing metadata is independent of performance evidence. Never match a
+  // replay by platform or transfer a test to an EA with a similar name.
+  function scope() {
+    const format = controls.platform.value, proof = controls.proof.value;
+    return {
+      replays:(!format || format==='browser') && proof!=='untested',
+      listings:format!=='browser' && (!proof || proof==='untested')
+    };
+  }
+  function explain(allowed) {
+    const box = $('Conflict'), {replays,listings} = allowed;
+    box.replaceChildren();
+    box.hidden = view==='all' ? replays || listings : allowed[view];
+    if (box.hidden) return;
+    const format = controls.platform.value;
+    let message = 'No results in this view. The selected filters only apply to '+(replays?'replays.':'listings.');
+    if (!replays && !listings) message = format==='browser' ?
+      'All browser presets here are historical simulations.' :
+      'No '+format+' listing has a matched historical test here. A demo or source link supplies no trading evidence.';
+    box.append(message+' ');
+    const show = replays || listings ? (replays?'replays':'listings') :
+      format==='browser' ? 'browser replays' : 'untested '+format+' listings';
+    action(box,'Show '+show,()=>{
+      if (!replays && !listings) controls.proof.value = '';
+      view = 'all'; pages.clear(); update(true);
+      controls.proof.focus();
+    });
+  }
   function matches(r) {
+    if ((controls.proof.value==='history' && !(r.trades>0)) ||
+        (controls.proof.value==='empty' && r.trades!==0)) return false;
     const {family,deposit,risk,step,outcome} = controls;
     if ((family.value && family.value !== r.family) || (deposit.value && +deposit.value !== r.deposit) ||
         (step.value && (r.family!=='hourly' || +step.value !== r.step)) ||
@@ -263,16 +300,19 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
   }
   function draw() {
     for (const button of tabs) button.setAttribute('aria-pressed',String(button.dataset.view === view));
-    $('Directory').hidden = view === 'replays';
+    const allowed = scope();
+    explain(allowed);
+    $('Guide').hidden = !allowed.replays || view==='listings';
+    $('Directory').hidden = view === 'replays' || !allowed.listings;
     // Keep an exact ID intact. Tokenizing an Aurum ID makes its digits match other settings.
     const exact = byPresetId.get(controls.q.value.trim().toLowerCase());
     const find = search();
-    const found = (exact ? [exact] : rows.filter(find)).filter(matches);
+    const found = allowed.replays ? (exact ? [exact] : rows.filter(find)).filter(matches) : [];
     const filters = ['family','deposit','risk','step','outcome','sort'].filter(k=>controls[k].value !== initial[k]);
     // On a directory-only search, put the matches immediately below the counts.
     // Keep active replay controls reachable even when their selection is empty.
-    const listingSearch = view==='all' && controls.q.value.trim() && !found.length && !filters.length;
-    $('Replays').hidden = view === 'listings' || Boolean(listingSearch);
+    const listingSearch = allowed.listings && view==='all' && controls.q.value.trim() && !found.length && !filters.length;
+    $('Replays').hidden = view === 'listings' || !allowed.replays || Boolean(listingSearch);
     $('Toggle').textContent = 'Filters and sort' + (filters.length ? ' · '+filters.length+' active' : '');
     const series = new Set(found.map(r=>r.family)).size;
     $('Total').textContent = number(found.length);
@@ -302,8 +342,22 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
   }
   function drawDirectory() {
     $('Items').replaceChildren();
-    if (loading || !directory) {
-      $('ListingCount').textContent = '';
+    const format = controls.platform.value;
+    $('ListingTitle').textContent = format==='MT5' || format==='MT4' ? 'Untested '+format+' listings' : 'Untested listings';
+    $('Advice').textContent = advice[controls.evidence.value] ||
+      'A demo label records an offer. Pinned links identify code revisions. Check the version and license.';
+    $('Records').textContent = $('ListingCount').textContent = '';
+    $('ListingLabel').textContent = 'Listings';
+    // The directory has different page sizes. Carry only its shared filters.
+    const allowed = scope().listings, state = new URLSearchParams();
+    if (allowed) {
+      for (const key of ['q',...listingFilters]) if (controls[key].value) state.set(key,controls[key].value);
+    }
+    $('OpenDirectory').href = '/experts/'+(state.size ? '#'+state : '');
+    if (!allowed) {
+      $('Listed').textContent = '0';
+    } else if (loading || !directory) {
+      $('Listed').textContent = '—';
       const note = add($('Items'),'div',loading ? 'Loading the directory…' : 'The directory is unavailable. Replay search still works.', 'pc-empty');
       if (!loading) action(note,'Retry directory',load);
     } else {
@@ -313,9 +367,18 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
       $('ListingLabel').textContent = items.length===1 ? 'Listing' : 'Listings';
       $('ListingCount').textContent = number(items.length)+(items.length===1 ? ' listing' : ' listings');
       if (!items.length) add($('Items'),'p','No matching listings. Try a name, #ID or another platform.', 'pc-empty');
-      else if (!$('Directory').hidden) block($('Items'),'listings','EA directory',items,'Alphabetical · No replay data');
+      else if (!$('Directory').hidden) {
+        const total = (type,label)=>{
+          const n = items.filter(r=>r.evidence===type).length;
+          return number(n)+' '+label+(n===1?'':'s');
+        };
+        if (!controls.evidence.value) $('Records').textContent =
+          total('Demo listed','demo offer')+' · '+total('Pinned source','pinned link')+' · '+
+          total('Attachment listed','attachment')+' listed';
+        block($('Items'),'listings','EA directory',items,'Alphabetical · No replay data');
+      }
     }
-    $('Live').textContent = [$('Replays').hidden ? '' : $('ReplayCount').textContent,
+    $('Live').textContent = !$('Conflict').hidden ? $('Conflict').textContent : [$('Replays').hidden ? '' : $('ReplayCount').textContent,
       $('Directory').hidden ? '' : $('ListingCount').textContent || $('Items').textContent].filter(Boolean).join('. ');
   }
 
@@ -360,7 +423,10 @@ window.PRESET_DATA={"asOf":"2026-12-25","rows":[{"family":"range","id":"breakout
     draw();
   }
   for (const [key,el] of Object.entries(controls)) el[key === 'q' ? 'oninput' : 'onchange'] = ()=>{
-    for (const id of pages.keys()) if (key === 'q' || (id === 'listings') === listingFilters.includes(key)) pages.delete(id);
+    if (key==='platform' || key==='proof') {
+      pages.clear();
+      if (view!=='all' && !scope()[view]) view = 'all';
+    } else for (const id of pages.keys()) if (key === 'q' || (id === 'listings') === listingFilters.includes(key)) pages.delete(id);
     update(false);
   };
   for (const button of tabs) button.onclick = ()=>{

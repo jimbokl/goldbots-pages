@@ -116,11 +116,11 @@
 </section>
 <section class="homeFit" aria-labelledby="fitTitle">
 <div><h2 id="fitTitle">Which trades fit?</h2>
-<p>Test 30 range presets on the same virtual account.</p></div>
+<p id="fitScope">Test 30 range presets on the same virtual account.</p></div>
 <form id="fitForm" autocomplete="off" hidden>
 <label>Deposit · USD<input inputmode="decimal" id="fitCash" value="1000" required maxlength="12"></label>
 <label>Risk per trade · %<input inputmode="decimal" id="fitRisk" value="0.25" required maxlength="10"></label>
-<label>Period<select id="fitPeriod"><option value="mtd">This month</option><option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="ytd">This year</option><option value="1y">1 year</option></select></label>
+<label>Test<select id="fitPeriod"><optgroup label="30 range presets"><option value="mtd">This month</option><option value="7d">7 days</option><option value="30d">30 days</option><option value="90d">90 days</option><option value="ytd">This year</option><option value="1y">1 year</option></optgroup><optgroup label="Hourly · Jan–Nov 2026"><option value="h1">Five solo bots</option><option value="team">Portfolio</option></optgroup></select></label>
 <button type="submit">Check fit <span aria-hidden="true">→</span></button>
 <p id="fitEstimate" aria-live="polite"></p>
 </form>

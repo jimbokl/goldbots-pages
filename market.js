@@ -1,3 +1,4 @@
+window.GoldFitVersions={solo:"412fec862f344a7b57d850bc",team:"c6b6a4a1a2c6e63586e29a72"};
 if(window.goldMarketHome){
 // Cost attribution for the historical calendar only. Entries and exits stay fixed.
 ;(()=>{
@@ -579,6 +580,12 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       const selected = keepSelection && list.children[active]?.getAttribute('href');
       const query = literal(input.value);
       const catalog = query && home ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','Historical M15 simulation · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...hourlyItems,...items] : items;
+      if(home&&query.length>=3){
+        if('portfolio'.startsWith(query)||'shared account'.startsWith(query)||query==='hourly portfolio')
+          catalog.unshift(entry(query==='portfolio'?'Portfolio':'Hourly portfolio · Shared account','research','/hourly/portfolio/','Shared risk','Five hourly gold bots · One balance'));
+        if('walk forward'.startsWith(fold(query))||'quarterly'.startsWith(query))
+          catalog.unshift(entry('Walk forward · Quarterly tests','research','/hourly/walk-forward/','11 quarters','Repeat historical selection on rolling windows'));
+      }
       const direct = home && setup(query);
       const invalid = home && /^(?:spectra-\d+|\d+(?:-\d+){4}(?:-[a-z_]+)?)$/.test(query) && !direct;
       const {rows, total, extra} = invalid ? {rows:[], total:0} : direct ? {rows:[direct], total:1} : query ? find(catalog, query, selected) : {rows:[], total:0};
@@ -857,19 +864,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports=paperBracket
  };
  function assess(){
   for(const id of ['fitCash','fitRisk'])$(id).removeAttribute('aria-invalid');
+  const period=$('fitPeriod').value,shared=period==='team',hourly=shared||period==='h1';
+  $('fitScope').textContent=hourly?
+    (shared?'Five bots share one balance with a 1% risk cap.':'Five bots start with separate balances.')+
+    ' Jan–Nov 2026 · 0.001 lot minimum · $7 per lot.':'Test 30 range presets on the same virtual account.';
   try{
+   if(hourly){
+    const value=(id,field,places,min,max,message)=>{
+     const input=$(id);
+     const raw=input.value.trim().replace(',','.');
+     if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||/[1-9]/.test((raw.split('.')[1]||'').slice(places))||+raw<min||+raw>max){
+      input.setAttribute('aria-invalid','true');throw Error(field+' '+message);
+     }
+     return Math.round(Number(raw)*10**places);
+    };
+    const deposit=value('fitCash','Deposit',0,100,100000,'must be $100 to $100,000 in whole dollars.');
+    const risk=value('fitRisk','Risk',2,.1,2,'must be 0.10% to 2.00% in steps of 0.01%.');
+    const versions=window.GoldFitVersions;
+    const valueLabel=(deposit*risk/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+    $('fitEstimate').textContent='$'+valueLabel+' per trade · Fixed on initial deposit · Virtual funds only';
+    return shared?'/hourly/portfolio/#'+new URLSearchParams({team:versions.team,deposit,risk,mode:'fixed',cap:100,fee:70,step:1,bots:'ema.rsi.channel.bands.regime'}):
+     '/hourly/lab/#'+new URLSearchParams({h1:versions.solo,bot:'channel',deposit,mode:'fixed',risk,step:1,fee:70,sort:'net'});
+   }
    const deposit=amount('fitCash','Deposit',2,.01,1000000),risk=amount('fitRisk','Risk',4,.0001,100);
    const budget=Number((deposit*risk/100).toFixed(8));
    const label=budget===0?'Under $0.01':'$'+budget.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:8});
    $('fitEstimate').textContent=label+' planned risk per trade · Virtual funds only';
-   return new URLSearchParams({fit:1,deposit,risk,period:$('fitPeriod').value});
+   return '/lab/#'+new URLSearchParams({fit:1,deposit,risk,period});
   }catch(e){$('fitEstimate').textContent=e.message;return null}
  }
  fitForm.oninput=assess;
+ addEventListener('pageshow',assess);
  fitForm.onsubmit=e=>{
   e.preventDefault();
   const terms=assess();
-  if(terms)location.assign('/lab/#'+terms);
+  if(terms)location.assign(terms);
   else fitForm.querySelector('[aria-invalid=true]')?.focus();
  };
  assess();

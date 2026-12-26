@@ -31,12 +31,18 @@
 </div>
 <noscript><p>Browse 2,130 historical simulation presets in four series below. The <a href="/experts/">EA directory</a> indexes 3,258 untested listings. Enable JavaScript to search and filter them here.</p></noscript>
 <div id="pcBrowser" hidden>
+<div class="pc-tools" id="pcScope">
+<label>Availability<select id="pcPlatform" autocomplete="off"><option value="">All formats</option><option value="MT5">MT5 listings</option><option value="MT4">MT4 listings</option><option value="browser">Browser only</option></select></label>
+<label>Test evidence<select id="pcProof" autocomplete="off"><option value="">All evidence</option><option value="history">Backtest fills</option><option value="empty">No fills</option><option value="untested">Untested</option></select></label>
+<p><strong>Executable EA and settings (.set) downloads are unknown.</strong> This catalog has <b>0</b> independently repeated native tests, <b>0</b> forward paper runs and <b>0</b> verified live results. <a href="/methodology/#evidence">Compare tests</a></p>
+</div>
 <div class="pc-tabs" role="group" aria-label="Show results">
 <button type="button" data-view="all" aria-pressed="true">All</button>
 <button type="button" data-view="replays" aria-pressed="false"><b id="pcTotal">—</b> <span id="pcReplayLabel">Replays</span></button>
 <button type="button" data-view="listings" aria-pressed="false"><b id="pcListed">—</b> <span id="pcListingLabel">Listings</span></button>
 </div>
 <div class="pc-sr" id="pcLive" role="status" aria-atomic="true"></div>
+<div id="pcConflict" class="pc-empty" hidden></div>
 <section id="pcReplays" aria-labelledby="pcReplayTitle">
 <div class="pc-title"><h2 id="pcReplayTitle">Historical replays</h2><span id="pcReplayCount"></span></div>
 <p>Compare within one series and starting balance. <span id="pcHourlyNote" hidden>For H1, match risk and lot step too. </span>Dates and drawdown methods differ. A dash means no data or no fills.</p>
@@ -59,16 +65,16 @@
 </section>
 <section id="pcDirectory" aria-labelledby="pcListingTitle">
 <div class="pc-title"><h2 id="pcListingTitle">Untested listings</h2><span id="pcListingCount"></span></div>
-<p>These <a href="/experts/">EA directory</a> entries have no replay here. A listing or demo provides no verified trading results. You can <a href="/trade-history/">check your own closed trades</a>.</p>
+<p id="pcRecords"></p>
+<p><span id="pcAdvice"></span> <a id="pcOpenDirectory" href="/experts/">Open directory</a> · <a href="/trade-history/">Check your trades</a></p>
 <div class="pc-tools pc-listTools">
-<label>Platform<select id="pcPlatform" autocomplete="off"><option value="">MT4 and MT5</option><option>MT5</option><option>MT4</option></select></label>
 <label>Source type<select id="pcKind" autocomplete="off"><option value="">All sources</option><option value="Code">Source code</option><option value="CodeBase">CodeBase</option><option value="Free">Free Market</option><option value="Paid">Paid Market</option><option value="Publisher">Publisher</option></select></label>
-<label>Listing evidence<select id="pcEvidence" autocomplete="off"><option value="">Any evidence</option><option>Attachment listed</option><option>Card only</option><option>Demo listed</option><option>Pinned source</option><option>Product page</option></select></label>
+<label>Listing record<select id="pcEvidence" autocomplete="off"><option value="">Any record</option><option>Attachment listed</option><option>Card only</option><option>Demo listed</option><option>Pinned source</option><option>Product page</option></select></label>
 </div>
 <div id="pcItems"></div>
 </section>
 </div>
-<section class="pc-guide" aria-labelledby="pcGuideTitle">
+<section class="pc-guide" id="pcGuide" aria-labelledby="pcGuideTitle">
 <h2 id="pcGuideTitle">Explore the series</h2>
 <div>
 <a href="/tier-list/"><strong>Opening range ↗</strong>30 rules · 489 New York sessions. Half-hour observations with a fresh $1,000 budget each month.</a>
