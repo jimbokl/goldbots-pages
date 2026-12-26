@@ -51,7 +51,7 @@ jobs:
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024, 'recent.json': 140 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
-              'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
+              'lab/index.html': 24576, 'lab.js': 150*1024, 'lab.css': 81920,
               'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
@@ -239,7 +239,7 @@ jobs:
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '2477713f1407d3d47e69f2f1e2a941d95227543efda35a34f27a15cc5b4097c1','Review static EA profiles')
+                  '0f2a0d24bc52bfd21c0a1dd4239a25fa69dc87d429494291817f9a01d4a1eb8d','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -312,7 +312,7 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               require(sources.pop(0)=='/navigation.js' and 'defer' in scripts.pop(0)
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
-              if path==tier or mode in ('static','directory','history','presets','compare'):
+              if path==tier or mode in ('static','directory','history','presets','compare','lab'):
                   require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
               if mode=='testcatalog':
                   require(page.has('link',rel='stylesheet',href='/benchmark.css') and not scripts and page.has('h1'),path)
@@ -407,7 +407,9 @@ jobs:
                               page.has('input',id='gslide') and page.has('div',id='griskchart') and page.has('form',id='gparams') and page.has('form',id='gsearch'), 'Missing advisor lab')
                   if mode == 'lab':
                       require(page.has('form', id='termsForm') and page.has('div', id='plotRoot') and
-                              page.has('div', id='ledger') and page.has('button', id='copyRun'), 'Broken account lab')
+                              page.has('div', id='ledger') and page.has('button', id='copyRun')
+                              and page.has('div', id='labChoices') and page.has('a',id='rangeLaunch')
+                              and page.has('section',id='eaLeaders') and page.has('div',id='goldSearchBox'), 'Broken account lab')
                   if mode == 'studio':
                       require('defer' in scripts[0] and page.has('textarea', id='transcript'), 'Broken studio')
                   continue

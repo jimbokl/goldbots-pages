@@ -81,6 +81,21 @@
   .profileArt:has(img) figcaption {display: none}
 }
 #identity {color: var(--gold); font-size: 14px; font-weight: bold}
+.eaFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  color: var(--copy);
+  margin-bottom: 16px;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+}
+.eaFacts p {margin: 0}
+.eaFacts b {color: var(--gold)}
+.eaFacts a {display: inline-flex; align-items: center; min-height: 44px; font-weight: bold; color: var(--cyan)}
+.eaFacts a:is(:hover, :focus-visible) {text-decoration: underline; text-underline-offset: 4px}
+.eaFacts p:last-child {flex-basis: 100%; color: var(--ink); font-weight: bold}
 #name, .profileChecks h2, #eaStarter h2 {
   margin: 8px 0 0;
   font: bold clamp(26px, 5vw, 48px)/1.08 Body, system-ui, sans-serif;
