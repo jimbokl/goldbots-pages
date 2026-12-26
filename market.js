@@ -450,7 +450,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       if (!name.trim() || !['MT4','MT5'].includes(platform) || !kinds.has(kind))
         throw Error('Invalid directory entry');
       const id = i + 1;
-      return entry(name, 'listing', '/experts/#id=' + id, platform,
+      return entry(name, 'listing', window.GoldEAPath?.(id) || '/experts/#id=' + id, platform,
         'Untested listing · ' + (evidence.has(ev) ? ev + ' · ' : '') + '#' + id);
     });
   }
@@ -465,17 +465,17 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
     if(h) return entry(hourly[h[1]],'research','/hourly/'+h[1]+'/#risk='+h[2]+'&step='+h[3],
       'H1 replay','Historical simulation · '+(+h[2]/100).toFixed(2)+'% risk · '+ (+h[3]/1000)+' lot step');
     const risk=/^spectra-(25|50|100)$/.exec(query);
-    if(risk) return entry('GoldBots Spectra 1.24','research','/spectra/#risk='+risk[1],
+    if(risk) return entry('GoldBots Spectra 1.24','research','/experts/mt5/spectra/#risk='+risk[1],
       'Tick replay','Historical simulation · '+(+risk[1]/100).toFixed(2)+'% risk');
     const m=/^([1-9]\d{1,2})-(?:(?:8|11|14)-[2-5]-[24]-[01]|11-4-4-1-(?:larger|larger_stress|standard|strict|stress))$/.exec(query);
     if(!m || +m[1]>200 || +m[1]%5) return;
-    return entry('Aurum ORB Guard', 'research', '/aurum-orb-guard/#v1='+query,
+    return entry('Aurum ORB Guard', 'research', '/experts/mt5/aurum-orb-guard/#v1='+query,
       'Tick replay', 'Setup '+query+' · '+(+m[1]/100).toFixed(2)+'% risk');
   }
 
   function find(items, query, selected) {
     const byId = /^#?([1-9]\d{0,6})$/.exec(query);
-    const exact = byId && items.find(item=>item.href==='/experts/#id='+byId[1]);
+    const exact = byId && items.find(item=>item.href===(window.GoldEAPath?.(byId[1])||'/experts/#id='+byId[1]));
     const term = fold(query), tokens = term.split(' ');
     const hits = [];
     for (const item of items) {
@@ -579,7 +579,7 @@ const bots=[{"bot":"goldbots-reversal","face":0,"family":"opening-range-reversal
       if (!open) return;
       const selected = keepSelection && list.children[active]?.getAttribute('href');
       const query = literal(input.value);
-      const catalog = query && home ? [entry('GoldBots Spectra 1.24','research','/spectra/','Tick replay','Historical M15 simulation · 3 risk levels'), entry('Aurum ORB Guard','research','/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...hourlyItems,...items] : items;
+      const catalog = query && home ? [entry('GoldBots Spectra 1.24','research','/experts/mt5/spectra/','Tick replay','Historical M15 simulation · 3 risk levels'), entry('Aurum ORB Guard','research','/experts/mt5/aurum-orb-guard/','Tick replay','Independent historical simulation · Outside rankings'), ...hourlyItems,...items] : items;
       if(home&&query.length>=3){
         if('portfolio'.startsWith(query)||'shared account'.startsWith(query)||query==='hourly portfolio')
           catalog.unshift(entry(query==='portfolio'?'Portfolio':'Hourly portfolio · Shared account','research','/hourly/portfolio/','Shared risk','Five hourly gold bots · One balance'));

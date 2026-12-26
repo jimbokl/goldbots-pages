@@ -98,7 +98,7 @@ window.directoryProfiles=true;
   const item=element($('results'),'div','listing');
   const row=element(item,'a','row');
   const from=state().split('#')[1];
-  row.href=window.directoryProfiles?'/experts/'+b.id+'/'+(from?'#from='+encodeURIComponent(from):''):idLink(b.id);
+  row.href=window.directoryProfiles?(window.GoldEAPath?.(b.id)||'/experts/'+b.id+'/')+(from?'#from='+encodeURIComponent(from):''):idLink(b.id);
   row.title=b.name;
   const name=element(row,'span','identity');
   element(name,'i','symbol tone'+(b.id%8),monogram(b.name)).setAttribute('aria-hidden','true');
@@ -193,7 +193,9 @@ window.directoryProfiles=true;
   $('detail').hidden=!chosen;
   $('missing').hidden=!q.has('id')||!!chosen;
   if(chosen&&window.directoryProfiles){
-    location.replace('/experts/'+chosen.id+'/');return;
+    q.delete('id');
+    const fragment = q.toString() ? '#from='+encodeURIComponent(q.toString()) : '';
+    location.replace((window.GoldEAPath?.(chosen.id)||'/experts/'+chosen.id+'/')+location.search+fragment);return;
   }
   if(chosen){openItem(chosen);window.scrollTo(0,0)}
   if(q.has('id'))return;

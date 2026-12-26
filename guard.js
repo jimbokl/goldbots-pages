@@ -2143,7 +2143,7 @@ window.GoldGrid=({get,library,original,accounts,load,restore,solo=false})=>{
     return true;
   }
   const open=id=>{
-    if(solo){location.assign('/aurum-orb-guard/#v1='+id);return}
+    if(solo){location.assign('/experts/mt5/aurum-orb-guard/#v1='+id);return}
     if(apply(id))jump('showtime');
   };
   const sky=window.GuardSky.mount(get('gsky'),library,open,setting,usd);

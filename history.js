@@ -1795,7 +1795,7 @@ function reference(){
   if(!id)return;
   const note=document.createElement('p');
   note.id='buyerReference';
-  add(note,'a','← Listing #'+id).href='/experts/'+id+'/';
+  add(note,'a','← Listing #'+id).href=window.GoldEAPath?.(id)||'/experts/'+id+'/';
   add(note,'span','Your reference only. We cannot verify which EA or version produced a file.');
   $('hist').prepend(note);
 }

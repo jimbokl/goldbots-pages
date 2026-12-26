@@ -29,6 +29,7 @@ jobs:
       - name: Validate and stage public files
         shell: python3 -I {0}
         run: |
+          import json
           import base64
           import hashlib
           import re
@@ -43,7 +44,7 @@ jobs:
           # Maximum bytes per asset. The workflow belongs only in the checkout.
           limits = {
               '.nojekyll': 0, 'CNAME': 32, '404.html': 4096,
-              'robots.txt': 1024, 'sitemap.xml': 210*1024, 'mark.svg': 4096, 'navigation.js': 4096,
+              'robots.txt': 1024, 'sitemap.xml': 288*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
@@ -51,7 +52,7 @@ jobs:
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
-              'aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
+              'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
               'market.js': 131072, 'market.css': 49152,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
               'stress/index.html': 98304, 'stress.css': 16384,
@@ -78,7 +79,7 @@ jobs:
           limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
           limits.update({'permalinks.css':24576, 'discovery.css':24576})
           limits.update({'trade-history/index.html':12288, 'history.js':86*1024, 'history.css':24576})
-          limits.update({'spectra/index.html':16384,'spectra.css':28672,'spectra.js':98304,
+          limits.update({'experts/mt5/spectra/index.html':16384,'spectra.css':28672,'spectra.js':98304,
                          'presets/index.html':16384,'presets.css':16384,'presets.js':640*1024})
           hourly = ['/hourly/'] + [f'/hourly/{name}/' for name in ('ema','rsi','channel','bands','regime')]
           limits.update({p[1:]+'index.html':12*1024 for p in hourly})
@@ -90,13 +91,28 @@ jobs:
                          'walk.css':24*1024,'walk-worker.js':28*1024})
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
-          limits.update({'profile.js':8192,'profile.css':12288,'profile-images.json':190*1024,
+          limits.update({'profile.js':73728,'profile.css':20480,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':8192,'compare.css':12*1024,
                          'compare.js':48*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
-          profiles_ea = [f'experts/{n}/index.html' for n in range(1,3259)]
-          limits.update({p:12*1024 for p in profiles_ea})
-          require(len(limits) == 3424, 'Incorrect public file count')
+          lookup = Path('ea-paths.js')
+          require(not lookup.is_symlink() and lookup.is_file() and lookup.stat().st_size <= 132*1024,'Bad lookup')
+          encoded = lookup.read_bytes()
+          require(hashlib.sha256(encoded).hexdigest() ==
+                  '191d99129d0e29e8c2c704c7eb121775c4c28be37e7c9c59024f092b5dd41501','Check EA identities')
+          routes = json.loads(encoded.split(b')(',1)[1][:-2])
+          require(len(routes)==3258 and all(re.fullmatch(r'/experts/mt[45]/[a-z0-9-]+-'+str(n)+'/',url)
+                  for n,url in enumerate(routes,1)), 'Wrong EA hierarchy')
+          profiles_ea = [url[1:]+'index.html' for url in routes]
+          aliases = {f'experts/{n}/index.html':url for n,url in enumerate(routes,1)}
+          aliases.update({slug+'/index.html':'/experts/mt5/'+slug+'/' for slug in ('aurum-orb-guard','spectra')})
+          catalogs = ['experts/'+platform+'/'+(f'page-{j}/' if j>1 else '')+'index.html'
+                      for platform,count in (('mt5',40),('mt4',12)) for j in range(1,count+1)]
+          limits.update({p:8192 for p in profiles_ea})
+          limits.update({p:16*1024 for p in catalogs})
+          limits.update({p:1024 for p in aliases})
+          limits.update({'ea-paths.js':132*1024,'ea-move.js':512})
+          require(len(limits) == 6738, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -144,24 +160,28 @@ jobs:
                   'Review historical unit data before publication')
           integrity = 'sha256-' + base64.b64encode(books.digest()).decode('ascii')
           total = sum(map(len, assets.values()))
-          extra = sum(len(assets[name]) for name in profiles_ea + ['sitemap.xml','art/portraits.jpg','profile-images.json'])
+          extra = sum(len(assets[name]) for name in profiles_ea + catalogs + list(aliases) + ['profile.js','profile.css','ea-paths.js','sitemap.xml','art/portraits.jpg','profile-images.json'])
           # The same static Tools menu is available on JS-disabled pages. Count only those
           # verified repeated bytes against the new allowance, preserving the original limit.
           tools = re.search(rb'<details class="gbTools">.*?</details>', assets['compare/index.html']).group()
           require(len(tools) < 1400 and tools.count(b'<a ') == 16, 'Unexpected Tools menu')
           menu_bytes = 0
           for name, body in assets.items():
-              if not name.endswith('.html') or name in profiles_ea:
+              if not name.endswith('.html') or name in aliases:
                   continue
               expected_count = 3 if name == 'index.html' else 1
               require(body.replace(b' aria-current="page"', b'').count(tools) == expected_count,
                       'Inconsistent Tools menu in '+name)
-              menu_bytes += len(tools)*expected_count
-          require(total-extra-menu_bytes <= 9216*1024 and extra <= 20*1024*1024, 'Unexpected site or directory size')
+              if name not in profiles_ea and name not in catalogs:
+                  menu_bytes += len(tools)*expected_count
+          # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
+          prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
+          require(prefix_bytes == 2070 * len(b'/experts/mt5'), 'Check the in-house preset links')
+          require(total-extra-menu_bytes-prefix_bytes <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '315c2a7deb37a728edf4ce8386bc5a47af5dc115bd9146e0507d0af319a697b5','Review static EA profiles')
+                  '49070e96a7427c7318cd45514b11286b91e8ef71f9af54ec1b40aaad0919e73e','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -199,7 +219,7 @@ jobs:
           guide = '/gold-ea-mt5/'
           tier = '/tier-list/'
           pages = [('/', 'static'), ('/telegram/', 'telegram'), (guide, 'guide'), (tier, 'season')]
-          pages.extend([('/aurum-orb-guard/', 'guard'), ('/lab/', 'lab'), ('/stress/', 'stress'), ('/studio/', 'studio'), ('/experts/', 'directory'), ('/seasons/', 'champions')])
+          pages.extend([('/experts/mt5/aurum-orb-guard/', 'guard'), ('/lab/', 'lab'), ('/stress/', 'stress'), ('/studio/', 'studio'), ('/experts/', 'directory'), ('/seasons/', 'champions')])
           pages.extend((f'/bots/{name}/', 'season') for name in sorted(profiles))
           pages.extend((p,'permalinks') for p in archive)
           pages.extend((p,'discovery') for p in guides)
@@ -210,9 +230,18 @@ jobs:
           pages.append(('/hourly/portfolio/', 'team'))
           pages.append(('/optimizer/', 'optimizer'))
           pages.append(('/trade-history/', 'history'))
-          pages.extend([('/presets/','presets'),('/spectra/','spectra')])
+          pages.extend([('/presets/','presets'),('/experts/mt5/spectra/','spectra')])
           pages.extend([('/compare/','compare'),('/hourly/martingale/','recovery')])
           pages.extend(('/'+p[:-10],'profile') for p in profiles_ea)
+          pages.extend(('/'+p[:-10],'catalog') for p in catalogs)
+          for name,target in aliases.items():
+              page=Page(name)
+              require(page.has('link', rel='canonical', href=base+target[1:]) and
+                      page.has('a', id='destination', href=target) and
+                      [a for t,a in page.tags if t=='script']==[{'src':'/ea-move.js','defer':None}]
+                      and page.has('meta', **{'http-equiv':'refresh','content':'0;url='+target}),name)
+          sitemap=re.findall(r'<loc>([^<]+)</loc>', assets['sitemap.xml'].decode())
+          require(sitemap==sorted(base+p[1:] for p,m in pages if m!='telegram'),'Incorrect sitemap')
           for path, mode in pages:
               page = Page(path[1:] + 'index.html')
               canonical = base if mode == 'telegram' else base + path[1:]
@@ -223,6 +252,14 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               require(sources.pop(0)=='/navigation.js' and 'defer' in scripts.pop(0)
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
+              if mode in ('static','directory','history','presets','compare'):
+                  require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
+              if mode=='catalog':
+                  require(page.has('link',rel='stylesheet',href='/profile.css') and not scripts and page.has('h1'),path)
+                  continue
+              if mode=='profile':
+                  require(page.has('section',id='eaLab') and page.has('button',id='analyze')
+                          and b"connect-src 'none'" in assets[path[1:]+'index.html'],path)
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
                   continue
@@ -278,7 +315,7 @@ jobs:
               if mode in ('presets','spectra'):
                   require(sources==['/'+mode+'.js'] and 'defer' in scripts[0] and page.has('h1')
                           and page.has('link',rel='stylesheet',href='/'+mode+'.css')
-                          and b"default-src 'self'" in assets[mode+'/index.html'], 'Invalid advisor route')
+                          and b"default-src 'self'" in assets[path[1:]+'index.html'], 'Invalid advisor route')
                   continue
               if mode == 'history':
                   require(sources==['/history.js'] and 'defer' in scripts[0] and page.has('input',id='hFile')

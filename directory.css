@@ -219,6 +219,7 @@ body{font-variant-numeric:tabular-nums}
   #listing-evidence .evidence-row > div:last-child { grid-template-columns: 1fr }
 }
 
+.eaPlatforms{display:flex;flex-wrap:wrap;gap:4px 20px}.eaPlatforms a,.eaCrumbs a{display:inline-flex;align-items:center;min-height:44px;color:#ffd069}
 .gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
 .gbPortrait.art0{background-position:0.000% 0.00%}
 .gbPortrait.art1{background-position:33.333% 0.00%}

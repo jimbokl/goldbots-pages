@@ -1091,7 +1091,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
     ticket(d);
     compare(day);
     paintDay(day);
-    $('spURL').value=url.value=location.origin+'/spectra/'+d.href;
+    $('spURL').value=url.value=location.origin+'/experts/mt5/spectra/'+d.href;
   }
 
   function stop() {
@@ -1210,7 +1210,7 @@ window.SPECTRA={"builds":{"original":"1693542093976b5c8b86eaaab000077dc805782751
       $('spApp').hidden=true;
       loading.hidden=false;
       loading.textContent='Decision unavailable. This link has no matching date, budget, trade or data revision. ';
-      add(loading,'a','Open the default $5 example').href='/spectra/';
+      add(loading,'a','Open the default $5 example').href='/experts/mt5/spectra/';
       loading.scrollIntoView({block:'center'});
       return;
     }
