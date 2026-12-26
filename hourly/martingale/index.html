@@ -22,6 +22,7 @@
 <p class="rcKicker">XAUUSD &nbsp; / &nbsp; H1 &nbsp; / &nbsp; Jan – Nov 2026 UTC</p>
 <h1>Martingale <em>stress test</em></h1>
 <p>Replay historical losses with larger trades. Margin and open losses are excluded.</p>
+<a id="rcCase" href="#trade24">Replay the $1,000 failure on trade #24 →</a>
 </div>
 <div class="rcLine rcActions" hidden id="rcActions">
 <button id="rcShare">Copy link</button><button id="rcSave">Save or reopen</button><button id="rcReset">Reset</button>
@@ -64,7 +65,8 @@
 <button id="rcNext" aria-label="Next close">→</button>
 <label><span>Close</span> <input id="rcIndex" aria-label="Close number" type="number" min="1" step="1" inputmode="numeric"></label>
 </div>
-<div id="rcTicket" aria-live="polite"></div>
+<div id="rcTicket" tabindex="-1" aria-live="polite"></div>
+<details id="rcPeers"></details>
 </div>
 </div>
 <div id="rcReview">

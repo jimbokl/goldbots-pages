@@ -73,6 +73,41 @@
 }
 @media(min-width:551px){#board #tools{display:none}}
 
+#board #rankTools>div {display:flex;flex-wrap:wrap;gap:7px}
+#board #pairMode {color:#ffd47a;border-color:#967438}
+#board #pairMode[aria-pressed=true],#board #pairView [aria-pressed=true]{background:#ffcb5b;color:#11161e}
+#board #pairView {padding:clamp(10px,2vw,24px);background:#101a28;border-radius:14px;border:1px solid #42506a;margin:14px 0;scroll-margin-top:8px}
+#board .pairTop {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#board .pairTop input {min-width:0;width:100%}
+#board #pairView h2 {margin:0}
+#board .pairGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;text-align:left;margin:12px 0 16px}
+#board .pairCard {display:flex;flex-direction:column;align-items:stretch;overflow-wrap:anywhere;min-width:0}
+#board .pairCard .gbPortrait {margin:4px 0 6px}
+#board .pairCard h3 {font:700 clamp(18px,2vw,23px)/1.16 Body,system-ui;margin:6px 0 0;letter-spacing:normal;text-transform:none;color:#f8fbff}
+#board .pairCard p {font-size:15px;line-height:1.32;margin:8px 0}
+#board .pairCard a {margin-top:auto;display:inline-flex;align-items:center;min-height:44px;color:#ffcf6b}
+#board .pairCard button {padding:4px;background:none;border-color:transparent;color:#c5cfdf}
+#board .pairCard small {font-weight:bold;letter-spacing:.07em;color:#ffcb5b}
+#board .pairGrid>small {grid-column:1/-1;border-top:1px solid #354258;margin:8px 0 4px;padding-top:8px}
+#board .pairGrid>b {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#board #pairView .pairWarn {border-left:3px solid #f3bb59;padding:6px 12px;color:#ffda8c}
+#board button.pairEmpty {display:grid;place-items:center;text-align:center;border:1px dashed #64748b;border-radius:12px;padding:8px;color:#ffcf6b}
+#board #pairView+ #list .record[aria-pressed=true]{box-shadow:inset 4px 0 #ffcd62}
+@media(min-width:700px){
+ #board .pairGrid{grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.3fr));gap:0 20px}
+ #board .pairCard:first-child{grid-column:2}
+ #board .pairGrid>small {grid-column:1;margin:0}
+ #board .pairGrid>b,#board .pairGrid>span{border-top:1px solid #354258;padding:8px 0}
+ #board .pairGrid>.pairEmpty {margin-bottom:20px}
+}
+@media(max-width:550px){
+ #board #rankTools>div {justify-content:space-between;width:100%}
+ #board #rankTools>div button {flex:1}
+ #board .pairCard .pairTop {gap:0}
+ #board .pairCard .pairTop button {font-size:14px}
+ #board .pairGrid>b{font-size:15px}
+}
+
 .gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
 .gbPortrait.art0{background-position:0.000% 0.00%}
 .gbPortrait.art1{background-position:33.333% 0.00%}

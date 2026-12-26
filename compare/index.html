@@ -27,7 +27,8 @@
 <div class="actions" id="shortcuts"><button data-view="directory">All listings</button><button data-view="all">Top returns</button><button data-view="signals">Linked accounts</button><button data-view="sources">Source code</button><button data-view="rated">Market ratings</button></div><p id="scope">Search gold advisors by name or listing number. View simulated returns separately from marketplace ratings.</p>
 <noscript><a href="/seasons/all-time/">See archived range results</a></noscript>
 <section id="inspector" hidden tabindex="-1" aria-label="Selected test"></section>
-<div class="boardTop"><strong id="count" role="status"></strong><button id="reset">Reset filters</button></div>
+<div class="boardTop" id="rankTools"><strong id="count" role="status"></strong><div><button id="pairMode" aria-pressed="false" aria-controls="pairView">Compare two</button> <button id="reset">Reset filters</button></div></div>
+<section id="pairView" hidden aria-label="Compare two" tabindex="-1"></section>
 <div id="list"></div>
 <div class="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 <div id="tools"><button id="loadMobile">Open MT5 benchmark pack</button><p><a href="/hourly/martingale/">Try a multiplier ↗</a></p></div>

@@ -105,3 +105,28 @@
  .rc main #rcIndex{margin:0}
  #rcSettings .rcFields label{font-size:15px}
 }
+
+#rcCase{display:inline-flex;align-items:center;color:#ffcf6b;min-height:44px;font-weight:600;line-height:1.35}
+#rcTicket{scroll-margin:12px}
+#rcTicket small{display:block;color:#cad6e5;font:15px/1.35 Body,system-ui;margin-bottom:8px}
+
+.rc main .rcPeers{container-type:inline-size;margin-top:12px;padding:0}
+.rc main .rcPeers p{font-size:16px;margin:6px 0 12px}
+.rc main .rcPeers :is(th,td){padding-inline:10px}
+.rc main .rcPeers th:first-child{text-align:left}
+.rc main .rcPeers button{width:72px;padding-inline:4px}
+.rc main .rcPeers button[aria-pressed=true]::before{content:"✓ ";font-weight:bold}
+.rc main .rcPeers td[colspan]{color:var(--soft);white-space:normal}
+.rcPeers td>span:first-child{display:none}
+@container(max-width:540px){
+ .rc main .rcPeers table{display:block;white-space:normal}
+ .rcPeers thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .rcPeers tbody{display:block}
+ .rcPeers tbody tr{display:grid;grid-template-columns:74px 1fr;gap:2px 10px;padding:10px 6px;border-bottom:1px solid var(--border)}
+ .rc main .rcPeers tbody :is(th,td){border:none;padding:0}
+ .rc main .rcPeers tbody th{grid-row:1/4;align-self:center;text-align:center}
+ .rc main .rcPeers td{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 6px}
+ .rcPeers td>span:first-child{display:inline;color:var(--soft)}
+ .rcPeers td>span:last-child{margin-left:auto}
+ .rc main .rcPeers td[colspan]{grid-row:1/4;min-height:44px;align-items:center;justify-content:end}
+}
