@@ -46,7 +46,7 @@
 <a id="allAdvisors" href="/lab/">← All advisors</a>
 <div class="labHeading"><div><p class="label"><i></i>Opening range archive · Simulation</p>
 <h1 tabindex="-1" id="rangeHeading">Range <em>lab</em></h1></div>
-<p class="introCopy">Compare up to four strategies on identical terms. Each starts with its own virtual deposit.</p>
+<p class="introCopy">Change the entry rule, range or target to compare up to four setups on separate virtual accounts.</p>
 <div class="labActions"><button id="openVault" class="outline">Save / open</button><button id="copyRun" class="labGold" disabled>Copy link ↗</button></div></div>
 <div id="labProblem" role="alert" hidden><span></span> <a href="/lab/">New simulation ↗</a></div>
 <noscript>Enable JavaScript to calculate results on this device.</noscript>
@@ -62,7 +62,7 @@
 <p>Expected sessions count weekdays except December 25 and January 1 using the New York calendar. Other holidays and unfinished sessions can appear as missing. Only complete sessions enter the calculation. A gap carries no inferred trade.</p></details>
 <p id="clockNotice" hidden><span></span> <button type="button" id="correctClock">Recalculate on corrected data</button></p>
 <p id="savedNotice" hidden>Saved window · Prices and model match this run. <button id="newData">Extend through today ↗</button></p>
-<section id="fitSummary" class="fitBoard" aria-label="Account fit across all presets" aria-live="polite" hidden></section>
+<section id="fitSummary" class="fitBoard" aria-label="Account fit for selected setups" aria-live="polite" hidden></section>
 <div class="labLayout">
 <aside class="labCard" id="terms">
 <div class="sectionLine"><h2>Account rules</h2><button id="restoreTerms">Reset</button></div>
@@ -92,8 +92,21 @@
 </form>
 </aside>
 <div id="arenaPanel" class="labCard">
-<div class="sectionLine"><h2>Strategy comparison</h2><button id="addPreset">+ Add preset</button></div>
+<div class="sectionLine"><h2>Range setups</h2><button id="addPreset">+ Add setup</button></div>
 <div id="roster"></div>
+<dialog id="rulePicker" aria-labelledby="rangePrompt">
+<div class="sectionLine"><h2 id="rangePrompt">Choose a target</h2><button type="button" id="rangeCancel">Cancel</button></div>
+<p id="rangeApplied"></p>
+<div class="rpControls">
+<label>Entry rule<select id="rangeDirection"><option value="break">Breakout</option><option value="fade">Reversal</option></select></label>
+<label>Opening range<select id="rangeHours"><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>
+</div>
+<p id="rangeExplain"></p>
+<div class="rpGrid"><b>Target</b><b>Return</b><b>Max DD</b><b>Fills</b></div>
+<div id="rangeOptions" aria-live="polite"></div>
+<p id="rangeBest"></p>
+<small>1R is the price distance to the initial stop. Each row uses the same dates and costs. Drawdown uses 30-minute equity samples.</small>
+</dialog>
 <p id="profileNote" class="plotFoot"></p>
 <p id="inactive" hidden></p>
 <div id="plotWrap">
@@ -103,7 +116,7 @@
 <p class="plotFoot">30-minute marks · One continuous account per line · No monthly resets</p>
 </div></div>
 </div>
-<nav id="jump" aria-label="In this run"><button data-jump="summaryCard">Results</button><button data-jump="barrier" hidden>Skipped trades</button><button data-jump="firstDecision">What changed?</button><button data-jump="reality">Losses</button><button data-jump="ledgerCard">Signals</button><button data-jump="advanced">Analytics</button><button data-jump="patterns">Patterns</button><button data-jump="pairs">Correlation</button><button data-jump="universe">All 30</button><button data-jump="passport">Assumptions</button><button data-jump="methodLab">Method</button></nav>
+<nav id="jump" aria-label="In this run"><button data-jump="summaryCard">Results</button><button data-jump="barrier" hidden>Skipped trades</button><button data-jump="firstDecision">What changed?</button><button data-jump="reality">Losses</button><button data-jump="ledgerCard">Signals</button><button data-jump="advanced">Analytics</button><button data-jump="patterns">Patterns</button><button data-jump="pairs">Correlation</button><button data-jump="universe">Screen setups</button><button data-jump="passport">Assumptions</button><button data-jump="methodLab">Method</button></nav>
 <div id="settled">
 <div id="follow" hidden></div>
 <details id="passport"></details>
@@ -136,12 +149,12 @@
 <datalist id="ddOptions"><option value="5"></option><option value="10"></option><option value="20"></option></datalist>
 <label>Sort by<select id="filterSort"><option value="gain">Highest return</option><option value="dd">Lowest drawdown</option><option value="trades">Most trades</option><option value="time">Longest exposure</option><option value="fees">Lowest fees</option></select></label></div>
 <div id="shortlist"></div>
-<p id="screenText" role="status"></p><div id="screenEmpty" hidden>No preset meets these filters. <button type="button" id="clearScreen">Clear filters</button> to review all results.</div><div id="screenTable" class="tableScroll" tabindex="0" role="region" aria-label="Screening results"></div>
+<a class="labGold" id="rangeResults" href="/tier-list/">Range rankings ↗</a><p id="screenText" role="status"></p><div id="screenEmpty" hidden>No setup meets these filters. <button type="button" id="clearScreen">Clear filters</button> to review all results.</div><div id="screenTable" class="tableScroll" tabindex="0" role="region" aria-label="Screening results"></div>
 </details>
 </div>
 <section id="vaultCard" class="labCard"><div id="vaultRoot"></div></section>
 <details class="labCard" id="methodLab"><summary>How the replay works</summary>
-<p><b>Signal first.</b> A preset measures gold for 2, 3 or 4 hours after New York midnight. Breakouts follow the first move beyond that range with a stop at its opposite edge. Reversals wait for a return inside and use the excursion extreme. Entry is at the next observation. An invalid stop or a missing signal can leave a session without an order.</p>
+<p><b>Signal first.</b> Each setup measures gold for 2, 3 or 4 hours after New York midnight. Breakouts follow the first move beyond that range with a stop at its opposite edge. Reversals wait for a return inside and use the excursion extreme. Entry is at the next observation. An invalid stop or a missing signal can leave a session without an order.</p>
 <p><b>One continuous run.</b> Each line starts with the same deposit once. Gains and losses carry across months. Percentage risk always uses the initial deposit. The minimum lot anchors the grid. Size rounds down, with both commission sides reserved inside risk. A gap past a stop can lose more. Fixed lots must fit the cap and available cash. No simulated top-ups.</p>
 <p><b>Execution assumptions.</b> XAUUSD in USD. Price tick $0.01. Entry and stop prices round to cents. Targets cap favorable exits and round toward entry on the tick grid. All costs shown here come from your inputs. Prices are observations, without a bid/ask or intrabar fill model. Margin, financing, latency, taxes and liquidity are excluded.</p>
 <p><b>Balance and equity.</b> Floating P&amp;L includes both commissions while open. At close the net result enters balance once. Drawdown uses the highest equity seen so far, sampled every 30 minutes. Larger intrabar declines can go unseen. Displayed amounts use rounded USD. Check the CSV for greater precision.</p>
