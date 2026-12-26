@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XAUUSD walk-forward test across 11 quarters | GoldBots</title>
+<meta name="description" content="Select a gold strategy using the previous year, then test it on the next three months. Inspect 11 historical checks, lost trades and lot-size refusals.">
+<link rel="canonical" href="https://goldbots.online/hourly/walk-forward/">
+<meta property="og:url" content="https://goldbots.online/hourly/walk-forward/">
+<meta property="og:title" content="What happened after a gold bot won the backtest?">
+<meta property="og:image" content="https://goldbots.online/art/roster.jpg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/hourly.css"><link rel="stylesheet" href="/sweep.css"><link rel="stylesheet" href="/walk.css">
+<script defer src="/walk.js"></script>
+</head>
+<body class="hour sweep walk">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt="">Gold<em>Bots</em></a>
+<a data-search href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/">H1 race</a><a href="/research/">Research</a></nav></header>
+<main>
+<div class="hrTop">
+<div><p class="hrLabel">XAUUSD &nbsp; / &nbsp; H1 &nbsp; / &nbsp; 2024 Q1 – 2026 Q3</p>
+<h1>Walk-forward test</h1>
+<p class="hrIntro">Pick a winner using the previous year. See what happened over the next three months. Repeat for 11 quarters.</p></div>
+<div class="swActions" id="wfActions" hidden>
+<button type="button" id="wfCopy" disabled>Copy link</button>
+<button type="button" id="wfDownload" disabled>JSON</button>
+<button type="button" id="wfReset">Reset</button>
+</div></div>
+<p id="swLoading">The interactive review needs JavaScript. <a href="/research/gold-bot-overfitting/">Read the historical results</a>.</p>
+<p id="swMessage" role="status" hidden></p>
+<input id="swManual" aria-label="Copy this walk-forward link" readonly hidden>
+<div id="wfApp" class="swGrid" hidden>
+<details id="swConfig" open>
+<summary><span>Search settings</span><strong id="swFlag">Edit</strong></summary>
+<form id="swForm" novalidate autocomplete="off">
+<button type="submit" id="swQuick" class="swGold" hidden>Apply changes</button>
+<div class="swFields">
+<label class="swWide">Strategy<select name="bot">
+<option value="all">All five strategies</option><option value="ema">EMA Cross</option>
+<option value="rsi">RSI Recovery</option><option value="channel">Channel Breakout</option>
+<option value="bands">Band Reentry</option><option value="regime">Regime Switch</option>
+</select></label>
+<label>Deposit · USD<input type="text" name="deposit" value="1000" inputmode="numeric" maxlength="32" required></label>
+<label>Min lot &amp; step<select name="step"><option value="1">0.001</option><option value="10">0.01</option></select></label>
+<label class="swWide">Risk based on<select name="mode">
+<option value="both">Initial and closed balances</option><option value="fixed">Initial deposit</option><option value="compound">Last closed balance</option>
+</select></label>
+<label>Min risk · %<input type="text" name="lo" inputmode="decimal" maxlength="32" value="0.10" required></label>
+<label>Max risk · %<input type="text" name="hi" inputmode="decimal" maxlength="32" value="2.00" required></label>
+<label>Step · %<select name="stride"><option value="1">0.01</option><option value="5">0.05</option><option value="10">0.10</option></select></label>
+<label>Fee · USD/lot<input type="text" name="fee" inputmode="decimal" maxlength="32" value="7.00" required aria-describedby="swFee"></label>
+</div>
+<p class="swAside" id="swFee">Round trip. Fee included in risk per trade.</p>
+<h2>Training limits</h2>
+<div class="swFields">
+<label>Min trades<input type="text" name="min" value="20" inputmode="numeric" maxlength="32" required></label>
+<label>Max DD · %<input type="text" name="cap" inputmode="decimal" value="10.00" maxlength="32" required></label>
+<label class="swWide">Rank by<select name="goal"><option value="net">Highest net after fees</option><option value="dd">Lowest closed drawdown</option></select></label>
+</div>
+<p id="swError" role="alert" hidden></p>
+<button id="swRun" class="swGold" type="submit">Run search</button>
+<button type="button" id="swUndo" hidden>Discard edits</button>
+</form>
+</details>
+<div class="swPanel">
+<div id="wfMeter" tabindex="-1">
+<div class="swBar"><strong id="wfProgress" role="status">Preparing quarters</strong>
+<button id="wfCancel" hidden>Cancel</button><button id="wfJump" disabled>Decisions ↓</button></div>
+<progress id="wfLoad" aria-label="Training settings tested" value="0" max="21010"></progress>
+<p id="wfTerms"></p></div>
+<div id="wfResults" hidden>
+<div id="wfCalendar"></div>
+<div id="wfStudy"><p id="wfSample"></p>
+<p>Inspect the selected quarter below. Each check starts with a new deposit. Results are historical simulations.</p></div>
+</div>
+</div></div>
+<section id="wfLedger" tabindex="-1" hidden>
+<div class="swBar"><h2 id="wfLabel"></h2>
+<div class="swActions" role="group" aria-label="Decision period"><button id="wfTrain">Training</button><button id="wfCheck">Check</button><button id="wfBack">↑ Quarters</button></div></div>
+<p id="wfDates"></p><div id="wfDecisions"></div>
+</section>
+<section class="swCard" id="swMethod">
+<h2>How to read this test</h2>
+<noscript><p>In the $1,000 example, five checks were profitable and six lost money. EMA Cross at 2% of the last closed balance won training twice in a row. Its next quarter returned +$112.8205 in Q3 2024 and −$119.0075 in Q4.</p></noscript>
+<div class="swRead">
+<div><h3>Choose using past results</h3><p>Each quarter starts with a new search on the prior 12 months. A setting must trade and pass both training limits. Rank by net after fees or lowest closed drawdown. The other metric settles ties, then search order. Only the winner advances. With no qualifier, the check stays empty.</p></div>
+<div><h3>Start the check flat</h3><p>Indicators retain history from 2023. Every account starts with the chosen deposit and no position. Each period excludes signals due in its last 72 hours. All included positions closed before the boundary. Fees count once. Gaps can exceed the planned stop. The model omits margin, swaps and floating drawdown.</p></div>
+<div><h3>Read the losses too</h3><p>These periods have already been studied. Training windows overlap and the same setting may win repeatedly. Check periods are separate. Never add their returns. <a href="/research/gold-bot-overfitting/">See an example of overfitting</a>.</p></div>
+</div>
+<p>We used recorded XAUUSD bid and ask ticks, interpreted as UTC. The browser resizes historical outcomes locally. January 2023 through September 2026 covers all windows. The next quarter was incomplete. <a data-search href="/hourly/optimizer/">Open the 2026 search</a> to reuse these limits on a different history with a January 2026 indicator start.</p>
+</section>
+</main>
+<footer><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Account lab</a><a href="/research/gold-bot-overfitting/">Overfitting guide</a><a href="/presets/">Bot library</a></footer>
+</body></html>

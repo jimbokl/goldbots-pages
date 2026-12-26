@@ -73,7 +73,7 @@ jobs:
           archive += ['/research/gold-ea-settings/']
           guides = ['/research/'] + [f'/research/{s}/' for s in (
               'account-risk','breakout-vs-reversal','opening-range','profit-targets',
-              'midas-account-fit','gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
+              'gold-bot-overfitting','midas-account-fit','gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
           limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
           limits.update({'permalinks.css':24576, 'discovery.css':24576})
           limits.update({'trade-history/index.html':12288, 'history.js':81920, 'history.css':24576})
@@ -83,9 +83,11 @@ jobs:
           limits.update({p[1:]+'index.html':12*1024 for p in hourly})
           limits.update({'hourly.js':144*1024, 'hourly.css':26*1024})
           limits.update({'hourly/lab/index.html':12*1024,'bench.js':184*1024,'bench.css':28*1024})
-          limits.update({'hourly/optimizer/index.html':12*1024,'sweep.js':164*1024,
-                         'sweep.css':22*1024,'h1-worker.js':18*1024})
-          require(len(limits) == 146, 'Incorrect public file count')
+          limits.update({'hourly/optimizer/index.html':12*1024,'sweep.js':168*1024,
+                         'sweep.css':24*1024,'h1-worker.js':18*1024})
+          limits.update({'hourly/walk-forward/index.html':12*1024,'walk.js':400*1024,
+                         'walk.css':24*1024,'walk-worker.js':28*1024})
+          require(len(limits) == 151, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -174,6 +176,7 @@ jobs:
           pages.extend((p,'hourly') for p in hourly)
           pages.append(('/hourly/lab/', 'bench'))
           pages.append(('/hourly/optimizer/', 'sweep'))
+          pages.append(('/hourly/walk-forward/', 'walk'))
           pages.append(('/optimizer/', 'optimizer'))
           pages.append(('/trade-history/', 'history'))
           pages.extend([('/presets/','presets'),('/spectra/','spectra')])
@@ -187,6 +190,15 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               if mode in ('permalinks','discovery'):
                   require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and not scripts and page.has('h1'), 'Invalid static article '+path)
+                  continue
+              if mode == 'walk':
+                  require(sources == ['/walk.js'] and 'defer' in scripts[0] and page.has('h1')
+                          and page.has('link', rel='stylesheet', href='/walk.css')
+                          and page.has('form', id='swForm') and page.has('div', id='wfCalendar')
+                          and page.has('progress', id='wfLoad') and page.has('button', id='swRun')
+                          and b"connect-src 'none'" in assets['hourly/walk-forward/index.html']
+                          and b"worker-src 'self'" in assets['hourly/walk-forward/index.html']
+                          and b'H1Walk.create' in assets['walk-worker.js'], 'Invalid walk-forward study')
                   continue
               if mode == 'sweep':
                   require(sources == ['/sweep.js'] and 'defer' in scripts[0] and page.has('h1')

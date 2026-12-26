@@ -1,0 +1,406 @@
+.h1Decisions{
+  container:h1d/inline-size;
+  min-width:0;
+  margin-top:24px;
+  padding-top:20px;
+  color:#f6f7fa;
+  color-scheme:dark;
+  background:#0a0c10;
+  border-top:1px solid #343b46;
+  font:16px/1.4 Body,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere
+}
+.h1Decisions [hidden]{display:none!important}
+.h1Decisions :is(h3,h4,p,ol,dl,dd){margin:0}
+.h1Decisions :is(h3,h4){
+  color:#f6f7fa;
+  font:650 20px/1.2 Body,system-ui,sans-serif;
+  text-transform:none;
+  letter-spacing:-.02em;
+  scroll-margin-top:84px
+}
+.h1Decisions p,.h1dFilters label,.h1dFacts dt,.h1dRow small,.h1dHead{
+  font-size:14px;line-height:1.4;color:#b5bfce
+}
+.h1Decisions p{margin-top:7px;max-width:none}
+.h1Decisions .h1dSummary{color:#f6f7fa;font-size:17px;margin-top:14px}
+.h1Decisions .h1dWarn,.h1dGold{color:#ffd069}
+.h1dGain{color:#73e5b3}
+.h1dLoss{color:#ffa097}
+.h1dLine,.h1dBar,.h1dSteps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.h1dLine{justify-content:space-between}
+.h1dBar{margin-top:14px}
+.h1Decisions :is(input,select,button){
+  font:500 15px/1.36 Body,system-ui,sans-serif;
+  font-variant-numeric:inherit;
+  letter-spacing:normal;
+  text-transform:none;
+  color:#f5f7fb;
+  background:#131a23;
+  cursor:pointer;
+  min-width:44px;
+  min-height:44px;
+  padding:7px 10px;
+  border-radius:9px;
+  border:1px solid #394658;
+  scroll-margin-top:76px
+}
+.h1Decisions input{cursor:text}
+.h1Decisions input::placeholder{color:#adb8c6;opacity:1}
+.h1Decisions button:disabled{opacity:.5;cursor:default}
+.h1Decisions button:hover:enabled{border-color:#ffd069;background:#1f272f;filter:none}
+.h1Decisions :focus-visible{outline:2px solid #90ecff;outline-offset:2px}
+.h1Decisions .h1dNotice,.h1dTicket{
+  background:#111821;
+  margin-top:16px;
+  padding:13px;
+  border-left:2px solid #ffd069;
+  border-radius:0 12px 12px 0
+}
+.h1Decisions .h1dNotice{color:#f5f7fb;font-size:16px}
+.h1Decisions .h1dFacts{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  margin:16px 0
+}
+.h1dFacts dd{font-weight:600}
+.h1Decisions .h1dTimes{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}
+.h1dTimes dd{font-weight:500;font-size:15px}
+.h1dFilters{
+  margin-top:20px;
+  display:grid;
+  align-items:end;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:9px
+}
+.h1dFilters label:first-child{grid-column:1/-1}
+.h1Decisions .h1dFilters :is(input,select){display:block;width:100%;margin-top:5px;font-size:16px}
+.h1dPager{margin:12px 0}
+.h1dPager span{flex:1}
+.h1Decisions .h1dPager button{font-size:23px;line-height:1}
+.h1Decisions .h1dList{padding:0;list-style:none}
+.h1dList li+li{margin-top:9px}
+.h1Decisions .h1dRow{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+  width:100%;
+  text-align:left;
+  padding:11px;
+  background:#111821;
+  border:1px solid #27313e
+}
+.h1Decisions .h1dHead{display:none}
+.h1dRow small{display:block;font-size:13px}
+.h1dList .h1dRow>:first-child{color:#ffd069;font-weight:650}
+.h1dRow>:nth-child(3){grid-column:2;grid-row:1}
+.h1dRow>:last-child{grid-column:2;grid-row:2}
+.h1Decisions .h1dRow[aria-current]{background:#231f17;box-shadow:inset 3px 0 #ffd069}
+.h1dFoot{margin-top:10px}
+.h1dFoot p{flex:1 1 420px}
+@container h1d (max-width:449px){
+  .h1Decisions .h1dBar button{padding-inline:6px;flex:auto;font-size:14px}
+  .h1Decisions .h1dTicket .h1dLine{flex-direction:column;align-items:start}
+  .h1dTicket .h1dSteps{width:100%}
+  .h1dSteps button{flex:auto}
+}
+@container h1d (min-width:520px){
+  .h1dFilters{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
+  .h1dFilters label:first-child{grid-column:auto}
+  .h1Decisions .h1dRow{grid-template-columns:repeat(3,minmax(0,1fr));font-size:16px}
+  .h1dRow>:nth-child(3),.h1dRow>:last-child{grid-area:auto}
+  .h1Decisions .h1dFacts:not(.h1dTimes){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .h1Decisions .h1dTicket{padding:17px}
+}
+@container h1d (min-width:840px){
+  .h1Decisions .h1dRow{
+    display:grid;
+    grid-template-columns:1fr 1.24fr 1.35fr 1fr 1fr 1fr;
+    align-items:center;
+    padding:13px 10px;
+    background:transparent;
+    border:0;
+    border-radius:0;
+    border-bottom:1px solid #27313e
+  }
+  .h1Decisions .h1dHead{font-size:14px}
+  .h1dRow>:nth-child(n+4){text-align:right}
+  .h1dRow small:first-child{display:none}
+  .h1dList li+li{margin-top:0}
+}
+
+.walkCalendar {
+  container:walk / inline-size;
+  min-width:0;
+  color:#f2f6fc;
+  font:500 16px/1.4 Body,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  --wc-muted:#bdc9d9;
+  --wc-edge:#2b3849;
+  --wc-accent:#ffd069;
+}
+.walkCalendar,.walkCalendar * {box-sizing:border-box}
+.walkCalendar .wcPositive {color:#81ebbf}
+.walkCalendar .wcNegative {color:#ffa49c}
+.walkCalendar .wcTally {
+  display:grid;
+  grid-template-columns:1.55fr repeat(4,1fr);
+  gap:8px;
+  align-items:center;
+  padding:13px 15px;
+  background:#131d2b;
+  border:1px solid var(--wc-edge);
+  border-radius:14px;
+  margin-bottom:12px;
+}
+.walkCalendar .wcTally strong {font-size:19px}
+.walkCalendar .wcTally>span {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  border-left:1px solid #3a485a;
+}
+.walkCalendar .wcTally b {font-size:24px;line-height:1.1}
+.walkCalendar .wcTally span span {font-size:15px;color:var(--wc-muted)}
+.hour .walkCalendar :is(.wcNote,.wcGuide,.wcInfo p) {
+  color:var(--wc-muted);
+  font-size:15px;
+  line-height:1.4;
+  max-width:none;
+  margin:4px 0 0;
+}
+.hour .walkCalendar .wcGuide {color:#eff5ff}
+.walkCalendar .wcRow {
+  margin-top:5px;
+  scroll-margin-block:5px;
+  border-radius:11px;
+  background:#101822;
+  border:1px solid var(--wc-edge);
+}
+.walkCalendar .wcRow:has([aria-current]) {border-color:#bb9346}
+.hour .walkCalendar :is(.wcPick,.wcAxis) {
+  display:grid;
+  grid-template-columns:98px 192px minmax(0,1fr);
+  align-items:center;
+  gap:6px 12px;
+  padding:8px 15px;
+  text-align:left;
+  width:100%;
+}
+.hour .walkCalendar .wcAxis {
+  color:var(--wc-muted);
+  border-inline:1px solid transparent;
+  padding-block:16px 3px;
+  font-size:14px;
+}
+.hour .walkCalendar button.wcPick {
+  min-height:64px;
+  margin:0;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  color:inherit;
+  box-shadow:none;
+  line-height:1.3;
+  letter-spacing:normal;
+  text-transform:none;
+  font-size:16px;
+  white-space:normal;
+  scroll-margin-block:8px;
+}
+@media (hover:hover) {
+  .hour .walkCalendar button.wcPick:hover {background:#1b2737}
+}
+.hour .walkCalendar button.wcPick[aria-current] {
+  border-radius:10px 10px 0 0;
+  box-shadow:inset 4px 0 var(--wc-accent);
+  background:#28231b;
+}
+.hour .walkCalendar button.wcPick:focus-visible {
+  outline:3px solid #8cefff;
+  outline-offset:1px;
+}
+.walkCalendar .wcDate {font-weight:700;font-size:18px}
+.walkCalendar [aria-current] .wcDate {color:var(--wc-accent)}
+.walkCalendar small {
+  display:block;
+  color:var(--wc-muted);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.4;
+  margin-top:1px;
+}
+.walkCalendar .wcPlot {
+  display:grid;
+  grid-template-columns:52px minmax(0,1fr) 92px;
+  align-items:center;
+  column-gap:10px;
+  text-align:right;
+  min-width:0;
+}
+.walkCalendar .wcTicks {
+  display:flex;
+  justify-content:space-between;
+  color:#d5dfed;
+}
+.walkCalendar .wcTicks span {flex:1}
+.walkCalendar .wcTicks span:first-child {text-align:left}
+.walkCalendar .wcTicks span:nth-child(2) {text-align:center;flex:none}
+.walkCalendar .wcKey,.walkCalendar .wcNone {
+  color:var(--wc-muted);
+  font-size:15px;
+  font-weight:500;
+}
+.walkCalendar .wcNone {text-align:center}
+.walkCalendar .wcValue {line-height:24px;font-weight:700}
+.walkCalendar .wcField {
+  grid-area:1 / 2 / 3 / 3;
+  position:relative;
+  align-self:stretch;
+}
+.walkCalendar svg {position:absolute;inset:0;width:100%;height:100%}
+.walkCalendar svg rect {fill:currentColor}
+.walkCalendar svg path {vector-effect:non-scaling-stroke;stroke-width:1}
+.walkCalendar .wcTrack {stroke:#394659}
+.walkCalendar .wcGrid {stroke:#526177;stroke-dasharray:2 4}
+.walkCalendar .wcZero {stroke:#dbe4f3;stroke-width:1.5}
+.walkCalendar .wcDetail {
+  display:grid;
+  grid-template-columns:1fr 1.65fr;
+  gap:12px 30px;
+  padding:15px 20px;
+  border-top:1px solid #59472c;
+}
+.walkCalendar .wcInfo:only-child {grid-column:1/-1}
+.walkCalendar .wcInfo strong {font-size:17px}
+.hour .walkCalendar .wcInfo p {margin-top:10px}
+.walkCalendar .wcFigures {
+  width:100%;
+  margin:0;
+  table-layout:fixed;
+  border-collapse:collapse;
+  font-size:16px;
+  line-height:1.25;
+}
+.walkCalendar .wcFigures :is(th,td) {
+  padding:5px 2px;
+  text-align:right;
+  vertical-align:middle;
+  font-weight:650;
+  white-space:normal;
+}
+.walkCalendar .wcFigures th:first-child {
+  width:26%;
+  text-align:left;
+  color:var(--wc-muted);
+  font-weight:500;
+}
+.walkCalendar .wcFigures tbody tr {border-top:1px solid var(--wc-edge)}
+.walkCalendar .wcFigures thead th {vertical-align:top;padding-top:0}
+.walkCalendar .wcFigures thead small {text-wrap:balance}
+.walkCalendar .wcFigures thead small span {white-space:nowrap}
+.walkCalendar .wcFigures tbody tr:last-child>* {padding-bottom:0}
+@container walk (max-width:760px) {
+  .walkCalendar .wcTally>span {flex-direction:column;gap:3px}
+  .walkCalendar .wcDetail {grid-template-columns:1fr;padding:12px 15px}
+  .walkCalendar .wcFigures {grid-row:1}
+  .hour .walkCalendar .wcInfo p {margin-top:5px}
+}
+@container walk (max-width:670px) {
+  .hour .walkCalendar :is(.wcPick,.wcAxis) {grid-template-columns:auto minmax(0,1fr)}
+  .walkCalendar .wcName {text-align:right}
+  .walkCalendar :is(.wcPlot,.wcNone) {grid-column:1/-1}
+  .walkCalendar .wcNone {text-align:left}
+  .hour .walkCalendar .wcAxis>span:not(.wcPlot) {display:none}
+  .hour .walkCalendar .wcAxis:not(:has(.wcPlot)) {padding:3px}
+}
+@container walk (max-width:530px) {
+  .walkCalendar .wcTally {grid-template-columns:repeat(4,1fr);padding:10px 4px;gap:9px 0}
+  .walkCalendar .wcTally strong {grid-column:1/-1;text-align:center;font-size:17px}
+  .walkCalendar .wcTally span span {font-size:14px}
+  .walkCalendar .wcTally>span:first-of-type {border:0}
+  .hour .walkCalendar :is(.wcPick,.wcAxis) {padding-inline:10px}
+  .walkCalendar .wcPlot {grid-template-columns:46px minmax(0,1fr) 78px;column-gap:6px}
+  .walkCalendar .wcKey {text-align:left;font-size:14px}
+  .walkCalendar .wcValue {font-size:15px}
+  .walkCalendar .wcAxis .wcPlot>span:first-child {grid-area:1/3;max-width:48px;justify-self:end}
+  .walkCalendar .wcAxis .wcPlot>span:last-child {display:none}
+  .walkCalendar .wcTicks {
+    display:grid;
+    grid-area:1/2;
+    margin-inline:-38px;
+    grid-template-columns:76px 1fr 76px;
+    justify-items:center;
+  }
+  .walkCalendar .wcTicks span {width:max-content}
+  .walkCalendar .wcDetail {padding:11px 9px}
+  .walkCalendar .wcFigures {font-size:15px}
+  .walkCalendar .wcFigures thead small span {display:block}
+}
+@container walk (max-width:349px) {
+  .walkCalendar .wcDate {font-size:16px}
+  .walkCalendar .wcFigures {font-size:14px}
+  .walkCalendar .wcFigures th:first-child {width:28%}
+}
+@media (forced-colors:active) {
+  .walkCalendar button[aria-current] {border-left:4px solid Highlight!important}
+  .walkCalendar svg rect {fill:ButtonText}
+  .walkCalendar .wcZero {stroke:ButtonText}
+}
+
+body.walk [hidden]{display:none!important}
+.walk .hrTop{flex-wrap:wrap;align-items:flex-start}
+.walk .hrTop .hrIntro{max-width:62ch}
+.walk #wfActions{align-self:flex-end;margin-bottom:4px}
+.walk :is(#wfMeter,#wfLedger,#wfCalendar,.wcPick){scroll-margin-block:14px}
+.walk #wfMeter{background:linear-gradient(115deg,#161f2b,#101620);padding:13px 17px;border-radius:16px;border:1px solid #334056}
+.walk .swBar{line-height:1.28}
+.walk #wfMeter button,.walk .wcInfo button{padding:10px 12px;border-radius:10px;color:#ffdd91;background:#172439;border:1px solid #675539;cursor:pointer;min-height:44px}
+.walk #wfMeter button:hover,.walk .wcInfo button:hover{background:#2c2d33;border-color:#ffc24c}
+.walk #wfMeter button:disabled{opacity:.6;cursor:default}
+.walk .wcInfo button{margin-top:12px}
+.walk #wfLoad{height:6px;appearance:none;width:100%;display:block;border:0;border-radius:8px;overflow:hidden;background:#293347;margin:10px 0}
+.walk #wfLoad::-webkit-progress-bar{background:#293347}
+.walk #wfLoad::-webkit-progress-value{background:linear-gradient(90deg,#ffba50,#ffe094)}
+.walk #wfLoad::-moz-progress-bar{background:#ffcb60}
+.walk #wfTerms,.walk #wfStudy p,.walk #wfDates{font-size:16px;line-height:1.4;margin:0;color:#c1cedf;max-width:none}
+.walk #wfCalendar{margin-top:14px}
+.walk #wfStudy{border-left:3px solid #f5c66f;padding-left:13px;margin:16px 0}
+.walk #wfStudy p+p,.walk #wfDates{margin-top:7px}
+.walk #wfLedger{margin-top:22px;border-radius:16px;background:#0a0c10;padding:18px;border:1px solid #37465b}
+.walk #wfLedger h2{color:#fff;font-size:clamp(22px,3vw,30px);margin:0;line-height:1.16}
+.walk #wfLedger button[aria-pressed=true]:is(#wfCheck,#wfTrain){color:#1f1709;background:#ffcf65;border-color:#ffcf65}
+.walk #wfLedger .h1Decisions{margin-top:13px;padding-top:16px}
+.walk #wfLedger .h1dTicket{scroll-margin-block:16px}
+.walk #wfApp.wfPending #wfResults,.walk #wfLedger[inert]{opacity:.64}
+.walk #swMethod>p{margin-top:18px;max-width:none}
+.walk #swForm #swError{grid-column:1/-1}
+@media(min-width:761px){.walk .hrTop>div:first-child{flex:1 1 415px}}
+@media(max-width:760px){.walk #wfActions{align-self:flex-start}.walk #wfApp{gap:12px}}
+@media(max-width:450px){
+ .walk #wfMeter{padding:12px}.walk #wfLedger{padding:13px 8px}
+ .walk #wfTerms,.walk #wfStudy p,.walk #wfDates{font-size:15px}
+ .walk #wfLedger .swActions{gap:5px}.walk #wfLedger .swActions button{font-size:15px;padding-inline:9px}
+ .walk #wfLedger .swBar{gap:10px}
+}
+
+.walkCalendar .wcPlot {grid-template-columns:52px minmax(0,1fr) 108px}
+@container walk (max-width:530px) {
+  .walkCalendar .wcPlot {grid-template-columns:46px minmax(0,1fr) 96px}
+}
+@container walk (max-width:349px) {
+  .walkCalendar .wcFigures {table-layout:auto}
+  .walkCalendar .wcFigures th:first-child {width:auto;overflow-wrap:normal;letter-spacing:-.02em}
+  .walkCalendar .wcFigures td {white-space:nowrap;letter-spacing:-.02em}
+  .walkCalendar .wcDetail {padding-inline:6px}
+}
+@container h1d (max-width:315px) {
+  .walk .h1dFacts:not(.h1dTimes) dd {font-size:14px;letter-spacing:-.02em}
+}
+@container h1d (min-width:520px) and (max-width:630px) {
+  .walk .h1Decisions .h1dFacts:not(.h1dTimes) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

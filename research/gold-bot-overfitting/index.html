@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How to spot an overfitted gold trading bot | GoldBots</title>
+<meta name="description" content="Check a gold bot for overfitting. Follow one XAUUSD setting from a training gain to a later loss, compare 11 quarterly checks and audit a backtest yourself.">
+<link rel="canonical" href="https://goldbots.online/research/gold-bot-overfitting/"><link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/discovery.css">
+</head><body class="research">
+<header><nav aria-label="Main"><a class="logo" href="/"><img src="/mark.svg" width="30" height="30" alt=""><span>Gold<em>Bots</em></span></a>
+<a href="/research/" class="current">Research</a><a href="/hourly/lab/">H1 Lab</a></nav></header>
+<main itemscope itemtype="https://schema.org/WebPage">
+<link itemprop="url" href="https://goldbots.online/research/gold-bot-overfitting/"><meta itemprop="inLanguage" content="en">
+<nav aria-label="Breadcrumb"><ol itemprop="breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/"><span itemprop="name">Home</span></a><meta itemprop="position" content="1"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/research/"><span itemprop="name">Research</span></a><meta itemprop="position" content="2"></li>
+<li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="/research/gold-bot-overfitting/" aria-current="page"><span itemprop="name">Overfitting</span></a><meta itemprop="position" content="3"></li>
+</ol></nav>
+<div class="reading">
+<article itemprop="mainEntity" itemscope itemtype="https://schema.org/Article">
+<div class="opening"><p class="label"><i></i>XAUUSD · Historical test · <time itemprop="dateModified" datetime="2026-12-26">26 Dec 2026</time></p>
+<h1 itemprop="headline">How do I tell if a gold trading bot is <em>overfitted?</em></h1>
+<p class="answer" itemprop="description">Ask how many settings competed. Then check the chosen one on later dates without changing it. In this XAUUSD search, <strong>297 of 441</strong> settings that passed the filters and made money in training lost money later.</p></div>
+<div itemprop="articleBody">
+<section id="search">
+<h2>How many chances did it have to look good?</h2>
+<p><strong>Overfitting</strong> happens when a rule picks up quirks of the sample used to tune it. Trying more variations gives luck more chances to produce an impressive chart. A reversal on later dates is a warning. One losing period alone cannot prove overfitting.</p>
+<p>The <a itemprop="citation" href="/hourly/optimizer/">hourly optimizer</a> tried five gold strategies. Each could size orders from the initial deposit or the latest closed balance. Risk ranged from 0.10% to 2.00% in steps of 0.01 percentage point.</p>
+<p class="calculation">5 strategies × 2 sizing methods × 191 risk levels = 1,910 settings</p>
+<p><strong>Training</strong> uses earlier dates to choose a setting. A <strong>check</strong> measures how that choice did on later dates left out of the selection.</p>
+<p>The training filters removed 186 settings with no fills, 136 with 1–19 fills and 647 above the 10% closed drawdown limit. That left 941 qualifiers to rank by net after fees.</p>
+<p>Of the 441 profitable qualifiers, <strong>144 stayed positive</strong> in the later check and <strong>297 turned negative</strong>. Several settings can produce the same result. These counts describe the search and cannot predict the odds for another bot.</p>
+</section>
+<section id="reversal">
+<h2>Why did the first choice lose money later?</h2>
+<p><a itemprop="citation" href="/hourly/optimizer/#s=97b888a62c5c1e55732e1421&amp;deposit=1000&amp;step=1&amp;fee=70&amp;mode=both&amp;bot=all&amp;lo=10&amp;hi=200&amp;stride=1&amp;min=20&amp;cap=1000&amp;goal=net&amp;pick=regime-compound-199">Regime Switch at 1.99%</a> tied with 2.00% in training. The optimizer tried lower risk levels first, so 1.99% appears first. The tie gives no evidence that one was better.</p>
+<p><strong>1.99% was the risk budget per order</strong> based on the latest closed balance. That starts at $19.90 on $1,000. The training gain was <strong>19.58%</strong>.</p>
+<table class="results" id="split"><caption>Regime Switch · 2026 UTC. Each account started flat with $1,000. Minimum and step were 0.001 lot, with $7 commission per lot round trip.</caption>
+<thead><tr><th scope="col">Period</th><th scope="col">Fills</th><th scope="col">Net after fees</th><th scope="col">Avg. per fill</th></tr></thead>
+<tbody>
+<tr><th scope="row">Training<small>Jan–Jun</small></th><td>32</td><td class="positive">+$195.7602</td><td>+$6.12</td></tr>
+<tr><th scope="row">Check<small>Jul–Nov</small></th><td>19</td><td class="negative">−$100.5471</td><td>−$5.29</td></tr>
+</tbody></table>
+<p>Even 19 fills at the training average would have produced a gain. The average itself turned negative. Ranking by early net can reward unusually favorable trades that fail to repeat. These figures alone cannot separate selection luck from changes in market conditions.</p>
+<p><strong>Closed drawdown</strong> here measures the largest percentage fall from a running peak in closed balance. It misses losses while positions are open. The 10% limit filtered training results only. The later account reached <strong>10.05%</strong>.</p>
+</section>
+<section class="exercise" id="reset">
+<h2>Can I add the two results?</h2>
+<p>Adding the two nets gives +$95.2131, but that sum describes two separate starts. The <a itemprop="citation" href="/hourly/lab/#h1=412fec862f344a7b57d850bc&amp;bot=regime&amp;deposit=1000&amp;mode=compound&amp;risk=199&amp;step=1&amp;fee=70&amp;sort=net">continuous January–November replay</a> made <strong>+$67.6376</strong> with 10.71% closed drawdown. Two details matter.</p>
+<ol>
+<li><strong>The split left a gap.</strong> It set aside seven signals due on 28–30 June. The 72-hour buffer let earlier trades settle before 1 July. Continuous replay kept those dates.</li>
+<li><strong>July started over.</strong> The check kept the earlier indicator history but reset cash to $1,000 with no open position. The continuous account carried its balance into July. Position size depends on that balance and rounds down to the lot step. In this example all 19 later sizes differed.</li>
+</ol>
+</section>
+<section id="quarters">
+<h2>What does 5 of 11 measure?</h2>
+<p>A <a itemprop="citation" href="/hourly/walk-forward/">walk-forward test</a> repeats the selection process. For each quarter from Q1 2024 through Q3 2026, the optimizer tested all 1,910 settings on the preceding 12 months. Only the training leader went into the quarterly check. A loss could never promote a runner-up. The study excluded the incomplete Q4 2026.</p>
+<p>Each training period and each check started flat at $1,000. Indicators used the preceding history. Both windows excluded signals due in their final 72 hours. For example, the Q3 2024 check included signals due from 1 July until just before 28 September at 00:00 UTC.</p>
+<p>All 11 searches picked a single leader. They selected <strong>10 distinct settings</strong>. Of the 11 checks, <strong>5 finished positive and 6 negative</strong>. All had fills. This counts profitable quarters for a selection method. It cannot give one bot’s trade win rate or a continuous account return.</p>
+<table class="results" id="repeat"><caption>The same setting led two training periods. The EMA rule used 2.00% of closed balance in both checks. Net USD after fees.</caption>
+<thead><tr><th scope="col">2024</th><th scope="col">Training</th><th scope="col">Check</th></tr></thead>
+<tbody>
+<tr><th scope="row">Q3</th><td>+$384.0965</td><td class="positive">+$112.8205</td></tr>
+<tr><th scope="row">Q4</th><td>+$394.3252</td><td class="negative">−$119.0075</td></tr>
+</tbody></table>
+<p>In Q4, none of the 23 fills lost more than its planned budget, yet closed drawdown reached <strong>15.11%</strong>. Even when each loss stays within its budget, losses can accumulate.</p>
+<p><strong>All these dates have already been studied.</strong> The quarterly checks cover separate dates, but the training periods overlap. The Q3 check had no part in choosing its own setting. Its dates then entered training for Q4. Forward evidence requires a dated choice recorded before new observations arrive.</p>
+</section>
+<section class="method" id="checklist">
+<h2>Before accepting a backtest</h2>
+<ol>
+<li><strong>Identify the exact run.</strong> Save the bot version, settings, dates, time zone, deposit, lot step and fees. A chart alone leaves the test unresolved.</li>
+<li><strong>Ask for the full search.</strong> Record the ranking rule, rejected settings and ties. Compare neighboring settings on the same training dates. Would a one-step change erase the result?</li>
+<li><strong>Check the boundary.</strong> Mark the last training decision and exit, then the first check. Record whether the account resets. Keep losses, skips and windows with no fills visible.</li>
+<li><strong>Define failure in advance.</strong> For practice, require positive net and closed drawdown of at most 10% in the next check. Regime Switch would have failed both conditions. Applying this now is a retrospective exercise.</li>
+<li><strong>Freeze the decision.</strong> Date the settings and the failure rule before collecting new observations. If you revise the setup after seeing the check, mark those dates as used and start a separate record.</li>
+</ol>
+<p>These GoldBots simulations use historical hourly signals. They provide no native MT5 execution verification or live account record. See the <a href="/methodology/">research methodology</a>.</p>
+</section>
+</div></article>
+<aside>
+<section><h2>On this page</h2><ul>
+<li><a href="#search">Count the alternatives</a></li>
+<li><a href="#reversal">Trace the reversal</a></li>
+<li><a href="#reset">Check the July reset</a></li>
+<li><a href="#quarters">Compare two quarters</a></li>
+<li><a href="#checklist">Verify a backtest</a></li>
+</ul></section>
+<section><h2>Try it yourself</h2>
+<p><a href="/hourly/optimizer/">Review the search →</a><br>Find both settings tied for first in training.</p>
+<p><a href="/hourly/lab/">Open H1 Account Lab →</a><br>Check how position sizes change with the balance.</p>
+<p><a href="/hourly/walk-forward/">Inspect all 11 quarters →</a><br>Compare the two checks that used the same setting.</p>
+</section>
+</aside></div>
+<footer>GoldBots · XAUUSD research · <a href="/research/">All guides</a></footer>
+</main></body></html>
