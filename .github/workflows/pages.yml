@@ -75,7 +75,7 @@ jobs:
           archive += ['/research/gold-ea-settings/']
           guides = ['/research/'] + [f'/research/{s}/' for s in (
               'account-risk','breakout-vs-reversal','opening-range','profit-targets',
-              'gold-bot-overfitting','midas-account-fit','gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
+              'gold-bot-monthly-results','gold-bot-overfitting','midas-account-fit','gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
           limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
           limits.update({'permalinks.css':24576, 'discovery.css':24576})
           limits.update({'trade-history/index.html':12288, 'history.js':86*1024, 'history.css':24576})
@@ -119,7 +119,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7028, 'Incorrect public file count')
+          require(len(limits) == 7029, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -166,7 +166,7 @@ jobs:
                   'f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3',
                   'Review the anonymous numerical projection')
           require(hashlib.sha256(assets['recent.json']).hexdigest() ==
-                  '2d82185c29062afadb53a1bc998d39a00fdba6486376f8d836f35ffa28138fae', 'Review the paired month evidence')
+                  '874056bc3b7040f406ff4c0beb5d9a262fdd151fd7eee6b0ecca001c81f0c6e5', 'Review the paired month evidence')
           records = json.loads(assets['recent.json'])
           def month_tile(t):
               return [t['trades'],t['net'],t['dd'],len(t['curve']) if t['stop'] else 0,int(t['rejected'])]
@@ -202,21 +202,25 @@ jobs:
           # The ranking payload uses separately pinned public monthly evidence.
           # Charge the Compare extension against the existing leaderboard budget.
           league_bytes = len(assets['league.js'])+len(assets['league.css'])+max(0,len(assets['compare.js'])-50408)
-          # Exclude only the exact, separately checked volume data bytes.
+          # Check the embedded volume table independently and charge it to the full budget.
           tables = re.findall(rb"JSON\.parse\('(\{\"B[0-9]{3}\":\[[\d,\]\":B\[]+\})'\)", assets['league.js'])
           require(len(tables)==1 and len(tables[0])<=5*1024 and hashlib.sha256(tables[0]).hexdigest()==
-                  'c7d14cc0e66438613abeb8b7896557995da47809d8149de7601c9474040f782e', 'Review the paired volume evidence')
+                  'b3939e6bced5704c03db6be79273d7f855c10327e059291a398029333433a76e', 'Review the paired volume evidence')
           volumes = json.loads(tables[0])
           for n,period in enumerate(('november','december')):
               require(volumes.keys()=={k[4:] for k in records[period] if k.startswith('mt5-')}, 'Volume IDs')
               for key,lots in volumes.items():
                   require(type(lots)==list and len(lots)==2 and type(lots[n])==int and 0<=lots[n]<=100000000
                           and bool(lots[n])==bool(records[period]['mt5-'+key]['trades']), 'Monthly closed lots')
-          require(league_bytes-len(tables[0]) <= 107*1024, 'Unexpected ranking payload')
+          require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '9941552ca8a085558b14e4c2fc9dd8ea9c2e1f725a470479bfa84a179d039dba','Review the monthly ranking data and client')
+                  '76e0e98bb9f9e383de185d0c476a6181d0f3a9b1c5c9b08b4a5079ed84511be7','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
-          study_bytes = sum(len(assets[name]) for name in study_files)
+          # The cross-period report belongs to the existing MT5 study budget.
+          study_css = assets['discovery.css'][-1517:]
+          require(hashlib.sha256(study_css).hexdigest() == '02510179635d2e6503a2ec0e9c976ce2827c1ffb41afaa574af4b23f86160554',
+                  'Review cross-period report styles')
+          study_bytes = len(study_css) + sum(len(assets[name]) for name in study_files) + len(assets['research/gold-bot-monthly-results/index.html'])
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
                   'dad004c6d78c5e270a861d22c84dcb9ba2b168ea025944d44df2cdb3a4ac83a3','Review static test evidence')
