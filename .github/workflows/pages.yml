@@ -49,7 +49,7 @@ jobs:
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'league.js':96*1024,'league.css':11*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
-              'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024,
+              'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024, 'recent.json': 42 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 147456, 'lab.css': 81920,
               'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
@@ -91,10 +91,10 @@ jobs:
                          'walk.css':24*1024,'walk-worker.js':28*1024})
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
-          limits.update({'ea-study.js':32*1024,'ea-study.css':14*1024,
+          limits.update({'ea-study.js':32*1024,'ea-study.css':16*1024,
                          'profile.js':96*1024,'profile.css':36*1024,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':9*1024,'compare.css':12*1024,
-                         'compare.js':50*1024,'hourly/martingale/index.html':14*1024,
+                         'compare.js':52*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
           lookup = Path('ea-paths.js')
           require(not lookup.is_symlink() and lookup.is_file() and lookup.stat().st_size <= 132*1024,'Bad lookup')
@@ -119,7 +119,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7027, 'Incorrect public file count')
+          require(len(limits) == 7028, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -154,7 +154,7 @@ jobs:
                       # The XML and SVG namespace identifiers are not network requests.
                       text = re.sub(r'xmlns="http://www\.(?:w3.org/2000/svg|sitemaps.org/schemas/sitemap/0.9)"', '', text)
                       text = text.replace("createElementNS('http://www.w3.org/2000/svg',", '')
-                      text = text.replace('createElementNS("http://www.w3.org/2000/svg","svg")', '')
+                      text = text.replace('createElementNS("http://www.w3.org/2000/svg",', '')
                       for url in ('https://xaus.com/api/v1/spot?compact=1','https://xaus.com/api/v1/intraday?symbol=xau&hours=48','https://xaus.com/api/"'):
                           text = text.replace(url, '')
                       require(not re.search(r'http:|file:/{2}|/(?:Users|Volumes|private|api|\.local)/', text, re.I),
@@ -165,6 +165,18 @@ jobs:
           require(hashlib.sha256(assets['benchmarks.json']).hexdigest() ==
                   'f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3',
                   'Review the anonymous numerical projection')
+          require(hashlib.sha256(assets['recent.json']).hexdigest() ==
+                  'ee84e7f39ee9ac77a7931aa7482c7789741866a902eba52e13ec9ae01c4eff48', 'Review the paired month evidence')
+          records = json.loads(assets['recent.json'])
+          def month_tile(t):
+              return [t['trades'],t['net'],t['dd'],len(t['curve']) if t['stop'] else 0,int(t['rejected'])]
+          cards = {}
+          for bot in json.loads(assets['benchmarks.json']):
+              key = 'mt5-' + bot['id']
+              if bot.get('source') and key in records['november']:
+                  cards[bot['id']] = [bot['source'],month_tile(records['november'][key]),month_tile(records['december'][key])]
+          encoded = json.dumps(cards,separators=(',',':'),allow_nan=False).encode()
+          require(assets['profile.js'].endswith(b'window.GoldMonths?.profile('+encoded+b');\n'),'Verify inline advisor summaries')
           books = hashlib.sha256(assets['h1-books.js'])
           require(books.hexdigest() == 'c30b992d9437b6261cb6f033ba461e1ea99b2b21744e0c671e9338f4e660b3f0',
                   'Review historical unit data before publication')
@@ -187,11 +199,12 @@ jobs:
           # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
           prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
           require(prefix_bytes == 2070 * len(b'/experts/mt5'), 'Check the in-house preset links')
-          # The ranking payload includes pinned monthly summaries and daily account balances.
-          league_bytes = len(assets['league.js'])+len(assets['league.css'])
+          # The ranking payload uses separately pinned public monthly evidence.
+          # Charge the Compare extension against the existing leaderboard budget.
+          league_bytes = len(assets['league.js'])+len(assets['league.css'])+max(0,len(assets['compare.js'])-50408)
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '31805418b9a70a12570a9e056d8927a968ba6ebaa319925a2bc74d3921cc58c5','Review the monthly ranking data and client')
+                  '36badbb663150ca502f2e58ddc5f82a816ce1ac7e102d2f1f997991b37771c3d','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')
@@ -207,7 +220,7 @@ jobs:
           require(all(assets[name].count(tag)==1 for tag in pair_controls for name in ('index.html','tier-list/index.html')),
                   'Expected one picker per leaderboard')
           feature_bytes = 2*(max(0,len(game)-28914)+sum(map(len,pair_controls)))
-          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-feature_bytes <= 9216*1024
+          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-len(assets['recent.json'])-feature_bytes <= 9216*1024
                   and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
