@@ -166,7 +166,7 @@ jobs:
                   'f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3',
                   'Review the anonymous numerical projection')
           require(hashlib.sha256(assets['recent.json']).hexdigest() ==
-                  '5e8a0ffd12679788f7ec81f9d69c2760f569034348f60d6dae65d97cde517bbf', 'Review the paired month evidence')
+                  '2d82185c29062afadb53a1bc998d39a00fdba6486376f8d836f35ffa28138fae', 'Review the paired month evidence')
           records = json.loads(assets['recent.json'])
           def month_tile(t):
               return [t['trades'],t['net'],t['dd'],len(t['curve']) if t['stop'] else 0,int(t['rejected'])]
@@ -202,9 +202,19 @@ jobs:
           # The ranking payload uses separately pinned public monthly evidence.
           # Charge the Compare extension against the existing leaderboard budget.
           league_bytes = len(assets['league.js'])+len(assets['league.css'])+max(0,len(assets['compare.js'])-50408)
-          require(league_bytes <= 107*1024, 'Unexpected ranking payload')
+          # Exclude only the exact, separately checked volume data bytes.
+          tables = re.findall(rb"JSON\.parse\('(\{\"B[0-9]{3}\":\[[\d,\]\":B\[]+\})'\)", assets['league.js'])
+          require(len(tables)==1 and len(tables[0])<=5*1024 and hashlib.sha256(tables[0]).hexdigest()==
+                  'c7d14cc0e66438613abeb8b7896557995da47809d8149de7601c9474040f782e', 'Review the paired volume evidence')
+          volumes = json.loads(tables[0])
+          for n,period in enumerate(('november','december')):
+              require(volumes.keys()=={k[4:] for k in records[period] if k.startswith('mt5-')}, 'Volume IDs')
+              for key,lots in volumes.items():
+                  require(type(lots)==list and len(lots)==2 and type(lots[n])==int and 0<=lots[n]<=100000000
+                          and bool(lots[n])==bool(records[period]['mt5-'+key]['trades']), 'Monthly closed lots')
+          require(league_bytes-len(tables[0]) <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '83cfb04158e17cbbcd494101dbc5c6b227f46c9b22d37d7df1e5f8086ea3d85c','Review the monthly ranking data and client')
+                  '9941552ca8a085558b14e4c2fc9dd8ea9c2e1f725a470479bfa84a179d039dba','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')
