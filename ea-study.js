@@ -26,215 +26,214 @@
     verified.add(records);return records;
   }
   const verified=new WeakSet(), published=new WeakSet(), pins=new WeakMap();
-  async function benchmark(listings){
-    const res=await fetch('/benchmarks.json',{credentials:'omit'});
-    if(!res.ok)throw Error('Missing benchmark');
-    const bytes=await res.arrayBuffer();
-    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-    if(hash!=='f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3')throw Error('Benchmark changed');
-    const rows=JSON.parse(new TextDecoder().decode(bytes));
-    for(const r of rows)r.name=r.source?listings[r.source-1][0]:'MT5 test '+r.id;
-    function freeze(o){
-      if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o)}
-    }
-    freeze(rows);
-    await Promise.all(rows.filter(r=>r.grid).map(async r=>{
-      const bytes=new TextEncoder().encode(JSON.stringify([r.source,r.grid]));
-      const sha=await crypto.subtle.digest('SHA-256',bytes);
-      pins.set(r,btoa(String.fromCharCode(...new Uint8Array(sha))).slice(0,20));
-    }));
-    verified.add(rows);published.add(rows);return rows;
-  }
-  // Only benchmark() attaches a revision. A local file cannot make a public cell link.
-  function url(bot,coords){
-    const path='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
-    const pin=pins.get(bot);
-    if(!pin||!coords)return path;
-    if(!Array.isArray(coords)||coords.length!==Object.keys(bot.grid.axes).length||
-       coords.some(i=>!Number.isInteger(i)||i<0||i>2))throw Error('Invalid public selection');
-    const index=coords.reduce((n,i)=>n*3+i,0);
-    return path+'#set='+[bot.id,index,coords.length===1?1:4,1,0,pin].join('.');
-  }
-  function comparisonLink(bot,state){
-    const pin=pins.get(bot);
-    if(!pin||state?.pin!==pin||state.id!==bot.id)return null;
-    const {selected,base,period,metric}=state, size=bot.grid.rows.length;
-    const index=(n,max)=>Number.isInteger(n)&&n>=0&&n<max;
-    if(!index(selected,size)||!index(base,size)||!index(period,2)||!index(metric,3))return null;
-    return url(bot)+'#set='+[bot.id,selected,base,period,metric,pin].join('.');
-  }
-  function terms(bot){
-    if(!bot?.costs)return '';
-    const [commission,swap]=bot.costs;
-    const august=bot.augustCosts?' August 3–31 · Net includes commission '+usd(bot.augustCosts[0]/100)+' and swap '+usd(bot.augustCosts[1]/100)+'.'+
-      (bot.augustRejected?' At least one order was rejected in August.':''):'';
-    return 'March 2–31 · Net includes commission '+usd(commission/100)+' and swap '+usd(swap/100)+'. Other execution costs may differ.'+
-      (bot.orderRejected?' At least one order was rejected.':'')+
-      (bot.closeUnchecked?' The advisor does not confirm that its close order succeeded.':'')+august;
-  }
-  let active;
-  const picked=new WeakMap();
-  function show(records,{id,listing,changed,month,onPublicPick,onPublicClose,restoreGrid,saveGrid}){
-    if(!verified.has(records))throw Error('Open the original benchmark file');
-    const builtIn=published.has(records);
-    const exact=id?records.filter(b=>b.id===id):records.filter(b=>listing&&b.source===listing);
-    if(exact.length>1)throw Error('Multiple identities');
-    active?.();
-    const dialog=el(document.body,'dialog','','eaStudy');
-    dialog.setAttribute('aria-labelledby','esTitle');
-    const previous=document.activeElement;
-    const toolbar=el(dialog,'div','','esToolbar');
-    const title=el(toolbar,'h2',builtIn?'MT5 backtest':'MT5 · Local benchmark');
-    title.id='esTitle';
-    const close=el(toolbar,'button','Close');
-    close.type='button';
-    const content=el(dialog,'div','','esBody');
-    const notice=el(content,'div','','esNotice');
-    const controls=el(content,'div','','esControls');
-    const search=el(el(controls,'label',builtIn?'Search tests':'Search this file'),'input');
-    search.type='search';search.placeholder='Name, #listing or build';search.autocomplete='off';
-    const field=el(el(controls,'label','Recorded build'),'select');
-    const item=el(content,'div','','esItem');
-    let clearChart,clearGrid,clearMonths;
-    let landing=builtIn&&month&&Object.hasOwn(window.GoldMonths?.labels||{},month)?month:null;
-    function reset(){
-      clearChart?.();clearGrid?.();clearMonths?.();clearChart=clearGrid=clearMonths=null;
-      item.replaceChildren();
-    }
-    function destroy(){
-      if(active!==destroy)return;
-      active=null;reset();
-      dialog.close();dialog.remove();
-      window.removeEventListener('pagehide',destroy);
-      previous?.focus({preventScroll:true});
-    }
-    active=destroy;
-    window.addEventListener('pagehide',destroy);
-    function dismiss(){
-      if(active!==destroy)return;
-      destroy();
-      if(builtIn)onPublicClose?.();
-    }
-    dialog.addEventListener('close',dismiss);
-    close.onclick=dismiss;
-    function summary(host,label,row,reason){
-      const section=el(host,'section');
-      el(section,'h4',label);
-      if(!row){
-        el(section,'strong',reason);
-        el(section,'p','No comparable result.');return;
-      }
-      const [net,dd,trades,,status]=row;
-      if(!trades){
-        el(section,'strong','No fills');el(section,'p','Profitability and risk are unknown.');return;
-      }
-      el(section,'strong',usd(net),net<0?'esNegative':'esPositive');
-      el(section,'p',(net/100).toFixed(4)+'% return · '+dd+'% equity DD · '+trades+' trades');
-      if(status==='stop_out')el(section,'b','Stop-out reported','esNegative');
-    }
-    function select(){
-      reset();
-      const bot=records.find(b=>b.id===field.value);
-      if(!bot){
-        notice.classList.add('esCaution');
-        notice.textContent=field.disabled?'No build matches your search. Clear the query to see all builds.':
-          search.value||!listing?'Choose a recorded build from this file.':
-          'No verified link between this listing and a build in the selected file. Browse the separate archive above.';
-        return;
-      }
-      if(builtIn)onPublicPick?.(bot.id);
-      const linked=listing&&bot.source===listing;
-      notice.textContent=builtIn?
-        (bot.source?'Listing #'+bot.source+' · tested source revision. Check the current version before comparing.':
-          'Anonymous build · no verified listing match. This reference identifies one tested file.') : linked?'Matched listing #'+listing+' by archived source URL. The current release may differ.':
-        (listing?'Separate archive · This result does not belong to the listing behind this window.':
-          'Private file · closing this window returns to Rankings.');
-      notice.classList.toggle('esCaution',!!listing&&!linked);
-      el(item,'h3',bot.name);
-      const pageLink=builtIn&&el(item,'a','Open test page →');
-      const entry=landing&&id===bot.id?landing:null;
-      landing=null;
-      if(pageLink)pageLink.href=entry?url(bot)+'#month='+entry:url(bot,picked.get(bot));
-      el(item,'p','Build '+bot.id+' · '+(bot.preset?bot.preset+' inputs':'Inventory only')+' · '+bot.status+' in March 2026');
-      const months=el(item,'div','','esMonths');
-      summary(months,'March 2026 · initial test',bot.march,bot.status);
-      summary(months,'August 2026 · different feed',bot.august,'No follow-up');
-      el(item,'p','Historical MT5 tick tests on XAUUSD.XB · M5 · separate $10,000 starts. August covered profitable March builds only. Fees and sizing vary. No live performance is established.');
-      if(builtIn)clearMonths=window.GoldMonths?.mount(months,bot.id,bot.name,null,entry);
-      if(builtIn&&bot.costs)el(item,'p',terms(bot),bot.orderRejected||bot.augustRejected?'esCaution':'');
-      if(bot.march?.[2]&&bot.march[3]){
-        const chart=el(item,'div','','esChart');
-        clearChart=EABalance.mount(chart,{name:bot.name,month:'2026-03',initialCents:1000000,balances:bot.march[3]});
-      }
-      if(builtIn&&bot.august?.[2]&&bot.august[3]){
-        const toggle=el(item,'details');
-        el(toggle,'summary','August balance replay');
-        const follow=el(toggle,'div','','esChart');
-        const first=clearChart;
-        const second=EABalance.mount(follow,{name:bot.name,month:'2026-08',initialCents:1000000,balances:bot.august[3]});
-        clearChart=()=>{first?.();second()};
-      }
-      const grid=el(item,'div','','esGrid');
-      const remember=coords=>{
-        picked.set(bot,coords.slice());
-        if(id===bot.id)changed?.(coords);
-      };
-      // A test link carries only an explicitly chosen public cell, never imported data.
-      const pin=pageLink&&pins.get(bot);
-      const previousGrid=pin&&restoreGrid?.();
-      const size=bot.grid?.rows.length;
-      const comparison=comparisonLink(bot,previousGrid)?previousGrid:null;
-      if(comparison){
-        const n=comparison.selected;
-        picked.set(bot,size===9?[Math.floor(n/3),n%3]:[n]);
-      }
-      let initial=!comparison;
-      clearGrid=EAGrid.mount(grid,bot,{coords:picked.get(bot),comparison,onChange:remember,
-        onComparison:pin?({selected,base,period,metric})=>{
-          if(initial){
-            initial=false;
-            if(selected===base&&period===1&&metric===0)return;
-          }
-          const state={id:bot.id,pin,selected,base,period,metric};
-          saveGrid?.(state);
-          pageLink.setAttribute('href',comparisonLink(bot,state));
-        }:null});
-      if(bot.grid){
-        const save=el(item,'button','Save this recorded test · JSON','esSave');
-        save.type='button';
-        save.onclick=()=>{
-          const axes=Object.entries(bot.grid.axes);
-          const coords=picked.get(bot)||axes.map(()=>1);
-          const row=bot.grid.rows.find(([point])=>point.every((x,i)=>x===coords[i]));
-          if(!row)return;
-          const inputs=Object.fromEntries(axes.map(([k,v],i)=>[k,v[coords[i]]]));
-          const data={study:'MT5 M1 OHLC • historical only',build:bot.id,inputs,
-            fields:['netUSD','equityDDPercent','trades'],training:row[1],later:row[2]};
-          const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-          const link=document.createElement('a');
-          link.download='GoldBots-'+bot.id+'.json';link.href=url;link.click();
-          setTimeout(()=>URL.revokeObjectURL(url),2000);
-        };
-        el(item,'p','Saves the selected OHLC test and its two results. This JSON is a research record. It cannot run an EA or set up a live account.');
-      }
-    }
-    function filter(first){
-      const q=search.value.trim().toLowerCase();
-      const rows=records.filter(b=>/^#\d+$/.test(q)?b.source===Number(q.slice(1)):
-        (b.name+' '+b.id).toLowerCase().includes(q));
-      field.replaceChildren(new Option(rows.length?'Choose a build · '+rows.length:'No matches',''));
-      for(const b of rows)field.add(new Option(b.name+' · '+b.id+(builtIn?'':' · '+b.status),b.id));
-      field.value=first?(exact[0]?.id||''):(rows.length===1?rows[0].id:'');
-      field.disabled=!rows.length;
-      select();
-    }
-    search.oninput=()=>filter(false);
-    field.onchange=select;
-    dialog.showModal();
-    try{filter(true)}catch(err){destroy();throw err}
-    return destroy;
-  }
-  window.EAStudy=Object.freeze({read,benchmark,show,terms,url,comparisonLink,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
-})();
-;
-window.GoldMonths=(()=>{const B="874056bc3b7040f406ff4c0beb5d9a262fdd151fd7eee6b0ecca001c81f0c6e5",d=Object.freeze({november:"November",december:"Dec 1–24"});let w;function O(e){return e&&typeof e=="object"&&(Object.values(e).forEach(O),Object.freeze(e)),e}async function x(){const e=await fetch("/recent.json",{credentials:"omit"});if(!e.ok)throw Error("Missing monthly evidence");const r=await e.arrayBuffer(),o=await crypto.subtle.digest("SHA-256",r);if(Array.from(new Uint8Array(o),c=>c.toString(16).padStart(2,"0")).join("")!==B)throw Error("Monthly evidence changed");return O(JSON.parse(new TextDecoder().decode(r)))}function A(){return w??=x().catch(e=>{throw w=null,e})}const S=e=>e.toLocaleString("en-US",{style:"currency",currency:"USD"});function t(e,r,o="",c=""){const f=document.createElement(r);return f.textContent=o,c&&(f.className=c),e.append(f),f}function k(e,r,o,c=null,f=null){const h=[];let m=!1;const s=document.createElement("section");s.className="lateResults";function g(l){if(m)return;if(!l.november["mt5-"+r]){s.remove();return}s.replaceChildren(),t(s,"h3","November and December 2026"),["B004","B028","B087","B151","B195","B213"].includes(r)&&t(s,"p","Locked inputs from the March test. Changing the separate settings grid does not change these results.");const p=t(s,"div","","lateRail");for(const a of Object.keys(d)){const n=l[a]["mt5-"+r],y=t(p,"div","","lateTile");y.dataset.month=a;const i=d[a],u=(a==="november"?"Nov ":"Dec ")+n.curve.length;t(y,"b",i);const j=(n.net>0?"+":"")+S(n.net);t(y,"strong",n.trades?j:"No trades",n.stop||n.net<0?"lateBad":n.net>0?"lateGood":""),n.trades?(t(y,"span",(n.net>0?"+":"")+Number((n.net/100).toFixed(4))+"% return"),t(y,"span",n.dd.toFixed(2)+"% equity DD"),t(y,"span",n.trades.toLocaleString("en-US")+(n.trades===1?" trade":" trades"))):t(y,"span","Unranked"),n.stop&&t(y,"b","Stop-out · "+u,"lateBad"),n.rejected&&t(y,"span","Order rejected","lateBad");const q=t(y,"a","Ranking ↗");q.href="/tier-list/#mode="+a+"&q="+r,q.setAttribute("aria-label",i+" ranking for "+r)}if(t(s,"p","Each test starts at $10,000. Three-decimal UTC ticks. December ends on the 24th at 18:44 UTC."),!c)for(const a of Object.keys(d)){const n=l[a]["mt5-"+r];if(!n.trades)continue;const y=t(s,"details");t(y,"summary",d[a]+" · Replay balance"),t(y,"p","Net includes commission "+S(n.commission)+" and swap "+S(n.swap)+". Other costs unknown.");const i=t(y,"div");let u;y.ontoggle=()=>{if(!m){if(!y.open){u?.(),u=null;return}u||(u=EABalance.mount(i,{name:o,month:a==="november"?"2026-11":"2026-12",initialCents:1e6,closedDays:!0,balances:[1e6,...n.curve.map(j=>Math.round(j*100))]}))}},h.push(()=>{y.ontoggle=null,u?.()})}if(e.after(s),!c){const a=e.closest(".bmPage"),n=()=>{const y=a?/^#month=(november|december)$/.exec(location.hash)?.[1]:f;for(const i of p.children){const u=i.dataset.month===y;i.toggleAttribute("data-period-entry",u),u&&(i.tabIndex=-1,i.setAttribute("role","group"),i.setAttribute("aria-label",o+" · "+d[y]+" 2026"),i.focus({preventScroll:!0}),i.scrollIntoView({block:"center",behavior:"instant"}))}};a&&(window.addEventListener("hashchange",n),h.push(()=>window.removeEventListener("hashchange",n))),(f||a&&location.hash.startsWith("#month="))&&n()}}function v(){A().then(g,()=>{if(m)return;s.replaceChildren(),t(s,"p","Recent coverage could not be verified.");const l=t(s,"button","Retry monthly results");l.type="button",l.onclick=()=>{l.disabled=!0,v()},e.after(s)})}return c?g(c):v(),()=>{m=!0,h.forEach(l=>l()),s.remove()}}function E(e){const r=document.querySelector?.("#profile .gbBench"),o=r?.querySelector(".bcMore a")?.getAttribute("href")?.match(/^\/tier-list\/#test=(B\d{3})$/);if(!o||!Object.hasOwn(e,o[1]))return;const[c,...f]=e[o[1]];if(!location.pathname.endsWith("-"+c+"/"))return;const h={};for(const[m,s]of Object.keys(d).entries()){const[g,v,l,p,a]=f[m];h[s]={["mt5-"+o[1]]:{trades:g,net:v,dd:l,stop:p>0,curve:{length:p},rejected:a}}}k(r.querySelector(".bcPeriods"),o[1],r.querySelector("h2").textContent,h)}const b=document.querySelector?.("main.bmPage[data-benchmark]");b?.querySelector(".bmTick")&&"yyyynyynnynnynyynnnyynyyyyyyyyynynynnynnyyyynnynnynnnnnnyynyyyyyyynnnynnyyynyynynynnyyyyynnyynnyynnnyyyyyynnnyynnnnnyyyyynyyyyynyyynnnnnynynynnyynnynnyyynnyynyynnynnyyynnyynyyynyynynynyyyyyyynnnyyyyynynynynynnynyynyyynnnnnynynyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"[Number(b.dataset.benchmark.slice(1))-1]==="y"&&k(b.querySelector(".bmTick"),b.dataset.benchmark,b.querySelector("h1").textContent);const N={ee84e7f39ee9ac77a793:[0,0,0,0,0,0,0,0,0,16776192,16777215,131071],"0666f99a4a3e6fc9e166":[4096,262400,4096,1052672,449,9437224,2097160,1115144,671776,16776193,16777215,131071],"5e8a0ffd12679788f7ec":[9966159,5186877,4866,1069056,449,9437224,2097224,3212296,1720612,16776449,16777215,131071],"2d82185c29062afadb53":[9966159,5186877,62210,10080930,15754225,9766781,10803657,3474572,1720612,16776449,16777215,131071]};function C(e,r){return typeof e=="string"&&Object.hasOwn(N,e)&&Array.isArray(r)&&r.length===2&&r.every(o=>{if(typeof o!="string"||!/^B[0-9]{3}$/.test(o))return!1;const c=Number(o.slice(1))-1;return c>=0&&c<281&&!!(N[e][Math.floor(c/24)]&1<<c%24)})}const D=()=>w?.catch(()=>null);return Object.freeze({labels:d,revision:B.slice(0,20),load:A,mount:k,profile:E,supports:C,whenReady:D})})();
+async function benchmark(listings){
+const res=await fetch('/benchmarks.json',{credentials:'omit'});
+if(!res.ok)throw Error('Missing benchmark');
+const bytes=await res.arrayBuffer();
+const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+if(hash!=='f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3')throw Error('Benchmark changed');
+const rows=JSON.parse(new TextDecoder().decode(bytes));
+for(const r of rows)r.name=r.source?listings[r.source-1][0]:'MT5 test '+r.id;
+function freeze(o){
+if(o&&typeof o==='object'){Object.values(o).forEach(freeze);Object.freeze(o)}
+}
+freeze(rows);
+await Promise.all(rows.filter(r=>r.grid).map(async r=>{
+const bytes=new TextEncoder().encode(JSON.stringify([r.source,r.grid]));
+const sha=await crypto.subtle.digest('SHA-256',bytes);
+pins.set(r,btoa(String.fromCharCode(...new Uint8Array(sha))).slice(0,20));
+}));
+verified.add(rows);published.add(rows);return rows;
+}
+// Only benchmark() attaches a revision. A local file cannot make a public cell link.
+function url(bot,coords){
+const path='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
+const pin=pins.get(bot);
+if(!pin||!coords)return path;
+if(!Array.isArray(coords)||coords.length!==Object.keys(bot.grid.axes).length||
+coords.some(i=>!Number.isInteger(i)||i<0||i>2))throw Error('Invalid public selection');
+const index=coords.reduce((n,i)=>n*3+i,0);
+return path+'#set='+[bot.id,index,coords.length===1?1:4,1,0,pin].join('.');
+}
+function comparisonLink(bot,state){
+const pin=pins.get(bot);
+if(!pin||state?.pin!==pin||state.id!==bot.id)return null;
+const {selected,base,period,metric}=state, size=bot.grid.rows.length;
+const index=(n,max)=>Number.isInteger(n)&&n>=0&&n<max;
+if(!index(selected,size)||!index(base,size)||!index(period,2)||!index(metric,3))return null;
+return url(bot)+'#set='+[bot.id,selected,base,period,metric,pin].join('.');
+}
+function terms(bot){
+if(!bot?.costs)return '';
+const [commission,swap]=bot.costs;
+const august=bot.augustCosts?' August 3–31 · Net includes commission '+usd(bot.augustCosts[0]/100)+' and swap '+usd(bot.augustCosts[1]/100)+'.'+
+(bot.augustRejected?' At least one order was rejected in August.':''):'';
+return 'March 2–31 · Net includes commission '+usd(commission/100)+' and swap '+usd(swap/100)+'. Other execution costs may differ.'+
+(bot.orderRejected?' At least one order was rejected.':'')+
+(bot.closeUnchecked?' The advisor does not confirm that its close order succeeded.':'')+august;
+}
+let active;
+const picked=new WeakMap();
+function show(records,{id,listing,changed,month,onPublicPick,onPublicClose,restoreGrid,saveGrid}){
+if(!verified.has(records))throw Error('Open the original benchmark file');
+const builtIn=published.has(records);
+const exact=id?records.filter(b=>b.id===id):records.filter(b=>listing&&b.source===listing);
+if(exact.length>1)throw Error('Multiple identities');
+active?.();
+const dialog=el(document.body,'dialog','','eaStudy');
+dialog.setAttribute('aria-labelledby','esTitle');
+const previous=document.activeElement;
+const toolbar=el(dialog,'div','','esToolbar');
+const title=el(toolbar,'h2',builtIn?'MT5 backtest':'MT5 · Local benchmark');
+title.id='esTitle';
+const close=el(toolbar,'button','Close');
+close.type='button';
+const content=el(dialog,'div','','esBody');
+const notice=el(content,'div','','esNotice');
+const controls=el(content,'div','','esControls');
+const search=el(el(controls,'label',builtIn?'Search tests':'Search this file'),'input');
+search.type='search';search.placeholder='Name, #listing or build';search.autocomplete='off';
+const field=el(el(controls,'label','Recorded build'),'select');
+const item=el(content,'div','','esItem');
+let clearChart,clearGrid,clearMonths;
+let landing=builtIn&&month&&Object.hasOwn(window.GoldMonths?.labels||{},month)?month:null;
+function reset(){
+clearChart?.();clearGrid?.();clearMonths?.();clearChart=clearGrid=clearMonths=null;
+item.replaceChildren();
+}
+function destroy(){
+if(active!==destroy)return;
+active=null;reset();
+dialog.close();dialog.remove();
+window.removeEventListener('pagehide',destroy);
+previous?.focus({preventScroll:true});
+}
+active=destroy;
+window.addEventListener('pagehide',destroy);
+function dismiss(){
+if(active!==destroy)return;
+destroy();
+if(builtIn)onPublicClose?.();
+}
+dialog.addEventListener('close',dismiss);
+close.onclick=dismiss;
+function summary(host,label,row,reason){
+const section=el(host,'section');
+el(section,'h4',label);
+if(!row){
+el(section,'strong',reason);
+el(section,'p','No comparable result.');return;
+}
+const [net,dd,trades,,status]=row;
+if(!trades){
+el(section,'strong','No fills');el(section,'p','Profitability and risk are unknown.');return;
+}
+el(section,'strong',usd(net),net<0?'esNegative':'esPositive');
+el(section,'p',(net/100).toFixed(4)+'% return · '+dd+'% equity DD · '+trades+' trades');
+if(status==='stop_out')el(section,'b','Stop-out reported','esNegative');
+}
+function select(){
+reset();
+const bot=records.find(b=>b.id===field.value);
+if(!bot){
+notice.classList.add('esCaution');
+notice.textContent=field.disabled?'No build matches your search. Clear the query to see all builds.':
+search.value||!listing?'Choose a recorded build from this file.':
+'No verified link between this listing and a build in the selected file. Browse the separate archive above.';
+return;
+}
+if(builtIn)onPublicPick?.(bot.id);
+const linked=listing&&bot.source===listing;
+notice.textContent=builtIn?
+(bot.source?'Listing #'+bot.source+' · tested source revision. Check the current version before comparing.':
+'Anonymous build · no verified listing match. This reference identifies one tested file.') : linked?'Matched listing #'+listing+' by archived source URL. The current release may differ.':
+(listing?'Separate archive · This result does not belong to the listing behind this window.':
+'Private file · closing this window returns to Rankings.');
+notice.classList.toggle('esCaution',!!listing&&!linked);
+el(item,'h3',bot.name);
+const pageLink=builtIn&&el(item,'a','Open test page →');
+const entry=landing&&id===bot.id?landing:null;
+landing=null;
+if(pageLink)pageLink.href=entry?url(bot)+'#month='+entry:url(bot,picked.get(bot));
+el(item,'p','Build '+bot.id+' · '+(bot.preset?bot.preset+' inputs':'Inventory only')+' · '+bot.status+' in March 2026');
+const months=el(item,'div','','esMonths');
+summary(months,'March 2026 · initial test',bot.march,bot.status);
+summary(months,'August 2026 · different feed',bot.august,'No follow-up');
+el(item,'p','Historical MT5 tick tests on XAUUSD.XB · M5 · separate $10,000 starts. August covered profitable March builds only. Fees and sizing vary. No live performance is established.');
+if(builtIn)clearMonths=window.GoldMonths?.mount(months,bot.id,bot.name,null,entry);
+if(builtIn&&bot.costs)el(item,'p',terms(bot),bot.orderRejected||bot.augustRejected?'esCaution':'');
+if(bot.march?.[2]&&bot.march[3]){
+const chart=el(item,'div','','esChart');
+clearChart=EABalance.mount(chart,{name:bot.name,month:'2026-03',initialCents:1000000,balances:bot.march[3]});
+}
+if(builtIn&&bot.august?.[2]&&bot.august[3]){
+const toggle=el(item,'details');
+el(toggle,'summary','August balance replay');
+const follow=el(toggle,'div','','esChart');
+const first=clearChart;
+const second=EABalance.mount(follow,{name:bot.name,month:'2026-08',initialCents:1000000,balances:bot.august[3]});
+clearChart=()=>{first?.();second()};
+}
+const grid=el(item,'div','','esGrid');
+const remember=coords=>{
+picked.set(bot,coords.slice());
+if(id===bot.id)changed?.(coords);
+};
+// A test link carries only an explicitly chosen public cell, never imported data.
+const pin=pageLink&&pins.get(bot);
+const previousGrid=pin&&restoreGrid?.();
+const size=bot.grid?.rows.length;
+const comparison=comparisonLink(bot,previousGrid)?previousGrid:null;
+if(comparison){
+const n=comparison.selected;
+picked.set(bot,size===9?[Math.floor(n/3),n%3]:[n]);
+}
+let initial=!comparison;
+clearGrid=EAGrid.mount(grid,bot,{coords:picked.get(bot),comparison,onChange:remember,
+onComparison:pin?({selected,base,period,metric})=>{
+if(initial){
+initial=false;
+if(selected===base&&period===1&&metric===0)return;
+}
+const state={id:bot.id,pin,selected,base,period,metric};
+saveGrid?.(state);
+pageLink.setAttribute('href',comparisonLink(bot,state));
+}:null});
+if(bot.grid){
+const save=el(item,'button','Save this recorded test · JSON','esSave');
+save.type='button';
+save.onclick=()=>{
+const axes=Object.entries(bot.grid.axes);
+const coords=picked.get(bot)||axes.map(()=>1);
+const row=bot.grid.rows.find(([point])=>point.every((x,i)=>x===coords[i]));
+if(!row)return;
+const inputs=Object.fromEntries(axes.map(([k,v],i)=>[k,v[coords[i]]]));
+const data={study:'MT5 M1 OHLC • historical only',build:bot.id,inputs,
+fields:['netUSD','equityDDPercent','trades'],training:row[1],later:row[2]};
+const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+const link=document.createElement('a');
+link.download='GoldBots-'+bot.id+'.json';link.href=url;link.click();
+setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+el(item,'p','Saves the selected OHLC test and its two results. This JSON is a research record. It cannot run an EA or set up a live account.');
+}
+}
+function filter(first){
+const q=search.value.trim().toLowerCase();
+const rows=records.filter(b=>/^#\d+$/.test(q)?b.source===Number(q.slice(1)):
+(b.name+' '+b.id).toLowerCase().includes(q));
+field.replaceChildren(new Option(rows.length?'Choose a build · '+rows.length:'No matches',''));
+for(const b of rows)field.add(new Option(b.name+' · '+b.id+(builtIn?'':' · '+b.status),b.id));
+field.value=first?(exact[0]?.id||''):(rows.length===1?rows[0].id:'');
+field.disabled=!rows.length;
+select();
+}
+search.oninput=()=>filter(false);
+field.onchange=select;
+dialog.showModal();
+try{filter(true)}catch(err){destroy();throw err}
+return destroy;
+}
+window.EAStudy=Object.freeze({read,benchmark,show,terms,url,comparisonLink,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
+})();;
+window.GoldMonths=(()=>{const D="0dffdb30c79be193994ef7f2ef2c5259ada172b01067f822a1f773d9fb018937",m=Object.freeze({november:"November",december:"Dec 1–24"});let E;function L(e){return e&&typeof e=="object"&&(Object.values(e).forEach(L),Object.freeze(e)),e}async function z(){const e=await fetch("/recent.json",{credentials:"omit"});if(!e.ok)throw Error("Missing monthly evidence");const r=await e.arrayBuffer(),s=await crypto.subtle.digest("SHA-256",r);if(Array.from(new Uint8Array(s),a=>a.toString(16).padStart(2,"0")).join("")!==D)throw Error("Monthly evidence changed");return L(JSON.parse(new TextDecoder().decode(r)))}function M(){return E??=z().catch(e=>{throw E=null,e})}const x=e=>e.toLocaleString("en-US",{style:"currency",currency:"USD"});function o(e,r,s="",a=""){const h=document.createElement(r);return h.textContent=s,a&&(h.className=a),e.append(h),h}function C(e,r,s,a=null,h=null){const b=[];let g=!1;const c=document.createElement("section"),u=!a&&e.closest(".bmPage");let w;function j(){if(!u||!location.hash.startsWith("#month="))return;w?.abort();const i=w=new AbortController,O=()=>i.abort();for(const v of["pointerdown","touchstart","keydown","wheel","pagehide"])window.addEventListener(v,O,{passive:!0,signal:i.signal})}j(),b.push(()=>w?.abort()),c.className="lateResults";function B(i){if(g)return;if(!i.november["mt5-"+r]){c.remove();return}c.replaceChildren(),o(c,"h3","November and December 2026"),["B004","B028","B087","B151","B195","B213"].includes(r)&&o(c,"p","Locked inputs from the March test. Changing the separate settings grid does not change these results.");const O=o(c,"div","","lateRail");for(const y of Object.keys(m)){const t=i[y]["mt5-"+r],n=o(O,"div","","lateTile");n.dataset.month=y;const p=m[y],S=(y==="november"?"Nov ":"Dec ")+t.curve.length;o(n,"b",p);const l=(t.net>0?"+":"")+x(t.net);o(n,"strong",t.trades?l:"No trades",t.stop||t.net<0?"lateBad":t.net>0?"lateGood":""),t.trades?(o(n,"span",(t.net>0?"+":"")+Number((t.net/100).toFixed(4))+"% return"),o(n,"span",t.dd.toFixed(2)+"% equity DD"),o(n,"span",t.trades.toLocaleString("en-US")+(t.trades===1?" trade":" trades"))):o(n,"span","Unranked"),t.stop&&o(n,"b","Stop-out · "+S,"lateBad"),t.rejected&&o(n,"span","Order rejected","lateBad");const f=o(n,"a","Ranking ↗");f.href="/tier-list/#mode="+y+"&q="+r,f.setAttribute("aria-label",p+" ranking for "+r)}o(c,"p","Each test starts at $10,000. Three-decimal UTC ticks. December ends on the 24th at 18:44 UTC.");const v={},T=()=>/^#month=(november|december)(&replay=1)?$/.exec(location.hash),U=y=>{for(const t of O.children)t.toggleAttribute("data-period-entry",t.dataset.month===y)};if(!a)for(const y of Object.keys(m)){const t=i[y]["mt5-"+r];if(!t.trades)continue;const n=v[y]=o(c,"details"),p="#month="+y+"&replay=1";o(n,"summary",m[y]+" · Replay balance"),o(n,"p","Net includes commission "+x(t.commission)+" and swap "+x(t.swap)+". Other costs unknown."),u&&(o(n,"a","Link to "+m[y]+" replay").href=p);const S=o(n,"div");let l;n.ontoggle=()=>{if(!g){if(u&&(!location.hash||T())){const f=n.open;if(f||location.hash===p){const d=f?y:Object.keys(v).find(A=>v[A].open),N=d?"#month="+d+"&replay=1":"#month="+y;location.hash!==N&&history.replaceState(history.state,"",N),U(d||y)}}if(!n.open){l?.(),l=null;return}l||(l=EABalance.mount(S,{name:s,month:y==="november"?"2026-11":"2026-12",initialCents:1e6,closedDays:!0,balances:[1e6,...t.curve.map(f=>Math.round(f*100))]}))}},b.push(()=>{n.ontoggle=null,l?.()})}if(e.after(c),!a){const y=t=>{t&&j();const n=w,p=location.hash,S=u&&T(),l=u?S?.[1]:h,f=S?.[2]&&v[l];U(l);for(const d of O.children){if(!(d.dataset.month===l))continue;f&&(f.open=!0),d.tabIndex=-1,d.setAttribute("role","group"),d.setAttribute("aria-label",s+" · "+m[l]+" 2026");const A=f?f.querySelector("summary"):d;if(n?.signal.aborted)return;A.focus({preventScroll:!0});const P=()=>A.scrollIntoView({block:"center",behavior:"instant"});if(P(),n){const G=document.readyState==="complete"||new Promise(H=>window.addEventListener("pageshow",H,{once:!0}));Promise.all([G,document.fonts?.ready]).then(()=>requestAnimationFrame(()=>{n.signal.aborted||location.hash!==p||!A.isConnected||(P(),n.abort())}))}}};u&&(window.addEventListener("hashchange",y),b.push(()=>window.removeEventListener("hashchange",y))),(h||u&&location.hash.startsWith("#month="))&&y()}}function q(){M().then(B,()=>{if(g)return;c.replaceChildren(),o(c,"p","Recent coverage could not be verified.");const i=o(c,"button","Retry monthly results");i.type="button",i.onclick=()=>{i.disabled=!0,j(),q()},e.after(c)})}return a?B(a):q(),()=>{g=!0,b.forEach(i=>i()),c.remove()}}function $(e){const r=document.querySelector?.("#profile .gbBench"),s=r?.querySelector(".bcMore a")?.getAttribute("href")?.match(/^\/tier-list\/#test=(B\d{3})$/);if(!s||!Object.hasOwn(e,s[1]))return;const[a,...h]=e[s[1]];if(!location.pathname.endsWith("-"+a+"/"))return;const b={};for(const[g,c]of Object.keys(m).entries()){const[u,w,j,B,q]=h[g];b[c]={["mt5-"+s[1]]:{trades:u,net:w,dd:j,stop:B>0,curve:{length:B},rejected:q}}}C(r.querySelector(".bcPeriods"),s[1],r.querySelector("h2").textContent,b)}const k=document.querySelector?.("main.bmPage[data-benchmark]");k?.querySelector(".bmTick")&&"yyyynyynnynnyyyynnnyynyyyyyyyyynynyynyynyyyyyyynyyyyyynnyyyyyyyyyynnnynyyyynyynyyyynyyyyynnyynnyynnnyyyyyynynyynnnnnyyyyynyyyyynyyynynnyynyyyyyyynnynnyyynnyyyyynnynnyyynyyynyyynyynynyyyyyyyyynnnyyyyyyynyyyyynyyyyynyyynnynnyyynyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"[Number(k.dataset.benchmark.slice(1))-1]==="y"&&C(k.querySelector(".bmTick"),k.dataset.benchmark,k.querySelector("h1").textContent);const R={"1e90b9b3357cd9a93770":[0,0,0,0,0,0,0,0,0,15043584,74,0],cddf6024823763228a3d:[0,0,0,0,0,0,0,0,0,16776192,1023,0],ee84e7f39ee9ac77a793:[0,0,0,0,0,0,0,0,0,16776192,16777215,131071],"0666f99a4a3e6fc9e166":[4096,262400,4096,1052672,449,9437224,2097160,1115144,671776,16776193,16777215,131071],"5e8a0ffd12679788f7ec":[9966159,5186877,4866,1069056,449,9437224,2097224,3212296,1720612,16776449,16777215,131071],"2d82185c29062afadb53":[9966159,5186877,62210,10080930,15754225,9766781,10803657,3474572,1720612,16776449,16777215,131071],"874056bc3b7040f406ff":[14209647,5186943,2358018,10089143,15754225,9766781,14997961,8345324,14308732,16776513,16777215,131071]};function F(e,r){return typeof e=="string"&&Object.hasOwn(R,e)&&Array.isArray(r)&&r.length===2&&r.every(s=>{if(typeof s!="string"||!/^B[0-9]{3}$/.test(s))return!1;const a=Number(s.slice(1))-1;return a>=0&&a<281&&!!(R[e][Math.floor(a/24)]&1<<a%24)})}const W=()=>E?.catch(()=>null);return Object.freeze({labels:m,revision:D.slice(0,20),load:M,mount:C,profile:$,supports:F,whenReady:W})})();

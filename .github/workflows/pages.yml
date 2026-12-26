@@ -166,7 +166,7 @@ jobs:
                   'f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3',
                   'Review the anonymous numerical projection')
           require(hashlib.sha256(assets['recent.json']).hexdigest() ==
-                  '874056bc3b7040f406ff4c0beb5d9a262fdd151fd7eee6b0ecca001c81f0c6e5', 'Review the paired month evidence')
+                  '0dffdb30c79be193994ef7f2ef2c5259ada172b01067f822a1f773d9fb018937', 'Review the paired month evidence')
           records = json.loads(assets['recent.json'])
           def month_tile(t):
               return [t['trades'],t['net'],t['dd'],len(t['curve']) if t['stop'] else 0,int(t['rejected'])]
@@ -205,7 +205,7 @@ jobs:
           # Check the embedded volume table independently and charge it to the full budget.
           tables = re.findall(rb"JSON\.parse\('(\{\"B[0-9]{3}\":\[[\d,\]\":B\[]+\})'\)", assets['league.js'])
           require(len(tables)==1 and len(tables[0])<=5*1024 and hashlib.sha256(tables[0]).hexdigest()==
-                  'b3939e6bced5704c03db6be79273d7f855c10327e059291a398029333433a76e', 'Review the paired volume evidence')
+                  'fc7b48f68143405720c808b9b63884350e2c6526c4fb07848b8e76703fdb8749', 'Review the paired volume evidence')
           volumes = json.loads(tables[0])
           for n,period in enumerate(('november','december')):
               require(volumes.keys()=={k[4:] for k in records[period] if k.startswith('mt5-')}, 'Volume IDs')
@@ -214,7 +214,7 @@ jobs:
                           and bool(lots[n])==bool(records[period]['mt5-'+key]['trades']), 'Monthly closed lots')
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '76e0e98bb9f9e383de185d0c476a6181d0f3a9b1c5c9b08b4a5079ed84511be7','Review the monthly ranking data and client')
+                  'ec7ad32fe39115eb0df08ecfd2ffd2262332d6b2cfaabfdb8d5c30935383e857','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           # The cross-period report belongs to the existing MT5 study budget.
           study_css = assets['discovery.css'][-1517:]
