@@ -73,6 +73,14 @@
 }
 @media(min-width:551px){#board #tools{display:none}}
 
+#board:has(#boardSample)>:not(:first-child,#boardSample,details){display:none}
+#boardSample{max-width:740px;margin:26px 0}
+#boardSample ol{padding-left:26px}
+#boardSample li::marker{color:#ffcf6b}
+#boardSample a{display:inline-flex;min-height:44px;align-items:center;color:#ffcf6b}
+#boardSample li a{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 0;border-bottom:1px solid #334053;gap:4px 16px}
+#boardSample b{color:#e8eef8}
+
 #board #rankTools>div {display:flex;flex-wrap:wrap;gap:7px}
 #board #pairMode {color:#ffd47a;border-color:#967438}
 #board #pairMode[aria-pressed=true],#board #pairView [aria-pressed=true]{background:#ffcb5b;color:#11161e}
