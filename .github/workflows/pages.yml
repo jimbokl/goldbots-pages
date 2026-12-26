@@ -47,7 +47,7 @@ jobs:
               'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
-              'league.js':73*1024,'league.css':10*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'league.js':75*1024,'league.css':11*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024, 'benchmarks.json': 151 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
@@ -187,15 +187,26 @@ jobs:
           # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
           prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
           require(prefix_bytes == 2070 * len(b'/experts/mt5'), 'Check the in-house preset links')
-          # The isolated league module has its own 83 KiB ceiling.
+          # The rankings and same-period pair picker share an 86 KiB ceiling.
           league_bytes = len(assets['league.js'])+len(assets['league.css'])
-          require(league_bytes <= 83*1024, 'Unexpected ranking payload')
+          require(league_bytes <= 86*1024, 'Unexpected ranking payload')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           study_bytes = sum(len(assets[name]) for name in study_files)
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
                   'd9664dbc7dbba2f98781fbce0bb2577bcc7316c68d68231e355a75e113bbc0d6','Review static test evidence')
-          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json']) <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
+          # Both practice clients include the same opt-in reply controls (+1,663 bytes each).
+          # Count the new picker markup only on its two verified hosts. Keep the prior global ceiling.
+          game = assets['play.js']
+          require(game == assets['play-legacy.js'] and hashlib.sha256(game).hexdigest() ==
+                  'b7dec477e7a3881071fc7656beef0c93d44388fc85c5ce50dff17cba54d05d85','Review practice reply sharing')
+          pair_controls = (b'<button id="lgCompare" class="lgButton" type="button" aria-pressed="false" hidden>Compare two MT5 bots</button>',
+                           b'<div id="lgPicked" role="status" hidden></div>')
+          require(all(assets[name].count(tag)==1 for tag in pair_controls for name in ('index.html','tier-list/index.html')),
+                  'Expected one picker per leaderboard')
+          feature_bytes = 2*(max(0,len(game)-28914)+sum(map(len,pair_controls)))
+          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-feature_bytes <= 9216*1024
+                  and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==

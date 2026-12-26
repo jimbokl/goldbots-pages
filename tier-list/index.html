@@ -37,7 +37,10 @@
     </div>
     <div class="lgRowTools"><div class="lgViews" role="group" aria-label="Test selection">
       <button data-lg-mode="base" aria-pressed="true">Backtests</button><button data-lg-mode="best" aria-pressed="false">Best settings</button><button data-lg-mode="check" aria-pressed="false">Later test</button><button data-lg-mode="august" aria-pressed="false" hidden>August</button>
-    </div></div>
+    </div>
+      <button id="lgCompare" class="lgButton" type="button" aria-pressed="false" hidden>Compare two MT5 bots</button>
+    </div>
+    <div id="lgPicked" role="status" hidden></div>
     <div id="lgMore" hidden>
       <label>Max drawdown %<input type="number" step="any" min="0" inputmode="decimal" id="lgCap" placeholder="Any"></label>
       <label>Min trades<input type="number" min="1" step="1" inputmode="numeric" id="lgMin" placeholder="Any"></label>

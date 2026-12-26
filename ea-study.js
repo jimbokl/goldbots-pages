@@ -269,6 +269,16 @@
     }));
     verified.add(rows);published.add(rows);return rows;
   }
+  // Only benchmark() attaches a revision. A local file cannot make a public cell link.
+  function url(bot,coords){
+    const path='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
+    const pin=pins.get(bot);
+    if(!pin||!coords)return path;
+    if(!Array.isArray(coords)||coords.length!==Object.keys(bot.grid.axes).length||
+       coords.some(i=>!Number.isInteger(i)||i<0||i>2))throw Error('Invalid public selection');
+    const index=coords.reduce((n,i)=>n*3+i,0);
+    return path+'#set='+[bot.id,index,coords.length===1?1:4,1,0,pin].join('.');
+  }
   function terms(bot){
     if(!bot?.costs)return '';
     const [commission,swap]=bot.costs;
@@ -357,7 +367,7 @@
       notice.classList.toggle('esCaution',!!listing&&!linked);
       el(item,'h3',bot.name);
       const pageLink=builtIn&&el(item,'a','Open test page →');
-      if(pageLink)pageLink.href='/experts/mt5/benchmarks/'+bot.id.toLowerCase()+'/';
+      if(pageLink)pageLink.href=url(bot,picked.get(bot));
       el(item,'p','Build '+bot.id+' · '+(bot.preset?bot.preset+' inputs':'Inventory only')+' · '+bot.status+' in this benchmark');
       const months=el(item,'div','','esMonths');
       summary(months,'March 2026 · initial test',bot.march,bot.status);
@@ -438,5 +448,5 @@
     try{filter(true)}catch(err){destroy();throw err}
     return destroy;
   }
-  window.EAStudy=Object.freeze({read,benchmark,show,terms,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
+  window.EAStudy=Object.freeze({read,benchmark,show,terms,url,picked:bot=>picked.get(bot)?.slice(),remember:(bot,coords)=>picked.set(bot,coords.slice()),close:()=>active?.()});
 })();

@@ -148,3 +148,10 @@ body.season:has(#league) main{max-width:1180px;padding-inline:clamp(14px,4vw,36p
 :is(#league,#home) .lgAccess a:first-of-type{background:#ffcf72;color:#17110a}
 :is(#league,#home) .lgAccess button{color:#ffcf72;background:none}
 @media(max-width:620px){.lgAccess>*{width:100%}}
+
+#league #lgPicked{margin:8px 0;padding:10px 12px;border-left:3px solid var(--warm);background:#161f2b;overflow-wrap:anywhere}
+#league #lgPicked button{margin-left:10px}
+#league #lgCompare[aria-pressed=true]{border-color:var(--warm)}
+#league .lgActs .lgMatch{font-size:15px;padding-inline:8px}
+@media(max-width:600px){#league #lgCompare{width:100%}}
+#league .lgCard:first-child .lgMatch[aria-pressed=true]{color:var(--fg);background:#1b2635;border-color:#485b77}
