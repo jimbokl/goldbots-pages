@@ -179,6 +179,18 @@
 #profile .gbBench .lateResults .lateRail{margin-top:0}
 #profile .gbBench .lateResults p{margin-top:8px}
 #profile .gbBench .lateTile strong{font-variant-numeric:tabular-nums}
+
+/* Keep both recent results visible together on common phones. */
+@container(min-width:300px) and (max-width:385px) {
+  #profile .gbBench .lateResults .lateRail {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #profile .gbBench .lateTile {padding:10px 8px;font-size:14px}
+  #profile .gbBench .lateTile a {font-size:14px}
+}
+#profile .gbBench .lateTile a + a {margin-top:0}
+#profile .gbBench .lateTile .comparePeer {color:#81efff}
+#profile .gbBench .lateTile a:focus-visible {outline:2px solid #81efff;outline-offset:2px}
+#eaStarter:not([data-tested]) .eaPrompt h2 {flex-basis:100%}
+#profile #eaStarter #eaArchive:not([aria-expanded=true]) {background:transparent}
 .gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
 .gbPortrait.art0{background-position:0.000% 0.00%}
 .gbPortrait.art1{background-position:33.333% 0.00%}

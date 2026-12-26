@@ -49,8 +49,9 @@
 
   const yearLink = document.createElement('a');
   yearLink.id='yearLink';
-  yearLink.href='/seasons/#ea='+byId('detailFavorite').dataset.favorite;
-  yearLink.textContent='Monthly results →';
+  const tested = byId('eaStarter').hasAttribute('data-tested');
+  yearLink.href = tested ? '/seasons/#ea=' + byId('detailFavorite').dataset.favorite : '/seasons/';
+  yearLink.textContent = tested ? 'Monthly results →' : 'Monthly leaders →';
   document.querySelector('#eaStarter .eaPrompt').append(yearLink);
   const copy = byId('copy');
   const manual = byId('manualCopy');
@@ -101,6 +102,28 @@
   });
   sync();
 })();
+
+// Called synchronously after the two monthly tiles have been matched to this listing.
+// The public summary already contains the named universe. Personal files never enter it.
+window.GoldProfilePair = (profile, id, rows) => {
+  const {revision, labels} = window.GoldMonths;
+  for (const [k, month] of Object.keys(labels).entries()) {
+    const tile = profile.querySelector('.lateTile[data-month="' + month + '"]');
+    if (!tile || !rows[id][k+1][0]) continue;
+    const active = Object.keys(rows).filter(key => rows[key][k+1][0] > 0);
+    const net = key => rows[key][k+1][1];
+    const peer = active.filter(key => key !== id)
+      .sort((a,b) => net(b) - net(a) || a.localeCompare(b))[0];
+    if (!peer) continue;
+    const rank = 1 + active.filter(key => net(key) > net(peer)).length;
+    const link = document.createElement('a');
+    link.href = '/compare/#pair=' + revision + '&kind=' + month + '&ids=' + id + ',' + peer;
+    link.textContent = 'Compare with #' + rank + ' ↗';
+    link.setAttribute('aria-label', link.textContent + ' among named EAs · ' + labels[month] + ' · ' + id + ' and ' + peer);
+    link.className = 'comparePeer';
+    tile.append(link);
+  }
+};
 
 ;(() => {
   'use strict';
@@ -1479,9 +1502,9 @@ return parseDeals;
 const $ = id => document.getElementById(id);
 const root = $('eaLab');
 $('eaStarter').insertAdjacentHTML('beforeend', `
-<p>${$('eaStarter').dataset.tested?'Check another version or account.':'No verified result is attached to this listing.'} Files stay in this tab.</p>
+<p>${$('eaStarter').dataset.tested?'Check another version or account.':'Check your own trades here.'} Files stay in this tab.</p>
 <div class="eaChoices">
-<button id="eaArchive" type="button" aria-expanded="false" aria-controls="eaArchiveBox" aria-label="MT5 benchmark file" aria-describedby="eaFormat">MT5 benchmark file<small id="eaFormat">Private GoldBots JSON</small></button>
+<button id="eaArchive" type="button" aria-expanded="false" aria-controls="eaArchiveBox" aria-label="MT5 benchmark file" aria-describedby="eaFormat">MT5 benchmark file<small id="eaFormat">For GoldBots JSON only</small></button>
 </div>
 <div id="eaArchiveBox" hidden>
 <p>Open GoldBots-reports.json to check for a matching build. Some listings have no match.</p>
