@@ -255,7 +255,7 @@
     if(!res.ok)throw Error('Missing benchmark');
     const bytes=await res.arrayBuffer();
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-    if(hash!=='9abee78e7ce417531b0b965c26ce06fcaba95899202943e083d64f6a9b71f2fb')throw Error('Benchmark changed');
+    if(hash!=='f019795ff48aea8c0e420df3866386868b2c05ff68134620e36fd4cb09ba3aa3')throw Error('Benchmark changed');
     const rows=JSON.parse(new TextDecoder().decode(bytes));
     for(const r of rows)r.name=r.source?listings[r.source-1][0]:'MT5 test '+r.id;
     function freeze(o){
@@ -272,9 +272,11 @@
   function terms(bot){
     if(!bot?.costs)return '';
     const [commission,swap]=bot.costs;
+    const august=bot.augustCosts?' August 3–31 · Net includes commission '+usd(bot.augustCosts[0]/100)+' and swap '+usd(bot.augustCosts[1]/100)+'.'+
+      (bot.augustRejected?' At least one order was rejected in August.':''):'';
     return 'March 2–31 · Net includes commission '+usd(commission/100)+' and swap '+usd(swap/100)+'. Other execution costs may differ.'+
       (bot.orderRejected?' At least one order was rejected.':'')+
-      (bot.closeUnchecked?' The advisor does not confirm that its close order succeeded.':'');
+      (bot.closeUnchecked?' The advisor does not confirm that its close order succeeded.':'')+august;
   }
   let active;
   const picked=new WeakMap();
@@ -361,10 +363,18 @@
       summary(months,'March 2026 · initial test',bot.march,bot.status);
       summary(months,'August 2026 · different feed',bot.august,'No follow-up');
       el(item,'p','Historical MT5 tick tests on XAUUSD.XB · M5 · separate $10,000 starts. August covered profitable March builds only. Fees and sizing vary. No live performance is established.');
-      if(builtIn&&bot.costs)el(item,'p',terms(bot),bot.orderRejected?'esCaution':'');
+      if(builtIn&&bot.costs)el(item,'p',terms(bot),bot.orderRejected||bot.augustRejected?'esCaution':'');
       if(bot.march?.[2]&&bot.march[3]){
         const chart=el(item,'div','','esChart');
         clearChart=EABalance.mount(chart,{name:bot.name,month:'2026-03',initialCents:1000000,balances:bot.march[3]});
+      }
+      if(builtIn&&bot.august?.[2]&&bot.august[3]){
+        const toggle=el(item,'details');
+        el(toggle,'summary','August balance replay');
+        const follow=el(toggle,'div','','esChart');
+        const first=clearChart;
+        const second=EABalance.mount(follow,{name:bot.name,month:'2026-08',initialCents:1000000,balances:bot.august[3]});
+        clearChart=()=>{first?.();second()};
       }
       const grid=el(item,'div','','esGrid');
       const remember=coords=>{

@@ -230,7 +230,10 @@
   if (!page) return;
   const historyTool = page.querySelector('[data-history]');
   const settings = page.querySelector('[data-settings]');
-  if (!historyTool && !settings) return;
+  const followup = page.querySelector('[data-august]');
+  const heading = page.querySelector('h1');
+  window.GoldIdentity?.mark(heading,Number(page.dataset.source)||null,page.dataset.benchmark,heading.textContent);
+  if (!historyTool && !settings && !followup) return;
   const lifetime = new AbortController();
   const cleanups = [];
   function listen(node, type, fn) {
@@ -414,17 +417,20 @@
     const bot = rows.find(row => row.id === page.dataset.benchmark);
     if (!bot || String(bot.source || '') !== page.dataset.source ||
         bot.name !== page.querySelector('h1').textContent) throw Error('Mismatched public record');
-    window.GoldIdentity?.mark(page.querySelector('h1'),bot.source,bot.id,bot.name);
-    if (historyTool) {
+    for (const [tool, record, target, month] of [
+      [historyTool,bot.march,'[data-player]','2026-03'],
+      [followup,bot.august,'[data-followup]','2026-08']
+    ]) {
+      if (!tool) continue;
       try {
-        const [net, , trades, balances] = bot.march;
+        const [net, , trades, balances] = record;
         if (!trades || balances[0] !== 1000000 || balances.at(-1) !== 1000000 + Math.round(net * 100)) {
           throw Error('Incomplete daily history');
         }
-        cleanups.push(window.EABalance.mount(page.querySelector('[data-player]'), {
-          name:bot.name, month:'2026-03', initialCents:1000000, balances
+        cleanups.push(window.EABalance.mount(tool.querySelector(target), {
+          name:bot.name, month, initialCents:1000000, balances
         }));
-        historyTool.hidden = false;
+        tool.hidden = false;
       } catch { unavailable(); }
     }
     if (settings) {
