@@ -9,7 +9,7 @@
       q: /^[^\u0000-\u001f\u007f]{1,120}$/,
       platform: /^MT[45]$/,
       kind: /^(Code|CodeBase|Free|Paid|Publisher)$/,
-      evidence: /^(Pinned source|Card only|Demo listed|Attachment listed|Product page)$/,
+      evidence: /^(Pinned source|Card only|Demo listed|Attachment listed|Product page|rated|report|active|empty)$/,
       favorites: /^1$/,
       page: /^[1-9]\d{0,2}$/
     };

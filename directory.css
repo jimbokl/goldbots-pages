@@ -195,6 +195,13 @@ body:has(#directory) footer a {
   transform: translateX(-50%);
 }
 
+.marketRating,.mtReport{display:block;font:600 14px/1.35 Body,system-ui;margin-top:4px;color:#ffda8c;letter-spacing:0}
+.mtReport{color:#90d9ff}
+.listing .type.Paid{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ .marketRating,.mtReport{font-size:13px}
+}
+
 /* The existing router hides #status when the interactive directory is ready. */
 #status:not([hidden]) + #directory-search { display: none }
 #directory #status { padding: 12px 0; color: #c1ccdc; text-align: left }

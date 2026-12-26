@@ -214,7 +214,7 @@ jobs:
                           and bool(lots[n])==bool(records[period]['mt5-'+key]['trades']), 'Monthly closed lots')
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '5ca0db69fcf2d3695f99a731011e65ee6eb9ca6628ff5a4428626ce5fdce1432','Review the monthly ranking data and client')
+                  '14633f86d154e813ed7c4c6b8af1a17ce4817dc3934e79864fd8c6909f33e3a5','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           # The cross-period report belongs to the existing MT5 study budget.
           study_css = assets['discovery.css'][-1517:]

@@ -27,7 +27,7 @@
     <div class="lgFilter">
       <div class="lgQuery"><label>Find a bot<input type="search" id="lgFind" placeholder="Name, #ID or URL" autocomplete="off" maxlength="512"></label><button id="lgFilter" aria-controls="lgMore" aria-expanded="false">Filters</button></div>
       <label>Show<select id="lgScope" autocomplete="off">
-        <option value="all">All bots</option><option value="tested">With trades</option><option value="verified">Named MT5 runs</option>
+        <option value="all">All incl. studies</option><option value="tested">With trades</option><option value="verified">Tested EAs</option>
         <option value="positive">Up both months</option><option value="grids">Tested inputs</option><option value="named">Named advisors</option>
         <option value="native">MT5 benchmark</option><option value="MT5">MT5</option><option value="MT4">MT4</option>
         <option value="hourly">Hourly rules</option>
@@ -36,7 +36,7 @@
       <label>Sort by<select id="lgSort" autocomplete="off"><option value="return">Highest return</option><option value="dd">Lowest drawdown</option><option value="trades">Most trades</option><option value="net">Highest profit ($)</option></select></label>
     </div>
     <div class="lgRowTools"><div class="lgViews" role="group" aria-label="Test selection">
-      <button data-lg-mode="base" aria-pressed="true">Backtests</button><button data-lg-mode="best" aria-pressed="false">Best settings</button><button data-lg-mode="check" aria-pressed="false">Later test</button><button data-lg-mode="august" aria-pressed="false" hidden>August</button>
+      <button data-lg-mode="august" aria-pressed="false" hidden>August</button><button data-lg-mode="base" aria-pressed="true">March</button><button data-lg-mode="best" aria-pressed="false">Best settings</button><button data-lg-mode="check" aria-pressed="false">Later test</button>
     </div>
       <button id="lgCompare" class="lgButton" type="button" aria-pressed="false" hidden>Compare two MT5 bots</button>
     </div>
@@ -53,7 +53,7 @@
       <strong id="lgCount" role="status"></strong>
       <details id="lgHow"><summary>How we rank</summary>
       <p id="lgMethod"></p>
-      <p>Each bot gets one row. Equal values for the selected sort share a place. A missing test or zero trades earns no place. Fees, dates, deposits and drawdown measures can differ. The biggest historical return may depend on one setting or a few trades.</p>
+      <p>EA catalog covers every named MT4 and MT5 listing. All incl. studies also includes unidentified builds and GoldBots models. Each bot gets one row. Equal values for the selected sort share a place. A missing test or zero trades earns no place. Fees, dates, deposits and drawdown measures can differ. The biggest historical return may depend on one setting or a few trades.</p>
       <p>March tick tests start at $10,000 with 1:100 leverage. Sizing and costs vary by EA. Some builds have no confirmed listing match. An anonymous test code identifies a build, not a marketplace product. A missing fee is unknown. You can also add a report in this tab.</p>
       <p><a href="/compare/">Compare two bots</a> · <a href="/presets/">All settings</a></p></details>
     </div>
