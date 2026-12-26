@@ -822,11 +822,12 @@
  const stamp=()=>period==='mtd'?'':'#period='+period;
  const methodology=$('methodology');
  // Only page actions carry the selected period. Global destinations are stable.
+ const reportHref=a=>a.pathname+(a.pathname==='/tier-list/'?(period==='all'?'#range&period=all':'#period='+period):stamp());
  const reports=[...document.querySelectorAll('a[href="/tier-list/"]:not([data-keep]),a[href="/seasons/"],a[href="/stress/"]')].filter(a=>!a.closest('.gbBar'));
  const weeks=document.querySelectorAll('a[href="/stress/#weeks"]');
  const method=document.querySelector('#tiers a[href="#methodology"]');
  function reportLinks(){
-  for(const a of reports)a.href=a.pathname+stamp();
+  for(const a of reports)a.href=reportHref(a);
   for(const a of weeks)a.href='/stress/?period='+period+'#weeks';
   if(method){
    const query=new URLSearchParams(location.search);
@@ -1002,7 +1003,7 @@
   period=/^\d{4}(?:-(0[1-9]|1[0-2]))?$/.test(requested)||['ytd','all'].includes(requested)?requested:'mtd';
   if(!labels[period])labels[period]=(period.length===4?'Year ':'Season ')+period;
   group('[data-period]','period',period);
-  for(const a of document.querySelectorAll('[data-keep]'))a.href=a.pathname+stamp();
+  for(const a of document.querySelectorAll('[data-keep]'))a.href=reportHref(a);
   reportLinks();
   bySlug.clear();
   active=null;
@@ -1067,7 +1068,7 @@
    state.set('settings','1');
    state.set('metric',mode);
    if(editor.choice)state.set('vs',editor.choice);
-  }else if(graph){state.set('metric',mode);state.set('vs',select.value)}
+  }else if(listing&&period==='all'){state.set('view','range')}else if(graph){state.set('metric',mode);state.set('vs',select.value)}
   const url=new URL(location.href);
   url.searchParams.delete('period');
   url.hash=state;

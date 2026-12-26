@@ -47,7 +47,7 @@ jobs:
               'robots.txt': 1024, 'sitemap.xml': 288*1024, 'mark.svg': 4096, 'navigation.js': 4096,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
-              'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
+              'league.js':70*1024,'league.css':10*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
               'experts/index.html': 24576, 'directory.js': 32768, 'directory.css': 32768,
               'listings.json': 400 * 1024,
               'playback.js': 57344, 'playback.css': 20480,
@@ -113,7 +113,7 @@ jobs:
           limits.update({p:16*1024 for p in catalogs})
           limits.update({p:1024 for p in aliases})
           limits.update({'ea-paths.js':132*1024,'ea-move.js':512})
-          require(len(limits) == 6740, 'Incorrect public file count')
+          require(len(limits) == 6742, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -165,7 +165,7 @@ jobs:
           # The same static Tools menu is available on JS-disabled pages. Count only those
           # verified repeated bytes against the new allowance, preserving the original limit.
           tools = re.search(rb'<details class="gbTools">.*?</details>', assets['compare/index.html']).group()
-          require(len(tools) < 1400 and tools.count(b'<a ') == 16, 'Unexpected Tools menu')
+          require(len(tools) < 1400 and tools.count(b'<a ') == 18, 'Unexpected Tools menu')
           menu_bytes = 0
           for name, body in assets.items():
               if not name.endswith('.html') or name in aliases:
@@ -178,11 +178,14 @@ jobs:
           # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
           prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
           require(prefix_bytes == 2070 * len(b'/experts/mt5'), 'Check the in-house preset links')
-          require(total-extra-menu_bytes-prefix_bytes <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
+          # The isolated league module has its own 80 KiB ceiling.
+          league_bytes = len(assets['league.js'])+len(assets['league.css'])
+          require(league_bytes <= 80*1024, 'Unexpected ranking payload')
+          require(total-extra-menu_bytes-prefix_bytes-league_bytes <= 9216*1024 and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  'cba1ab88e726790d3c275d605e16cb1ff8609c6de2ae0fd216c59a1e963a02d1','Review static EA profiles')
+                  '03a61658a4461928f795f31345cf35e85f93d2cb4511c63850422fad92f16595','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -253,7 +256,7 @@ jobs:
               sources = [a.get('src', '') for a in scripts]
               require(sources.pop(0)=='/navigation.js' and 'defer' in scripts.pop(0)
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
-              if mode in ('static','directory','history','presets','compare'):
+              if path==tier or mode in ('static','directory','history','presets','compare'):
                   require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
               if mode=='catalog':
                   require(page.has('link',rel='stylesheet',href='/profile.css') and not scripts and page.has('h1'),path)
@@ -354,6 +357,14 @@ jobs:
                           sources.pop() == '/market.js' and 'defer' in scripts.pop(), 'Missing market assets')
               if mode == 'season':
                   require(page.has('link', rel='stylesheet', href='/season.css'), f'Missing season CSS at {path}')
+                  if path==tier:
+                      require(page.has('section',id='league') and page.has('div',id='rangeStudy')
+                          and page.has('input',id='lgFind') and page.has('link',rel='stylesheet',href='/league.css')
+                          and page.has('link',rel='stylesheet',href='/ea-study.css')
+                          and sources[-2:]==['/ea-study.js','/league.js']
+                          and all(s=={'defer':None,'src':src} for src,s in zip(sources[-2:],scripts[-2:])),
+                          'Missing complete advisor leaderboard')
+                      sources,scripts=sources[:-2],scripts[:-2]
                   require(sources == ['/season.js'] and 'defer' in scripts[0] and 'async' not in scripts[0]
                           and 'nomodule' not in scripts[0] and scripts[0].get('type', '') in ('', 'text/javascript', 'module'),
                           f'Broken season script at {path}')

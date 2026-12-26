@@ -231,6 +231,35 @@ body:has(.studio-grid, main.learn, #directory, #leaders, #stressReport) > header
 #listing-extra{margin:12px auto;font:16px/1.5 Body,system-ui;color:#bdcfe4}
 #listing-extra a{color:#80dff3;display:inline-flex;align-items:center;min-height:44px}
 
+/* Only loaded on the sampled routes. Keep all existing actions and focus styles. */
+.laboratory .labHeading .labActions #copyRun:enabled,
+.hour #hrControls #hrCopy:enabled {
+  color:#e7edf7;
+  background:#131c29;
+  border:1px solid #46566b;
+}
+.laboratory #fitSummary .fitTools button {min-height:44px}
+.laboratory #fitSummary .fitTools button:first-child,
+.hour #hrControls [data-jump="hrStandings"],
+.sweep #swActions #swJump:enabled {
+  background:#ffce60;
+  color:#171208;
+  border-radius:8px;
+  padding-inline:12px;
+}
+@media (max-width:660px) {
+  .sweep #swActions:not([hidden]) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .sweep #swActions > * {min-width:0;justify-content:center;text-align:center}
+}
+@media (max-width:360px) {
+  .hour #hrControls [data-jump="hrStandings"],
+  .hour #hrControls #hrCopy {padding-inline:7px}
+}
+
 /* Shared shell. Scope navigation resets to avoid inheriting game and report controls. */
 body header.gbBar[id] {
   position:relative;inset:auto;z-index:20;width:100%;height:auto;margin:0;padding:0;

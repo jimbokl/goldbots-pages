@@ -735,9 +735,7 @@ const GoldHome = (() => {
   if(!scope || !toggle) return {show(){},quote(){}};
   scope.classList.add('enhanced');
   get('marketLink').href='/#book=live&bot=midas';
-  const midas=scope.querySelector('.midasSpot');
-  midas.href='/bots/midas/#settings';
-  midas.querySelector('.homeTask').firstChild.nodeValue='Test settings ';
+  scope.querySelector('.midasSpot').href='/bots/midas/#settings';
   const price=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
   const time=new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',hour:'2-digit',
     minute:'2-digit',timeZone:'UTC'});

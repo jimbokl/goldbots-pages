@@ -1462,27 +1462,35 @@ return parseDeals;
 // Enclosed by profiles.add with the two Trade History parsers and public session marks.
 const $ = id => document.getElementById(id);
 const root = $('eaLab');
+$('eaStarter').insertAdjacentHTML('beforeend', `
+<p>No verified result is attached to this listing. Files stay in this tab.</p>
+<div class="eaChoices">
+<button id="eaArchive" type="button" aria-expanded="false" aria-controls="eaArchiveBox" aria-label="MT5 benchmark file" aria-describedby="eaFormat">MT5 benchmark file<small id="eaFormat">Private GoldBots JSON</small></button>
+</div>
+<div id="eaArchiveBox" hidden>
+<p>Open GoldBots-reports.json to check for a matching build. Some listings have no match.</p>
+<input type="file" id="eaArchiveFile" accept=".json" autocomplete="off" aria-label="Local GoldBots benchmark file">
+<p id="eaArchiveStatus" role="status"></p>
+</div>`);
+const analyze = $('analyze');
+analyze.setAttribute('aria-label',analyze.textContent);
+analyze.setAttribute('aria-describedby','eaLocalFormat');
+analyze.insertAdjacentHTML('beforeend','<small id="eaLocalFormat">CSV or MT5 HTML</small>');
+$('eaArchive').before(analyze);
 root.innerHTML = `
 <div class="eaModes" role="group" aria-label="Replay source">
 <button id="eaMarket" aria-pressed="true">Gold history</button>
 <button id="eaReport" aria-pressed="false">My backtest</button>
-<button id="eaArchive" aria-expanded="false" aria-controls="eaArchiveBox">MT5 benchmark file</button>
-</div>
-<div class="eaFrame" id="eaArchiveBox" hidden>
-<h2>Check an archived build</h2>
-<p>Already have the private GoldBots-reports.json pack? Open it here to check for an exact listing match or explore other recorded builds. Nothing leaves this tab.</p>
-<input type="file" id="eaArchiveFile" accept=".json" autocomplete="off" aria-label="Local GoldBots benchmark file">
-<p id="eaArchiveStatus" role="status"></p>
 </div>
 <div class="eaFrame">
 <div id="eaReference">
-<div class="eaTop"><h2>XAUUSD <span>Market replay</span></h2>
+<div class="eaTop"><h2>Gold price <span>· XAUUSD</span></h2>
 <select autocomplete="off" id="eaRange" aria-label="Historical period"><option value="2026-12">Dec 2026 · partial</option><option value="2026" selected>2026 to Dec 23</option><option value="2025">2025</option><option value="">All sessions</option></select></div>
-<p>Gold price in USD per ounce. This EA has no verified performance here. Each point is the last available sample of a New York session.</p>
+<p>Market reference only. This chart shows gold in USD per ounce at the last sample of each New York session. It shows no EA trades or returns.</p>
 </div>
 <div id="eaImport" hidden>
 <h2>Replay your closed trades</h2>
-<p>Use a USD account with XAUUSD trades from this EA. Confirm the build and settings yourself. Files stay in this tab. The listing cannot verify them.</p>
+<p>Use this EA’s XAUUSD trades from a USD account. Check the build and settings yourself.</p>
 <p><a id="eaHelp">Formats, sample CSV and overlapping MT5 deals ↗</a></p>
 <div class="eaTop"><input type="file" id="eaFile" autocomplete="off" aria-label="Local trades, CSV or MT5 HTML" accept=".csv,.htm,.html">
 <button type="button" id="eaClear" hidden>Clear file</button></div>
@@ -1511,7 +1519,7 @@ const usd = cents => dollars.format(cents/100);
 const iso = t => new Date(t).toISOString().slice(0,19).replace('T',' ');
 const bid = $('detailFavorite').dataset.favorite;
 $('eaHelp').href='/trade-history/#ea='+bid;
-root.hidden=$('analyze').hidden=false;
+root.hidden=analyze.hidden=false;
 let report=false, rows=[], series=[], cursor=0, timer, request=0, cleanup, low, high, worst;
 let disposeCost,disposeMonths,archiveJob=0;
 function archive(open){
@@ -1637,6 +1645,8 @@ function mode(local){
   archive(false);
   if(local!==report){
     clear();report=local;
+    // Keep the active replay in reading order. Gold history belongs below listing evidence.
+    $(local?'eaStarter':'listing-extra').after(root);
     $('eaReference').hidden=local;$('eaImport').hidden=!local;
     $('eaMarket').setAttribute('aria-pressed',!local);
     $('eaReport').setAttribute('aria-pressed',local);
@@ -1721,9 +1731,8 @@ $('eaClear').onclick=()=>{clear();$('eaFile').focus()};
 $('eaCosts').oninput=()=>{validFields();hide();$('eaStatus').textContent='Recalculate to apply these terms.'};
 $('eaCosts').noValidate=true;
 $('eaCosts').onsubmit=e=>{e.preventDefault();replay()};
-$('eaMarket').onclick=()=>mode(false);
-$('eaReport').onclick=()=>mode(true);
-$('analyze').onclick=()=>{mode(true);$('eaFile').focus();root.scrollIntoView({block:'start'})};
+$('eaMarket').onclick=()=>{mode(false);$('eaMarket').focus({preventScroll:true});root.scrollIntoView({block:'start'})};
+$('eaReport').onclick=$('analyze').onclick=()=>{mode(true);$('eaFile').focus({preventScroll:true});root.scrollIntoView({block:'start'})};
 $('eaRange').onchange=market;
 $('eaPlay').onclick=()=>{
   if(timer)return stop();

@@ -525,10 +525,10 @@
 
 /* The right hand artwork uses the original GoldBots roster. */
 #home #finder {position:relative;display:grid;grid-template-columns:52% 48%;align-items:center;min-height:clamp(404px,37vw,520px);outline:none}
-.homeCopy {padding-block:58px 42px;z-index:2;min-width:0}
+.homeCopy {padding-block:48px;z-index:2;min-width:0}
 #home #finderTitle {font-size:clamp(52px,5.3vw,77px);line-height:1.02;letter-spacing:-.052em}
 #home #finderTitle span {color:var(--gold);display:block}
-#home .homeCopy>p {font-size:clamp(17px,1.49vw,21px);line-height:1.45;color:#bcc2cc;margin:20px 0 28px}
+#home .homeCopy>p {font-size:clamp(17px,1.49vw,21px);line-height:1.45;color:#c5cbd6;margin:18px 0 24px}
 #home .homeArtwork {
   position:absolute;z-index:0;pointer-events:none;
   right:calc(-1 * var(--gutter));top:0;width:61%;height:100%;
@@ -543,16 +543,20 @@
   mask-image:radial-gradient(ellipse 52% 60% at 50% 46%,black 37%,#000e 55%,transparent 87%);
 }
 #home .homeArtwork::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--canvas),transparent 30%,transparent 94%,var(--canvas)),linear-gradient(90deg,var(--canvas),transparent 34%)}
-#home #goldSearchBox {max-width:530px}
-#home .gs-field {background:#15191f;border-color:#434850;box-shadow:0 4px 24px #0001;min-height:62px;border-radius:14px}
+#home #goldSearchBox {max-width:445px;margin-top:18px}
+#home #goldSearchBox>a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+#home .gs-field {background:#12171f;border-color:#505a68;box-shadow:none;min-height:52px;border-radius:12px}
 #home .gs-field:focus-within {border-color:var(--gold);box-shadow:0 0 0 3px #ffd06924}
 #home .gs-field input:focus-visible {outline:0}
 #home .gs-popup {background:#15191f;border-color:#3e444d}
 #home .gs-list {max-height:clamp(160px,42dvh,355px)}
-#home .homeBrowse {display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;color:#aab1bb;font-size:15px;margin-top:3px}
-#home .homeBrowse>span {height:3px;width:3px;border-radius:50%;background:#656e79}
-#home .homeBrowse a {display:inline-flex;align-items:center;min-height:44px}
-#home .homeBrowse a:hover {text-decoration:underline;text-underline-offset:4px}
+#home .homeBrowse a {
+  display:inline-flex;align-items:center;justify-content:center;gap:22px;
+  min-height:56px;padding:12px 24px;border-radius:12px;
+  background:var(--gold);color:#191405;font-size:19px;font-weight:700;
+}
+#home .homeBrowse span {font-size:24px;line-height:1}
+#home .homeBrowse a:hover {background:#ffe29e;color:#191405}
 #home #marketLink {
   position:relative;justify-self:center;align-self:end;margin:0 0 13% 11%;
   display:grid;grid-template-columns:auto auto 20px;align-items:center;gap:4px 22px;
@@ -571,22 +575,20 @@
 
 #home .homePicks {position:relative;border-top:1px solid var(--rule);padding:32px 0 40px}
 #home .homeSection {display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px}
-#home .homeSection a {color:var(--gold);display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
+#home .homeSection a {color:#ced6e2;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
 #home .homeSection a:hover {color:white}
 #home h2 {font-size:clamp(26px,2.1vw,32px)}
 #home .homeBots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 #home .homeBots>a {
-  min-width:0;padding:20px;
+  min-width:0;padding:16px;
   background:#12161c;border:1px solid #2a3039;border-radius:16px;
-  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 18px;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
 }
 #home .homeBots>a:hover {background:#191e26;border-color:#555d65;color:#fff}
-#home .homeBots>a:hover .homeTask {color:#ffdc8d}
+#home .homeBots>a:after {content:"";width:8px;height:8px;transform:rotate(45deg);border:solid #aab4c3;border-width:2px 2px 0 0;margin-right:3px}
 #home .homeBots h3 {font-size:clamp(20px,1.65vw,24px);letter-spacing:-.025em}
 #home .homeBots div>span {display:block;margin-top:5px;font-size:15px;line-height:1.35;color:#abb3c0}
-#home .homeFace {display:block;width:112px;aspect-ratio:4/3;align-self:center;background-image:url(/art/roster.jpg);background-repeat:no-repeat;background-size:300% 200%;border-radius:10px;grid-row:1/3}
-#home .homeTask {grid-column:2;display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.2;color:#ecedf0}
-#home .homeTask span {color:var(--gold)}
+#home .homeFace {display:block;width:96px;aspect-ratio:4/3;align-self:center;background-image:url(/art/roster.jpg);background-repeat:no-repeat;background-size:300% 200%;border-radius:10px}
 #home .homeFit {display:grid;grid-template-columns:1fr 1.65fr;align-items:center;gap:36px;border-block:1px solid var(--rule);padding:42px 0}
 #home .homeFit>div p {color:var(--muted);max-width:360px;margin-top:10px}
 #fitForm {display:grid;grid-template-columns:1fr 1.1fr 1.15fr 1fr;gap:10px 12px;align-items:end}
@@ -594,8 +596,8 @@
 #fitForm :is(input,select) {appearance:auto;min-width:0;width:100%;height:48px;padding:0 12px;border:1px solid #3c4653;border-radius:9px;background:#14181e;color:#fff;font:17px Body,system-ui}
 #fitForm input[aria-invalid=true] {border-color:#ff998b}
 #fitForm:has([aria-invalid=true]) #fitEstimate {color:#ffad98}
-#fitForm button {display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;background:var(--gold);border-radius:9px;font-weight:700;color:#181309}
-#fitForm button:hover {background:#ffde95}
+#fitForm button {display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;background:#282218;border:1px solid #967336;border-radius:9px;font-weight:700;color:var(--gold)}
+#fitForm button:hover {background:#40341d;border-color:var(--gold)}
 #fitForm #fitEstimate {grid-column:1/-1;color:var(--muted);font-size:14px;min-height:22px}
 #home .homeFooter {background:transparent;color:var(--muted);text-align:left;border:none;margin:0;padding:48px 0 54px;font-size:15px}
 #home .homeFooter>div {display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:32px}
@@ -619,9 +621,9 @@
   #home #marketLink svg {display:none}
   #home #marketLink {grid-template-columns:auto 18px;gap:3px 8px;white-space:nowrap}
   #home .homeArrow {grid-column:2}
-  #home .homeFace {width:84px;grid-row:1}
-  #home .homeBots>a {grid-template-columns:1fr;gap:16px}
-  #home .homeTask {grid-column:1}
+  #home .homeFace {width:84px}
+  #home .homeBots>a {grid-template-columns:1fr auto;gap:12px}
+  #home .homeBots>a div {grid-row:2;grid-column:1/-1}
 }
 @media(max-width:780px) {
   #home {--gutter:22px}
@@ -631,13 +633,14 @@
 }
 @media(max-width:700px) {
   #home #finder {grid-template-columns:1fr;min-height:0;padding-bottom:24px}
-  #home .homeCopy {padding:40px 0 2px}
+  #home .homeCopy {padding:32px 0 14px}
   #home #finderTitle {font-size:clamp(38px,7vw,50px)}
-  #home .homeCopy>p {max-width:60%;font-size:16px;margin:15px 0 26px}
+  #home .homeCopy>p {max-width:60%;font-size:16px;margin:14px 0 20px}
   #home .homeArtwork {height:250px;top:0;width:61%;opacity:.8}
   #home .homePilot {top:48%;width:122%;left:60%}
   #home .homeArtwork::after {background:linear-gradient(0deg,var(--canvas),transparent 35%,transparent 90%,var(--canvas)),linear-gradient(90deg,var(--canvas),transparent 72%)}
-  #home #goldSearchBox {max-width:none}
+  #home #goldSearchBox {max-width:none;margin-top:12px}
+  #home .homeBrowse a {width:100%;min-height:50px;font-size:17px}
   #home .gs-field {min-height:55px}
   #home .gs-field input {font-size:16px;min-height:51px}
   #home #marketLink {margin:0;justify-self:stretch;grid-template-columns:auto 1fr 12px;gap:2px 9px;padding:7px 12px;border-radius:10px;box-shadow:none;background:#12161c}
@@ -649,8 +652,8 @@
   #home .homeSection {margin-bottom:10px}
   #home .homeBots {grid-template-columns:1fr;gap:10px}
   #home .homeBots>a {grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;padding:13px}
-  #home .homeFace {grid-row:1;width:84px}
-  #home .homeTask {grid-column:3;gap:6px;font-size:14px}
+  #home .homeFace {width:84px}
+  #home .homeBots>a div {grid-area:1/2}
   #home .homeFit {padding:30px 0}
   #home .homeFit>div p {margin-top:7px;font-size:16px}
   #fitForm {grid-template-columns:1fr 1fr;gap:14px}
@@ -662,11 +665,7 @@
   #home #finderTitle {font-size:clamp(32px,8.5vw,42px)}
   #home .homeArtwork {width:57%;height:211px}
   #home .homePilot {width:138%;left:70%}
-  #home .homeBots>a {grid-template-columns:auto 1fr;gap:5px 12px}
-  #home .homeFace {grid-row:1/3;width:76px}
-  #home .homeTask {grid-column:2}
-  #home .homeBrowse {font-size:14px;gap:0 11px}
-  #home .homeBrowse a {min-height:44px}
+  #home .homeFace {width:76px}
   #home .homeSection a {font-size:15px}
   #home .homeFooter>div {gap:26px 14px}
 }
@@ -685,11 +684,8 @@
 /* Static visitors have a usable research link in place of each interactive tool. */
 #home:not(.enhanced) a:is([href^="/#book"],[href="/?play"],[href="/?daily"]) {display:none}
 
-#home .homeRace {margin-left:auto;margin-right:26px}
 @media (max-width:480px) {
   #home .homeSection h2 {font-size:21px}
-  #home .homeRace {margin-right:0}
-  #home .homeSection .homeRace+a {display:none}
 }
 .gbAttribution{margin:8px 0 12px;border:1px solid #2e3b4e;background:#101722;padding:9px 13px;border-radius:10px;font:15px/1.35 Body;color:#c4cfe0}
 .gbAttribution summary{font-weight:bold;color:#b1dfe8}

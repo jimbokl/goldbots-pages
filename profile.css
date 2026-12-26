@@ -43,12 +43,12 @@
   font: 16px Body, system-ui;
 }
 .profileIntro {
-  --size: clamp(76px, 20vw, 112px);
+  --size: clamp(76px, 19vw, 104px);
   display: grid;
   grid-template-columns: var(--size) minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
-  padding-block: 16px 24px;
+  gap: 12px;
+  padding-block: 10px 16px;
 }
 .profileArt {margin: 0; align-self: start}
 .profileArt div {
@@ -81,14 +81,36 @@
   .profileArt:has(img) figcaption {display: none}
 }
 #identity {color: var(--gold); font-size: 14px; font-weight: bold}
-#name, .profileChecks h2 {
+#name, .profileChecks h2, #eaStarter h2 {
   margin: 8px 0 0;
   font: bold clamp(26px, 5vw, 48px)/1.08 Body, system-ui, sans-serif;
   text-transform: none;
   letter-spacing: -.03em;
   text-wrap: balance;
 }
-.profileIntro > :is(.profileTags, .profileSummary, .profileActions, #favoriteStatus) {grid-column: 1 / -1}
+.profileInfo {display:grid;gap:12px;margin:20px 0}
+#eaStarter {
+  padding: clamp(14px, 2.4vw, 24px);
+  border: 1px solid #495268;
+  border-radius: 16px;
+  background: linear-gradient(115deg,#18283c,#101925);
+}
+#eaStarter .eaPrompt {display:flex;align-items:center;justify-content:space-between;gap:0 12px;flex-wrap:wrap}
+#eaStarter h2 {margin:0;font-size:clamp(21px,4vw,26px)}
+#eaStarter a {display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--gold);font-weight:bold}
+#eaStarter a:hover {text-decoration:underline;text-underline-offset:4px}
+#eaStarter p {color:var(--copy);font-size:16px}
+#eaStarter .eaChoices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px;margin-top:12px}
+#eaStarter button {
+  border-radius:11px;padding:12px 16px;min-height:52px;text-align:left;
+  font:700 17px/1.3 Body,system-ui;border:1px solid transparent;
+}
+#eaStarter small {display:block;font:400 15px/1.35 Body,system-ui;margin-top:3px}
+#eaStarter #eaArchive {background:#162135;color:#f2f6ff;border-color:#617b9d}
+#eaStarter #eaArchive small {color:#c3d3e8}
+#eaStarter #eaArchive:is(:hover,[aria-expanded=true]) {border-color:var(--gold)}
+#eaStarter :focus-visible {outline:3px solid #85faff;outline-offset:3px}
+#eaStarter + #eaLab {margin-top:18px}
 .profileTags {display: flex; flex-wrap: wrap; gap: 6px}
 .profileTags:empty, #favoriteStatus:empty {display: none}
 .profileTags span {
@@ -121,13 +143,15 @@
 @media (min-width: 640px) {
   #profile {padding-top: 16px; font-size: 17px}
   .profileBar, #identity {font-size: 16px}
-  .profileIntro {--size: 144px; padding-block: 32px 40px; column-gap: 32px}
-  .profileArt {grid-row: 1 / span 5}
-  .profileIntro > :is(.profileTags, .profileSummary, .profileActions, #favoriteStatus) {grid-column: 2}
-  .profileSummary {font-size: 18px}
+  .profileIntro {column-gap:24px;padding:14px 0 20px}
   .profileActions :is(a, button) {flex: none; padding-inline: 20px}
   .profileChecks {grid-template-columns: 1fr 1fr; padding: 28px; gap: 24px}
   .profileChecks section + section {margin-top: 0; border-top: none; padding: 0 0 0 24px; border-left: 1px solid var(--line)}
+}
+@media (min-width: 860px) {
+  .profileInfo {grid-template-columns:minmax(0,1fr) 236px;column-gap:24px}
+  .profileInfo .profileActions {grid-column:2;grid-row:1 / span 2;display:grid;align-content:center}
+  .profileInfo #favoriteStatus {grid-column:2}
 }
 .gbPortrait{background-image:url(/art/portraits.jpg);background-size:400% 406%;display:block}
 .gbPortrait.art0{background-position:0.000% 0.00%}
@@ -469,7 +493,7 @@
 .eaIndex a:hover,.eaIndex nav a[aria-current],.eaIndex>a,.eaIndex p a{color:var(--gold);border-color:var(--gold)}
 .eaIndex>a,.eaIndex p a{display:inline-flex;align-items:center;min-height:44px}
 #eaLab{scroll-margin:20px;margin:0 0 24px;font:16px/1.45 Body,system-ui;--edge:#354961}
-#eaLab [hidden]{display:none!important}
+#eaLab [hidden],#eaStarter [hidden]{display:none!important}
 #eaLab :focus-visible,.eaIndex a:focus-visible,#analyze:focus-visible{outline:3px solid #85faff;outline-offset:3px}
 #eaLab p{color:#c1cee0;margin:8px 0}
 #eaLab .eaFrame,#eaLab #eaMonte:not(:empty){border-radius:18px;padding:clamp(13px,3vw,28px);background:linear-gradient(135deg,#132233,#0b1220);border:1px solid var(--edge)}
@@ -477,9 +501,10 @@
 #eaLab .eaTop,#eaCosts,#eaLab .eaActions,#eaLab .eaModes{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 #eaLab .eaModes{justify-content:start;padding-bottom:10px}
 #eaLab .eaActions{justify-content:start;gap:6px}
-#eaLab .eaModes button,.eaFrame :is(select,button,input:not([type=range])){max-width:100%;min-width:44px;min-height:44px;border:1px solid #506886;border-radius:10px;font:600 16px/1.3 Body,system-ui;padding:9px 13px;background:#101b2a;color:#eff4ff}
+#eaLab .eaModes button,.eaFrame :is(select,button,input:not([type=range])),#eaArchiveFile{max-width:100%;min-width:44px;min-height:44px;border:1px solid #506886;border-radius:10px;font:600 16px/1.3 Body,system-ui;padding:9px 13px;background:#101b2a;color:#eff4ff}
 #eaLab .eaModes button{flex:auto}
 #eaLab .eaModes [aria-pressed=true],#eaLab #eaPlay,#eaLab #eaCosts button,#analyze{color:#141109;background:#ffcd63;border-color:#ffcd63}
+#eaLab #eaMarket[aria-pressed=true]{color:#a1e8fa;background:#162b3e;border-color:#6797b2}
 #profile #official{background:#1b2c41;color:#daedff;border:1px solid #51637c}
 #eaLab button:not(:disabled):hover,#analyze:hover{filter:brightness(1.14);border-color:#f8cc6b}
 #eaLab button:disabled{opacity:.55}
@@ -501,8 +526,7 @@
 #eaCosts input{width:100%;margin-top:5px}
 #eaCosts p{flex-basis:100%}
 #eaFile{width:min(100%,420px)}
-#eaFile::file-selector-button{border:0;border-radius:5px;font:inherit;color:#181313;background:#ffd16b;padding:6px 12px;cursor:pointer}
-@media(min-width:640px){.profileIntro{gap:10px 24px;padding:20px 0 26px}.profileSummary{font-size:17px}}
+#eaFile::file-selector-button,#eaArchiveFile::file-selector-button{border:0;border-radius:5px;font:inherit;color:#181313;background:#ffd16b;padding:6px 12px;cursor:pointer}
 @media(max-width:440px){#eaLab .eaModes{gap:6px}#eaLab .eaModes button{padding-inline:6px}.profileBar>.eaCrumbs{font-size:14px}#eaLab #eaMetrics{font-size:15px}}
 
 @container guard-monte (max-width: 310px) {
@@ -516,11 +540,11 @@
 #eaMonte summary {min-height: 44px}
 #profile .eaCrumbs a {min-width: 44px; justify-content: center}
 
-#eaArchiveBox{margin-bottom:14px}
-#eaArchiveBox input{width:100%;margin-top:8px}
+#eaArchiveBox{margin-top:14px;border-top:1px solid #405776;padding-top:14px}
+#eaArchiveBox input{width:min(100%,440px);margin-top:8px}
+#eaArchiveStatus:not(:empty){margin-top:10px}
 #eaCosts input[aria-invalid=true]{border-color:#ffaba3}
 #eaCalendar:not(:empty),#eaCostsReview:not(:empty){margin-top:16px}
-#eaLab #eaArchive[aria-expanded=true]{outline:1px solid #ffcd63}
 
 .eaIndex li a{scroll-margin-block:22vh}
 .eaIndex li a:target{outline:2px solid #ffd069;background:#2c271f}

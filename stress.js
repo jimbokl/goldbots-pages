@@ -204,7 +204,7 @@
 
   function render(period) {
     active=period;
-    for (const link of reports) if(!link.closest('.gbBar')) link.href=link.pathname+'#period='+active;
+    for (const link of reports) if(!link.closest('.gbBar')) link.href=link.pathname+(active==='all'&&link.pathname==='/tier-list/'?'#range&period=':'#period=')+active;
     for (const link of methods) link.href='/tier-list/?period='+active+'#methodology';
     const query=new URLSearchParams(location.search);
     query.set('period',active);

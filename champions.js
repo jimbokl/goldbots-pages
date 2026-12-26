@@ -22,7 +22,7 @@
   const pct = n => (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2)+'%';
   const tone = n => n>0?'up':n<0?'down':'';
   const url = (bot,key) => '/bots/'+bot.slug+'/#period='+key;
-  const rankUrl = key => '/tier-list/#period='+key;
+  const rankUrl = key => '/tier-list/#'+(key==='all'?'range&':'')+'period='+key;
   const id = (y,m) => y+'-'+String(m).padStart(2,'0');
   function portrait(parent,bot) {
     node(parent,'span','','avatar face'+(Number.isInteger(bot.face)&&bot.face>=0&&bot.face<=5?bot.face:0)).setAttribute('aria-hidden','true');
@@ -121,7 +121,7 @@
     const currentYear = y===periods.month.slice(0,4);
     const annual = currentYear?'ytd':y;
     const selected = id(y,+month.value);
-    for (const link of reports) if(!link.closest('.gbBar')) link.href=link.pathname+'#period='+(scope||selected);
+    for (const link of reports) if(!link.closest('.gbBar')) link.href=link.pathname==='/tier-list/'?rankUrl(scope||selected):link.pathname+'#period='+(scope||selected);
     const pending = selected===periods.month;
     const key = pending?'mtd':selected;
     const label = names[+month.value-1]+' '+y;
