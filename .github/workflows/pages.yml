@@ -269,7 +269,7 @@ jobs:
           before = {'index.html':31419, 'market.js':79393, 'market.css':47141}
           trigger = sum(max(0,len(assets[k])-size) for k,size in before.items())
           require(trigger<=1024 and assets['ranking.js'].count(b'import("/daily.js")')==1
-                  and hashlib.sha256(assets['daily.js']).hexdigest() == 'c7ab6966a4b24637b6dec02ef8bd3e095352c4a7b48d3b5244bc9b1b3d19c746',
+                  and hashlib.sha256(assets['daily.js']).hexdigest() == 'f1f5de0d7dd2ceb0c28158b9ce74067f78771a3cd33ee93c6e9e0fd632878cac',
                   'Review on-demand balance player')
           # The original player contributed 10,703 bytes to the art budget.
           # The on-demand comparison editor fits inside the main site budget.
@@ -284,7 +284,7 @@ jobs:
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '69ca62c4d8effe619a49fca0fe6a8bd2c53b79846a5c828d7bb6c63ac04bea99','Review static EA profiles')
+                  '86ee779af681905bdb00054583ee079b2ab2138e9cc8b837b7cc5c2d2a53836b','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)

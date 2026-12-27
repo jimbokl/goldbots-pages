@@ -168,3 +168,7 @@
   .gb-method .summary h1 { font-size: 30px; }
   .gb-method .summary .label { font-size: 11px; letter-spacing: .8px; }
 }
+
+main nav.researchTabs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0;align-items:center}
+main .researchTabs a{display:inline-flex;align-items:center;min-height:44px;font:700 15px/1.3 system-ui,sans-serif;white-space:nowrap;color:#ffcf69}
+main .researchTabs a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px}
