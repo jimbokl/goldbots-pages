@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/permalinks.css">
 </head>
 <body class="archive gb-method">
-<header class="gbBar" id="siteBar"><nav aria-label="Main" class="gbNav"><a class="gbLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="siteToggle" aria-expanded="false" aria-controls="siteNav" hidden>Menu</button><div class="gbLinks" id="siteNav"><a href="/tier-list/">Rankings</a><a href="/compare/">Compare</a><a href="/experts/">Find an EA</a><a href="/lab/">Account lab</a><details class="gbTools"><summary>Tools</summary><div class="gbPanel"><div><b>Explore</b><a href="/presets/">Bot library</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/seasons/">MT5 by month</a><a href="/research/">Research</a><a href="/experts/mt5/aurum-orb-guard/">Aurum ORB Guard</a><a href="/experts/mt5/spectra/">Spectra</a></div><div><b>Test a strategy</b><a href="/hourly/martingale/">Martingale</a><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Hourly lab</a><a href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/walk-forward/">Walk-forward</a><a href="/hourly/portfolio/">Portfolio</a></div><div><b>Review results</b><a href="/optimizer/">Aurum optimizer</a><a href="/trade-history/">Trade history</a><a href="/gold-ea-mt5/">Cost lab</a><a href="/stress/">Stress test</a><a href="/studio/">Strategy studio</a><a href="/methodology/" aria-current="page">Methodology</a></div></div></details></div><a class="gbPlay" href="/?play">Play duel</a></nav></header>
+<header class="gbBar" id="siteBar"><nav aria-label="Main" class="gbNav"><a class="gbLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="siteToggle" aria-expanded="false" aria-controls="siteNav" hidden>Menu</button><div class="gbLinks" id="siteNav"><a href="/">Rankings</a><a href="/experts/">All Bots</a><a href="/compare/">Compare</a><a href="/experts/#favorites=1">Saved</a></div></nav></header>
 <main>
 <nav aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Methodology</span></nav>
 <article itemscope itemtype="https://schema.org/Article">
@@ -25,6 +25,9 @@
 <p class="label"><i></i>Historical simulation · Clock v2</p>
 <h1 itemprop="headline">How GoldBots ranks <em>XAUUSD</em> advisors</h1>
 <p class="answer" itemprop="description">The <a href="/tier-list/">EA rankings</a> open on Dec 1–24, 2026. All 3,258 listings are searchable. Of the 82 matched MT5 tests, 44 traded and 38 had no trades. The default order uses net profit divided by starting cash. Equal values share a place under the selected sort. A listing with no usable report or no trades stays searchable without a rank.</p>
+<h2>How to read the home ranking</h2>
+<p>The home ranking covers 82 identified MT5 advisors. Each month starts from $10,000. November covers 1–30 and December covers 1–24, 2026. Risk varies by advisor. We rank tests with trades, including losses and stop-outs. Changing the sort changes the ranking metric. Equal values share a place. Limits narrow the list while keeping original places. A test with no trades stays unranked. An untested listing has no performance figures.</p>
+<p>The charts show daily closing balances. Max DD measures the largest relative drop in equity during the test, including open positions. A stop-out ends a line early. Order warnings identify reported rejections. Compare opens the daily replay for the selected advisors or the three leaders for that month.</p>
 <h2>Which results are comparable?</h2>
 <p>Use EA catalog for named listings. For anonymous builds too, choose MT5 benchmark and the month you want. The <a href="/tier-list/#period=all">mixed archive</a> opens in March. Rankings can change with the comparison group. Each account starts at $10,000 with 1:100 leverage. Sizing, order rules and costs can differ. The return includes the costs recorded by the tester. A missing fee is unknown. Relative equity drawdown includes open losses and can exceed 100% in a stop-out.</p>
 <p>We link tested source revisions to their listing only when the evidence matches. An anonymous build has a stable test code. Different builds can trade identically. August used a different feed and only retested profitable March builds.</p>
@@ -113,7 +116,18 @@
 </section>
 </div>
 <div class="actions"><a href="/tier-list/">Compare all advisors</a><a href="/seasons/all-time/">Inspect the all-time record</a><a href="/lab/">Open Account Lab</a></div>
+<section id="tools" tabindex="-1">
+<h2>Advanced tools</h2>
+<p>Explore older tests, paper trading, account simulations and practice games. Each tool explains its own assumptions.</p>
+<div class="gbIndex"><div><h3>Explore</h3><a href="/tier-list/">Full test archive</a><a href="/experts/mt5/benchmarks/">MT5 reports</a><a href="/lab/">Account lab</a><a href="/#account-check">Quick account check</a><a href="/presets/">Bot library</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/seasons/">MT5 by month</a><a href="/research/">Research</a><a href="/experts/mt5/aurum-orb-guard/">Aurum ORB Guard</a><a href="/experts/mt5/spectra/">Spectra</a></div><div><h3>Test a strategy</h3><a href="/hourly/martingale/">Martingale</a><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Hourly lab</a><a href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/walk-forward/">Walk-forward</a><a href="/hourly/portfolio/">Portfolio</a></div><div><h3>Review results</h3><a href="/optimizer/">Aurum optimizer</a><a href="/trade-history/">Trade history</a><a href="/gold-ea-mt5/">Cost lab</a><a href="/stress/">Stress test</a><a href="/studio/">Strategy studio</a><a href="/methodology/">Methodology</a></div><div><h3>Practice</h3><a href="/?play">Play duel</a><a href="/?daily">Daily duel</a></div></div>
+</section>
+<section id="about" tabindex="-1"><h2>About GoldBots</h2>
+<p>GoldBots helps you find XAUUSD trading bots and compare their historical tests. We keep the original listing, the tested build and the test conditions separate. A listing alone has no return or rank.</p></section>
+<section id="social" tabindex="-1"><h2>Social links</h2>
+<p><a href="https://www.youtube.com/channel/UCG56zG3GPxON4YOoNHPVfoQ/">GoldBots Research on YouTube</a> · <a href="https://t.me/GoldBotsOnlineBot/arena">Telegram</a></p></section>
+<section id="legal" tabindex="-1"><h2>Legal and risk information</h2>
+<p>Historical simulations do not predict future returns. Trading can result in losses. GoldBots does not execute broker orders or recommend a purchase. Publisher links lead to third-party sites with their own terms. Saved listings stay in this browser.</p></section>
 </article>
 </main>
-</body>
+<nav aria-label="Resources" class="gbFoot"><a href="/methodology/">How we test</a><a href="/research/submit-gold-ea/">Request a test</a><a href="/research/">Research</a><a href="/methodology/#tools">Advanced tools</a><a href="/methodology/#about">About</a><a href="/methodology/#social">Social links</a><a href="/methodology/#legal">Legal</a></nav></body>
 </html>

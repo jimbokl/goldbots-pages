@@ -198,22 +198,31 @@ jobs:
           integrity = 'sha256-' + base64.b64encode(books.digest()).decode('ascii')
           require(len(assets['art/studies.webp'])+len(assets['art/roster.jpg'])<=651404,'Unexpected roster budget')
           require(b'href="/art/champion.webp" as="image" type="image/webp" fetchpriority="high"' in assets['index.html']
-                  and b'/art/studies.webp' in assets['market.css'], 'Review home asset priorities')
+                  and b'/art/studies.webp' not in assets['market.css'] and b'Gold Trading Bot' in assets['index.html'], 'Review home asset priorities')
           total = sum(map(len, assets.values()))
           extra = sum(len(assets[name]) for name in profiles_ea + catalogs + list(aliases) + ['ea-study.js','ea-study.css','profile.js','profile.css','ea-paths.js','sitemap.xml','art/portraits.jpg','profile-images.json'])
-          # The same static Tools menu is available on JS-disabled pages. Count only those
-          # verified repeated bytes against the new allowance, preserving the original limit.
-          tools = re.search(rb'<details class="gbTools">.*?</details>', assets['compare/index.html']).group()
-          require(len(tools) < 1400 and tools.count(b'<a ') == 18, 'Unexpected Tools menu')
+          # Check the four core links and charge the repeated resource menu once per page.
+          resources = (b'<nav aria-label="Resources" class="gbFoot"><a href="/methodology/">How we test</a>'
+                       b'<a href="/research/submit-gold-ea/">Request a test</a><a href="/research/">Research</a>'
+                       b'<a href="/methodology/#tools">Advanced tools</a><a href="/methodology/#about">About</a>'
+                       b'<a href="/methodology/#social">Social links</a><a href="/methodology/#legal">Legal</a></nav>')
+          primary = (b'<a href="/">Rankings</a><a href="/experts/">All Bots</a>'
+                     b'<a href="/compare/">Compare</a><a href="/experts/#favorites=1">Saved</a>')
           menu_bytes = 0
           for name, body in assets.items():
               if not name.endswith('.html') or name in aliases:
                   continue
               expected_count = 3 if name == 'index.html' else 1
-              require(body.replace(b' aria-current="page"', b'').count(tools) == expected_count,
-                      'Inconsistent Tools menu in '+name)
+              headers = re.findall(rb'<header class="gbBar"[^>]*>.*?</header>', body, re.S)
+              require(body.count(resources)==1 and len(headers)==expected_count and
+                      all(bar.count(b'<a ')==5 and primary in bar.replace(b' aria-current="page"', b'')
+                          for bar in headers), 'Inconsistent public navigation in '+name)
               if name not in profiles_ea and name not in catalogs and name not in studies and name!=catalog_test:
-                  menu_bytes += len(tools)*expected_count
+                  menu_bytes += len(resources)
+          index = assets['methodology/index.html']
+          require(all(b'id="'+key+b'"' in index for key in (b'tools',b'about',b'social',b'legal'))
+                  and all(b'href="'+url+b'"' in index for url in (b'/gold-ea-mt5/',b'/tier-list/',b'/?play',b'/lab/')),
+                  'Missing resource destination')
           # Allow the longer canonical MT5 prefix only on validated links in the preset projection.
           prefix_bytes = len(b'/experts/mt5') * assets['presets.js'].count(b'/experts/mt5/')
           require(prefix_bytes == 2070 * len(b'/experts/mt5'), 'Check the in-house preset links')
@@ -241,10 +250,10 @@ jobs:
           study_bytes = len(study_css) + sum(len(assets[name]) for name in study_files) + len(assets['research/gold-bot-monthly-results/index.html'])
           # The EQ2 audit and research entry page share the existing study allowance.
           # Its repeated menu was counted above. Count the article body only once.
-          study_bytes += sum(len(assets['research/'+slug+'/index.html'])-len(tools) for slug in ('gold-stop-execution','submit-gold-ea'))
+          study_bytes += sum(len(assets['research/'+slug+'/index.html'])-len(resources) for slug in ('gold-stop-execution','submit-gold-ea'))
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
-                  'd099a5b0d6ec43922522c301fc207ee3f1bbf4a20a457b067f9ed6e5604c8fee','Review static test evidence')
+                  'daf166d1984edb7c488e638311b538be17134d9d03ecd006016d347da61c4062','Review static test evidence')
           # Both practice clients include the same opt-in reply controls (+1,663 bytes each).
           # Count the new picker markup only on its two verified hosts. Keep the prior global ceiling.
           game = assets['play.js']
@@ -260,7 +269,7 @@ jobs:
           before = {'index.html':31419, 'market.js':79393, 'market.css':47141}
           trigger = sum(max(0,len(assets[k])-size) for k,size in before.items())
           require(trigger<=1024 and assets['market.js'].count(b'import("/daily.js")')==1
-                  and hashlib.sha256(assets['daily.js']).hexdigest() == 'f1fb08d47618a0b33130bd5f5b31a3d104eb6c59c4ad1b71e6db7c480b531928',
+                  and hashlib.sha256(assets['daily.js']).hexdigest() == 'c7ab6966a4b24637b6dec02ef8bd3e095352c4a7b48d3b5244bc9b1b3d19c746',
                   'Review on-demand balance player')
           # The original player contributed 10,703 bytes to the art budget.
           # The on-demand comparison editor fits inside the main site budget.
@@ -275,7 +284,7 @@ jobs:
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '1345a2ab226dc9354286ca4d8cc712792da88fcd0f03f415bead157511de6b16','Review static EA profiles')
+                  '69ca62c4d8effe619a49fca0fe6a8bd2c53b79846a5c828d7bb6c63ac04bea99','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -444,7 +453,7 @@ jobs:
                   require(page.has('link', rel='stylesheet', href='/playback.css') and
                           sources.pop(0)=='/playback.js' and 'defer' in scripts.pop(0), 'Missing backtest player')
               if mode in ('studio', 'stress', 'champions', 'directory', 'lab', 'guard'):
-                  require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('a', href=tier), 'Missing links')
+                  require(page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('a', href='/') and page.has('a',href='/methodology/#tools'), 'Missing links')
                   require(sources == ['/'+mode+'.js'] and 'defer' in scripts[0], 'Unexpected scripts')
                   if mode == 'guard':
                       require(page.has('select',id='runs') and page.has('canvas',id='curve') and
@@ -483,15 +492,15 @@ jobs:
                   require(sources == ['/season.js'] and 'defer' in scripts[0] and 'async' not in scripts[0]
                           and 'nomodule' not in scripts[0] and scripts[0].get('type', '') in ('', 'text/javascript', 'module'),
                           f'Broken season script at {path}')
-                  require(page.has('a', href='/') and page.has('a', href=guide)
-                          and (path == tier or page.has('a', href=tier)), f'Broken season navigation at {path}')
+                  require(page.has('a', href='/') and page.has('a', href='/methodology/#tools')
+                          and page.has('a',href='/experts/'), f'Broken season navigation at {path}')
                   continue
               if mode == 'guide':
                   require(sources == ['/guide.js'] and page.has('input', id='cost') and page.has('a', href='/'),
                           'Broken guide')
                   continue
               require(page.has('body', **{'data-mode': mode}) and page.has('button', id='method')
-                      and page.has('a', href=guide) and page.has('a', href=path + '?daily'),
+                      and page.has('a', href='/methodology/#tools') and page.has('a', href=path + '?daily'),
                       f'Broken game navigation at {path}')
               if mode == 'telegram':
                   require(page.has('meta', name='robots', content='noindex'), 'Missing Telegram noindex')

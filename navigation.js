@@ -2,27 +2,33 @@
   const small=matchMedia('(max-width: 1023px)');
   for (const header of document.querySelectorAll('.gbBar')) {
     const toggle=header.querySelector('.gbToggle');
-    const tools=header.querySelector('.gbTools');
-    const summary=tools.querySelector('summary');
     const expanded=()=>toggle.getAttribute('aria-expanded')==='true';
     function menu(open) {
-      tools.open=false;
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open?'Close menu':'Menu');
       toggle.textContent=open?'Close':'Menu';
     }
     function close(){
-      if(expanded()||tools.open)menu(false);
+      if(expanded())menu(false);
+    }
+    if(location.pathname==='/experts/'){
+      const mark=()=>{
+        const saved=new URLSearchParams(location.hash.slice(1)).get('favorites')==='1';
+        for(const link of header.querySelectorAll('.gbLinks a')){
+          if(link.pathname==='/experts/'&&!!link.hash===saved)link.setAttribute('aria-current','page');
+          else link.removeAttribute('aria-current');
+        }
+      };
+      mark();window.addEventListener('hashchange',mark);
+      window.addEventListener('pageshow',mark);
+      document.addEventListener('click',()=>queueMicrotask(mark));
     }
     menu(false);
     toggle.hidden=false;
     toggle.onclick=()=>menu(!expanded());
     header.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||e.isComposing)return;
-      if(tools.open){
-        tools.open=false;
-        summary.focus();
-      }else if(expanded()){
+      if(expanded()){
         close();
         toggle.focus();
       }
@@ -40,14 +46,12 @@
           e.preventDefault();
           window.scrollTo(0,0);
           if(expanded())toggle.focus();
-          else if(tools.contains(a))summary.focus();
         }
         close();
       }
     });
     document.addEventListener('focusin',e=>{
       if(!header.contains(e.target))close();
-      else if(!tools.contains(e.target))tools.open=false;
     });
     small.addEventListener?.('change',close);
     // The first pageshow can arrive after Menu has opened on a slow connection.
