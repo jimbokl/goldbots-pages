@@ -63,7 +63,7 @@ jobs:
               'art/OFL.txt': 8192, 'art/Barlow-Medium.ttf': 163840,
               'art/Barlow-SemiBold.ttf': 163840, 'art/BarlowSemiCondensed-BlackItalic.ttf': 163840,
               'art/clash.jpg': 786432, 'art/roster.jpg': 786432, 'art/duel.jpg': 786432,
-              'art/champion.webp': 150*1024,
+              'art/champion.webp': 136*1024, 'daily.js': 13*1024,
           }
           bots = Path('bots')
           require(not bots.is_symlink() and bots.is_dir(), 'Missing bot profiles')
@@ -121,7 +121,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7033, 'Incorrect public file count')
+          require(len(limits) == 7034, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -145,7 +145,7 @@ jobs:
               data = assets[name] = path.read_bytes()
               if name == 'art/champion.webp':
                   require(data[:4] == b'RIFF' and data[8:12] == b'WEBP' and
-                          hashlib.sha256(data).hexdigest() == '15e5bd189571dc0beca18a137ab0238324d6170a0c8a472b11a57675c6918c1b',
+                          hashlib.sha256(data).hexdigest() == '81a3f045ab94cd22ca62d9dc0ed72a66443a4b83c198874269de20e9d08fbaa1',
                           'Unreviewed championship illustration')
               elif name.endswith('.jpg'):
                   require(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), name)
@@ -247,8 +247,16 @@ jobs:
           require(all(assets[name].count(tag)==1 for tag in pair_controls for name in ('index.html','tier-list/index.html')),
                   'Expected one picker per leaderboard')
           feature_bytes = 2*(max(0,len(game)-28914)+sum(map(len,pair_controls)))
-          # Only the single pinned, size-limited hero can use its dedicated art allowance.
-          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-len(assets['recent.json'])-len(eq)-feature_bytes-len(assets['art/champion.webp']) <= 9216*1024
+          # Split R34B's 150 KiB between the illustration, optional module and the
+          # actual cost of its trigger. Keep the pre-existing total ceiling.
+          before = {'index.html':31419, 'market.js':79393, 'market.css':47141}
+          trigger = sum(max(0,len(assets[k])-size) for k,size in before.items())
+          require(trigger<=1024 and assets['market.js'].count(b'import("/daily.js")')==1
+                  and hashlib.sha256(assets['daily.js']).hexdigest() == '5bd818fd14acec4483b4883eb321fc59d70b4a1d783a9976e84be5afc3d5151d',
+                  'Review on-demand balance player')
+          home_bytes = trigger+len(assets['art/champion.webp'])+len(assets['daily.js'])
+          require(home_bytes <= 150*1024, 'Unexpected home assets')
+          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-len(assets['recent.json'])-len(eq)-feature_bytes-home_bytes <= 9216*1024
                   and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
