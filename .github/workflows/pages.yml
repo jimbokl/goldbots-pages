@@ -44,7 +44,7 @@ jobs:
           # Maximum bytes per asset. The workflow belongs only in the checkout.
           limits = {
               '.nojekyll': 0, 'CNAME': 32, '404.html': 4096,
-              'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096, 'identity.js': 5500, 'ranking.js': 16000,
+              'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 12*1024, 'identity.js': 5500, 'ranking.js': 16000,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'league.js':94*1024,'league.css':15*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
@@ -54,7 +54,7 @@ jobs:
               'playback.js': 57344, 'playback.css': 20480,
               'lab/index.html': 24576, 'lab.js': 150*1024, 'lab.css': 81920,
               'experts/mt5/aurum-orb-guard/index.html': 24576, 'guard.js': 3 * 1024**2, 'guard.css': 49152,
-              'market.js': 131072, 'market.css': 49152,
+              'market.js': 131072, 'market.css': 51*1024, 'fvg.js': 165*1024,
               'studio/index.html': 32768, 'studio.js': 65536, 'studio.css': 32768,
               'stress/index.html': 98304, 'stress.css': 16384,
               'seasons/index.html': 24576, 'champions.css': 24576, 'champions.js': 32768,
@@ -63,7 +63,7 @@ jobs:
               'art/OFL.txt': 8192, 'art/Barlow-Medium.ttf': 163840,
               'art/Barlow-SemiBold.ttf': 163840, 'art/BarlowSemiCondensed-BlackItalic.ttf': 163840,
               'art/clash.jpg': 786432, 'art/roster.jpg': 786432, 'art/duel.jpg': 786432,
-              'art/champion.webp': 136*1024, 'daily.js': 10703+8*1024, 'finder.js': 11500,
+              'art/champion.webp': 136*1024, 'daily.js': 22*1024, 'finder.js': 11500,
               'art/studies.webp': 82436,
           }
           bots = Path('bots')
@@ -95,7 +95,7 @@ jobs:
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
           limits.update({'ea-study.js':34*1024,'ea-study.css':16*1024,
-                         'profile.js':86*1024,'profile.css':40*1024,'profile-images.json':190*1024,
+                         'profile.js':92*1024,'profile.css':46*1024,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':9*1024,'compare.css':12*1024,
                          'compare.js':54*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
@@ -114,7 +114,7 @@ jobs:
                       for platform,count in (('mt5',40),('mt4',12)) for j in range(1,count+1)]
           linked = {row['source'] for row in json.loads(Path('benchmarks.json').read_bytes()) if row.get('source')}
           require(len(linked)==92 and all(type(i) is int and 1<=i<=3258 for i in linked),'Bad EA assignments')
-          limits.update({p:9856 if i in linked else 8192 for i,p in enumerate(profiles_ea,1)})
+          limits.update({p:10880 if i in linked else 8192 for i,p in enumerate(profiles_ea,1)})
           limits.update({p:16*1024 for p in catalogs})
           limits.update({p:1024 for p in aliases})
           limits.update({'ea-paths.js':132*1024,'ea-move.js':512})
@@ -122,7 +122,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7038, 'Incorrect public file count')
+          require(len(limits) == 7039, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -266,10 +266,11 @@ jobs:
           feature_bytes = 2*(max(0,len(game)-28914)+sum(map(len,pair_controls)))
           # Split R34B's 150 KiB between the illustration, optional module and the
           # actual cost of its trigger. Keep the pre-existing total ceiling.
-          before = {'index.html':31419, 'market.js':79393, 'market.css':47141}
+          # Full table and interactive comparison layout are charged to the global CSS budget.
+          before = {'index.html':31419, 'market.js':79393, 'market.css':51200}
           trigger = sum(max(0,len(assets[k])-size) for k,size in before.items())
           require(trigger<=1024 and assets['ranking.js'].count(b'import("/daily.js")')==1
-                  and hashlib.sha256(assets['daily.js']).hexdigest() == 'f1f5de0d7dd2ceb0c28158b9ce74067f78771a3cd33ee93c6e9e0fd632878cac',
+                  and hashlib.sha256(assets['daily.js']).hexdigest() == '3a52a8566c8ef002c72fde31c15d65680e890fb00469fcdf00520b7f1bef5b71',
                   'Review on-demand balance player')
           # The original player contributed 10,703 bytes to the art budget.
           # The on-demand comparison editor fits inside the main site budget.
@@ -279,12 +280,14 @@ jobs:
                   'Review home and arena payloads')
           home_bytes = trigger+len(assets['art/champion.webp'])+min(player,10703)
           require(home_bytes <= 150*1024, 'Unexpected home assets')
-          require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-len(assets['recent.json'])-len(eq)-feature_bytes-home_bytes <= 9216*1024
+          # Only FvgGold may use the isolated historical event model.
+          require(hashlib.sha256(assets['fvg.js']).hexdigest() == '6ab6f97fdc45bf5478bfcaf92f9604dbd98d3fab02e541a36da6dd0466ac60fd','Review FvgGold replay')
+          require(total-len(assets['fvg.js'])-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-len(assets['recent.json'])-len(eq)-feature_bytes-home_bytes <= 9216*1024
                   and extra <= 26*1024*1024, 'Unexpected site or directory size')
           require(hashlib.sha256(assets['profile-images.json']).hexdigest() ==
                   '98b57dac627b04bf8d90175c2bc58f79ac7785f9cd7808bf54a1e46d4bc88b79','Review artwork sources')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in profiles_ea)).hexdigest() ==
-                  '86ee779af681905bdb00054583ee079b2ab2138e9cc8b837b7cc5c2d2a53836b','Review static EA profiles')
+                  '6e9b3a63f1f9da0b389c3d0de9438c6d9a1c88b1c9d22394ca80c56dabefb10c','Review static EA profiles')
           require(assets['CNAME'] in (b'goldbots.online', b'goldbots.online\n'), 'Incorrect CNAME')
           for script in (name for name in limits if name.endswith('.js')):
               subprocess.run(['node', '--check', script], check=True)
@@ -386,6 +389,9 @@ jobs:
                   if mode in ('profile','compare','benchmark'):
                       expected_scripts.insert(-1, '/ea-study.js')
                       require(page.has('link', rel='stylesheet', href='/ea-study.css'), path)
+                  if mode=='profile' and path==routes[1]:
+                      expected_scripts.append('/fvg.js')
+                      require(page.has('section',id='fvg'),path)
                   require(sources==expected_scripts and all('defer' in script for script in scripts)
                           and page.has('link', rel='stylesheet', href='/'+mode+'.css') and page.has('h1'),path)
                   continue

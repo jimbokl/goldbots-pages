@@ -16,21 +16,25 @@
 <header class="gbBar" id="homeBar"><nav aria-label="Main" class="gbNav"><a class="gbLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="homeToggle" aria-expanded="false" aria-controls="homeNav" hidden>Menu</button><div class="gbLinks" id="homeNav"><a href="/" aria-current="page">Rankings</a><a href="/experts/">All Bots</a><a href="/compare/">Compare</a><a href="/experts/#favorites=1">Saved</a></div></nav></header>
 <main id="homeMain">
 <section id="finder" tabindex="-1" aria-labelledby="finderTitle">
-<div class="homeArtwork" aria-hidden="true"></div>
+
 <svg class="hcDefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="hcWash" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#55eabd" stop-opacity=".24"/><stop offset="1" stop-color="#55eabd" stop-opacity="0"/></linearGradient>
 <path id="hcBranch" d="M22 39Q8 34 8 17Q9 30 22 39M9 19Q4 14 9 7Q12 12 9 19M9 25Q2 22 2 15Q8 17 9 25M12 31Q4 29 3 23Q10 25 12 31M16 36Q8 36 6 30Q13 31 16 36M22 40Q15 42 11 37Q17 36 22 40M9 22Q9 15 15 13Q15 18 9 22M10 28Q10 21 15 19Q15 24 10 28M13 33Q11 27 16 25Q17 29 13 33M18 37Q14 33 18 30Q21 34 18 37"/>
 </defs></svg>
 <div class="homeCopy">
 <h1 id="finderTitle">Gold Trading Bot <span>Rankings</span></h1>
-<p id="hcTerms">Independent XAUUSD backtests</p>
+<p id="hcTerms">XAUUSD · MT5 backtests · $10,000 per test · Risk varies by bot</p>
 <div id="goldSearchBox"><a href="/experts/">Search all advisors →</a></div>
-<p class="rkCoverage"><b>3,258</b> listings <span>·</span> <b id="rkTested">82</b> tested <span>·</span> <b id="rkCount">44</b> traded</p>
+<div class="rkCoverage"><a href="/experts/">Browse 3,258 bots →</a></div>
 </div>
 </section>
 <div class="hcResults">
+<div class="rkSheet">
+<div class="rkSummary"><h2>Leaderboard</h2><p><b id="rkCount">44</b> traded <span>of</span> <b id="rkTested">82</b> tested</p>
+<a class="rkDemo" href="/experts/mt5/fvggold-2/#fvg">Try an interactive backtest →</a></div>
 <div id="rankControls" hidden>
 <div class="rkTools">
+
 <label><span class="hcLabel">Test period</span><select id="rkPeriod">
 <option value="12">Dec 1–24, 2026</option><option value="11">Nov 1–30, 2026</option>
 <option value="august">Aug 2026 · Selected sample ↗</option><option value="base">March 2026 ↗</option>
@@ -53,7 +57,7 @@
 <p>Each month starts fresh. Previously selected settings were locked before these two tests. The <a href="/tier-list/#show=grids&amp;mode=best">optimization archive</a> uses other periods. <a href="/experts/#platform=MT4">Browse MT4 listings</a> without MT5 results.</p>
 </div></details>
 </div>
-<p id="rkTerms">Historical MT5 tests · $10,000 each · Risk varies by bot</p>
+<p id="rkTerms" hidden>Historical MT5 tests · $10,000 each · Risk varies by bot</p>
 <div id="rkSelection" hidden></div><button hidden id="rkRetry">Retry</button>
 <p id="rkStatus" role="status"></p>
 </div>
@@ -87,6 +91,8 @@
 <a href="/tier-list/#show=both&amp;mode=december&amp;named=1">Compare months →</a>
 </div>
 </div>
+</div>
+<aside id="rkSpot" aria-label="Bot performance" hidden></aside>
 <div id="homePeriods" hidden><a href="/">← Rankings</a>
 <section id="homeHistory" aria-labelledby="historyPeriod" hidden>
 <h2 id="historyPeriod"></h2>

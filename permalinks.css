@@ -169,6 +169,21 @@
   .gb-method .summary .label { font-size: 11px; letter-spacing: .8px; }
 }
 
+#study { scroll-margin-top: 80px; border-top: 1px solid #354354; margin-top: 2rem; }
+#pilotPanel { min-width: 0; padding: 16px; border: 1px solid #37465b; background: #101923; border-radius: 12px; }
+#pilotPanel [hidden], #pilotPanel[hidden] { display: none; }
+.pilotButtons { display: flex; flex-wrap: wrap; gap: 10px; }
+#pilotPanel button, #pilotPanel summary { font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; }
+#pilotPanel button { padding: 8px 14px; border-radius: 8px; border: 1px solid #657589; background: transparent; color: #eef4fa; }
+#pilotPanel #pilotStart { background: #ffca53; border-color: #ffca53; color: #15191f; }
+#pilotPanel :focus-visible { outline: 3px solid #92e7fb; outline-offset: 3px; }
+#pilotPanel summary { color: #92e7fb; padding: 10px 0; }
+#pilotPanel li a { display: inline-block; padding-block: 10px; }
+#pilotPanel details { border-block: 1px solid #334455; }
+#pilotPanel dl { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+#pilotPanel dd { margin: 0; text-align: right; color: white; font-variant-numeric: tabular-nums; }
+#pilotData { display: block; box-sizing: border-box; margin: 8px 0; width: 100%; padding: 8px; border: 1px solid #62748b; color: white; background: #0b121e; font-size: 16px; }
+
 main nav.researchTabs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0;align-items:center}
 main .researchTabs a{display:inline-flex;align-items:center;min-height:44px;font:700 15px/1.3 system-ui,sans-serif;white-space:nowrap;color:#ffcf69}
 main .researchTabs a[aria-current]{color:#fff;text-decoration:underline;text-underline-offset:6px}

@@ -321,7 +321,7 @@ body main a.gbHandoff[aria-disabled=true] {color:#adb8c8;cursor:default}
   body header.gbBar[id] nav.gbNav {padding:0 10px;gap:6px}
   body header.gbBar[id] .gbNav .gbLogo {font-size:19px}
   body header.gbBar[id] .gbLinks {font-size:15px}
-  body header.gbBar[id] .gbToggle:before {display:none}
+
   body .gbGameActions {justify-content:space-between;gap:4px}
   body .gbGameActions :is(a,button) {font-size:14px;padding:0 2px}
   body .gbGameActions #mine {margin-left:0;padding:0 4px}
@@ -348,4 +348,33 @@ body nav.gbFoot a:is(:hover,:focus-visible),body #tools .gbIndex a:is(:hover,:fo
 @media(max-width:560px){
   body nav.gbFoot {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
   body nav.gbFoot a {justify-content:center}
+}
+
+body header.gbBar[id] nav.gbNav {width:92%;max-width:2630px;min-height:74px;padding:0;gap:clamp(22px,3vw,75px);font:580 clamp(15px,1vw,20px)/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body header.gbBar[id] .gbNav .gbLogo{font:740 clamp(24px,1.56vw,34px)/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+body header.gbBar[id] .gbNav .gbLinks{display:flex;flex-flow:row nowrap;flex:0 1 auto;gap:clamp(16px,2.4vw,60px);padding:0;margin-right:auto}
+body header.gbBar[id] .gbNav .gbLinks a {position:relative;background:none;min-height:72px}
+body header.gbBar[id] .gbLinks a[aria-current]::after{content:"";position:absolute;inset:auto 0 0;height:3px;border-radius:4px;background:#ffca53}
+body header.gbBar[id] .gbNav .gbToggle:not([hidden]){display:flex!important;order:5;gap:10px;font-weight:600}
+body header.gbBar[id] .gbToggle:before{display:block;content:"";width:16px;height:2px;background:currentColor;box-shadow:0 -5px,0 5px}
+body header.gbBar[id] .gbMore:not([hidden]){display:grid;position:absolute;inset:calc(100% - 1px) 0 auto auto;width:min(320px,100%);max-height:65dvh;overflow:auto;background:#151e2a;padding:10px;border:1px solid #364253;border-radius:13px;box-shadow:0 16px 54px #0009}
+body header.gbBar[id] .gbMore a{justify-content:flex-start;padding:0 14px}
+body header.gbBar[id] .gbMore a:hover{background:#242f40}
+@media(max-width:1023px){
+ body header.gbBar[id] nav.gbNav{gap:16px;flex-wrap:nowrap}
+ body header.gbBar[id] .gbNav .gbLinks{gap:20px;order:2}
+ body header.gbBar[id] .gbNav .gbLinks a{width:auto}
+}
+@media(max-width:730px){
+ body header.gbBar[id] nav.gbNav {width:100%;padding:4px 14px 0;gap:0;flex-wrap:wrap;font-size:14px}
+ body header.gbBar[id] .gbNav .gbLogo{font-size:21px}
+ body header.gbBar[id] .gbNav .gbToggle:not([hidden]){order:2}
+ body header.gbBar[id] .gbNav .gbLinks {flex:1 0 100%;justify-content:space-between;order:3;gap:0;font:inherit}
+ body header.gbBar[id] .gbNav .gbLinks a{min-height:44px}
+ body header.gbBar[id] .gbNav .gbLinks a:last-child:before{display:none}
+}
+/* A few legacy shells set a 44px action height. Align the actual link hit areas as well as the text. */
+@media(min-width:731px){
+ body header.gbBar[id] nav.gbNav .gbLinks>a {min-height:72px!important;height:72px}
+ body header.gbBar[id] nav.gbNav .gbLogo{margin-right:0}
 }

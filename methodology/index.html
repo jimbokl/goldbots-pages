@@ -50,7 +50,7 @@
 </figure>
 </div>
 <nav class="method-jumps" aria-label="In this article">
-<a href="#coverage">Price sources</a><a href="#clock">Clock v2</a><a href="#costs">Trading costs</a><a href="#returns">Returns and drawdown</a><a href="#ties">Ties</a><a href="#evidence">Other simulations</a>
+<a href="#coverage">Price sources</a><a href="#clock">Clock v2</a><a href="#costs">Trading costs</a><a href="#returns">Returns and drawdown</a><a href="#ties">Ties</a><a href="#other-simulations">Other simulations</a><a href="#study">Usability test</a>
 </nav>
 <div itemprop="articleBody">
 <section id="coverage">
@@ -107,7 +107,7 @@
 <p>In <a href="/seasons/2026/03/">March 2026</a>, Aurum, Reversal 4h 2.5R and Reversal 4h 3R each lost $87.74 in 16 trades with the same drawdown. Their names decided places 28 to 30.</p>
 <p>Tier A starts at +1%. Tier B covers positive returns below +1%. Tier C runs from above −1% through zero. Tier D covers −1% or worse. A preset with no completed trade stays unranked. Only finished months with observations receive titles.</p>
 </section>
-<section id="evidence">
+<section id="other-simulations">
 <h2>Why do other GoldBots results differ?</h2>
 <p>The rankings use a 30-minute historical simulation. The same preset name can appear in another test with a different clock, budget or execution model.</p>
 <dl>
@@ -119,7 +119,34 @@
 </section>
 </div>
 <div class="actions"><a href="/tier-list/">Compare all advisors</a><a href="/seasons/all-time/">Inspect the all-time record</a><a href="/lab/">Open Account Lab</a></div>
-<section id="tools" tabindex="-1">
+<section id="study" tabindex="-1">
+<h2>Try a short usability test</h2>
+<p>Help check how quickly you can find a bot and read its history. Participation is optional. If someone is guiding your test, follow their tasks before opening the speed check.</p>
+<noscript>Turn on JavaScript to run this optional test.</noscript>
+<div id="pilotPanel" hidden>
+<p>Starting a trial stores counts and load times in this tab. The trial counts search choices and misses, profile and report views, comparisons, replays, saves and link clicks. It never saves your search terms, files or page addresses. Nothing is sent to us by the trial. You can inspect the totals below, share them yourself or delete them at any time.</p>
+<div class="pilotButtons"><button id="pilotStart" type="button">Start a local trial</button><button type="button" id="pilotErase">Stop and delete</button></div>
+<p id="pilotMessage" role="status"></p>
+<div id="pilotResults" hidden>
+<p><a href="/">Begin at Rankings</a> · Return here using <strong>Trial results</strong> in the footer or your browser’s Back button.</p>
+<details><summary>Optional page speed check</summary>
+<p>Open each page here in this tab. Wait for the results, then go Back. Leave the screen on and avoid tapping during each load. Use a fresh trial to repeat.</p>
+<ol>
+<li><a href="/">Ranking and report buttons</a></li>
+<li><a href="/experts/817/">Advisor profile</a></li>
+<li><a href="/experts/mt5/benchmarks/b124/#month=december">December report</a></li>
+<li><a id="pilotPair" href="/compare/#pair=0dffdb30c79be193994e&amp;kind=december&amp;ids=B124,B166">Monthly comparison</a></li>
+<li><a href="/#results=mt5&amp;day=2026-11-30&amp;bots=B236.B004">Daily replay</a></li>
+</ol></details>
+<h3>Your trial results</h3>
+<p>Milliseconds from navigation to the first visible control on a new page. This includes loading time and can reflect browser caching. Restored pages and interrupted loads may have no sample. These times do not measure how fast you understood the page.</p>
+<dl id="pilotStats"></dl>
+<details><summary>Inspect or copy the counts</summary>
+<p>Share only if you choose. Restarts count manual starts after the first one in this tab. Page views can include Back. Clicks do not confirm a sent request or a visit to another site.</p>
+<label for="pilotData">Trial summary</label><textarea id="pilotData" readonly rows="6" spellcheck="false"></textarea>
+</details>
+</div></div></section>
+\n<section id="tools" tabindex="-1">
 <h2>Advanced tools</h2>
 <p>Explore older tests, paper trading, account simulations and practice games. Each tool explains its own assumptions.</p>
 <div class="gbIndex"><div><h3>Explore</h3><a href="/tier-list/#show=catalog">Full test archive</a><a href="/experts/mt5/benchmarks/">MT5 reports</a><a href="/lab/">Account lab</a><a href="/#account-check">Quick account check</a><a href="/presets/">Bot library</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/seasons/">MT5 by month</a><a href="/research/">Research</a><a href="/experts/mt5/aurum-orb-guard/">Aurum ORB Guard</a><a href="/experts/mt5/spectra/">Spectra</a></div><div><h3>Test a strategy</h3><a href="/hourly/martingale/">Martingale</a><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Hourly lab</a><a href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/walk-forward/">Walk-forward</a><a href="/hourly/portfolio/">Portfolio</a></div><div><h3>Review results</h3><a href="/optimizer/">Aurum optimizer</a><a href="/trade-history/">Trade history</a><a href="/gold-ea-mt5/">Cost lab</a><a href="/stress/">Stress test</a><a href="/studio/">Strategy studio</a><a href="/methodology/">Methodology</a></div><div><h3>Practice</h3><a href="/?play">Play duel</a><a href="/?daily">Daily duel</a></div></div>
