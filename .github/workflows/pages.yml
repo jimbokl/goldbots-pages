@@ -63,7 +63,8 @@ jobs:
               'art/OFL.txt': 8192, 'art/Barlow-Medium.ttf': 163840,
               'art/Barlow-SemiBold.ttf': 163840, 'art/BarlowSemiCondensed-BlackItalic.ttf': 163840,
               'art/clash.jpg': 786432, 'art/roster.jpg': 786432, 'art/duel.jpg': 786432,
-              'art/champion.webp': 136*1024, 'daily.js': 13*1024,
+              'art/champion.webp': 136*1024, 'daily.js': 10703+8*1024, 'finder.js': 11500,
+              'art/studies.webp': 82436,
           }
           bots = Path('bots')
           require(not bots.is_symlink() and bots.is_dir(), 'Missing bot profiles')
@@ -121,7 +122,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7034, 'Incorrect public file count')
+          require(len(limits) == 7036, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -147,6 +148,10 @@ jobs:
                   require(data[:4] == b'RIFF' and data[8:12] == b'WEBP' and
                           hashlib.sha256(data).hexdigest() == '81a3f045ab94cd22ca62d9dc0ed72a66443a4b83c198874269de20e9d08fbaa1',
                           'Unreviewed championship illustration')
+              elif name in ('art/studies.webp', 'art/roster.jpg'):
+                  approved = {'art/studies.webp':'6a2e513be536b8bfa8c854687032beb1fa758c61d25e2d507bd0e1e979ce21b9',
+                              'art/roster.jpg':'51081fdceb6f56da282d93963dbb6a2873e709d415b071345145e545dc46c140'}
+                  require(hashlib.sha256(data).hexdigest()==approved[name], 'Review arena art encodes')
               elif name.endswith('.jpg'):
                   require(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), name)
               elif name.endswith('.ttf'):
@@ -191,6 +196,9 @@ jobs:
           require(books.hexdigest() == 'c30b992d9437b6261cb6f033ba461e1ea99b2b21744e0c671e9338f4e660b3f0',
                   'Review historical unit data before publication')
           integrity = 'sha256-' + base64.b64encode(books.digest()).decode('ascii')
+          require(len(assets['art/studies.webp'])+len(assets['art/roster.jpg'])<=651404,'Unexpected roster budget')
+          require(b'href="/art/champion.webp" as="image" type="image/webp" fetchpriority="high"' in assets['index.html']
+                  and b'/art/studies.webp' in assets['market.css'], 'Review home asset priorities')
           total = sum(map(len, assets.values()))
           extra = sum(len(assets[name]) for name in profiles_ea + catalogs + list(aliases) + ['ea-study.js','ea-study.css','profile.js','profile.css','ea-paths.js','sitemap.xml','art/portraits.jpg','profile-images.json'])
           # The same static Tools menu is available on JS-disabled pages. Count only those
@@ -252,9 +260,15 @@ jobs:
           before = {'index.html':31419, 'market.js':79393, 'market.css':47141}
           trigger = sum(max(0,len(assets[k])-size) for k,size in before.items())
           require(trigger<=1024 and assets['market.js'].count(b'import("/daily.js")')==1
-                  and hashlib.sha256(assets['daily.js']).hexdigest() == '5bd818fd14acec4483b4883eb321fc59d70b4a1d783a9976e84be5afc3d5151d',
+                  and hashlib.sha256(assets['daily.js']).hexdigest() == 'f1fb08d47618a0b33130bd5f5b31a3d104eb6c59c4ad1b71e6db7c480b531928',
                   'Review on-demand balance player')
-          home_bytes = trigger+len(assets['art/champion.webp'])+len(assets['daily.js'])
+          # The original player contributed 10,703 bytes to the art budget.
+          # The on-demand comparison editor fits inside the main site budget.
+          # Charge every new byte there and require the JPEG savings to cover it.
+          player = len(assets['daily.js'])
+          require(player+len(assets['art/studies.webp'])+len(assets['art/roster.jpg'])<=10703+651404,
+                  'Review home and arena payloads')
+          home_bytes = trigger+len(assets['art/champion.webp'])+min(player,10703)
           require(home_bytes <= 150*1024, 'Unexpected home assets')
           require(total-extra-study_bytes-menu_bytes-prefix_bytes-league_bytes-len(assets['benchmarks.json'])-len(assets['recent.json'])-len(eq)-feature_bytes-home_bytes <= 9216*1024
                   and extra <= 26*1024*1024, 'Unexpected site or directory size')
@@ -336,6 +350,9 @@ jobs:
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
               if path==tier or mode in ('static','directory','history','presets','compare','lab','champions'):
                   require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
+              if mode in ('static', 'lab'):
+                  require(sources.pop(0)=='/finder.js' and scripts.pop(0)=={'defer':None,'src':'/finder.js'},
+                          'Missing shared catalog lookup at '+path)
               if mode=='testcatalog':
                   require(page.has('link',rel='stylesheet',href='/benchmark.css') and not scripts and page.has('h1'),path)
                   require(all(page.has('a',href='/'+p[:-10]) for p in studies),path)
