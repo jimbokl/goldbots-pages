@@ -93,7 +93,7 @@ jobs:
           limits.update({'hourly/portfolio/index.html':10*1024,'team.js':60*1024,'team.css':19*1024})
           limits.update({'h1-books.js':80*1024})
           limits.update({'ea-study.js':34*1024,'ea-study.css':16*1024,
-                         'profile.js':96*1024,'profile.css':36*1024,'profile-images.json':190*1024,
+                         'profile.js':86*1024,'profile.css':40*1024,'profile-images.json':190*1024,
                          'art/portraits.jpg':680*1024,'compare/index.html':9*1024,'compare.css':12*1024,
                          'compare.js':54*1024,'hourly/martingale/index.html':14*1024,
                          'recovery.css':16*1024,'recovery.js':40*1024})
