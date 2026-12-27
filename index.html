@@ -16,17 +16,22 @@
 <header class="gbBar" id="homeBar"><nav aria-label="Main" class="gbNav"><a class="gbLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="homeToggle" aria-expanded="false" aria-controls="homeNav" hidden>Menu</button><div class="gbLinks" id="homeNav"><a href="/tier-list/">Rankings</a><a href="/compare/">Compare</a><a href="/experts/">Find an EA</a><a href="/lab/">Account lab</a><details class="gbTools"><summary>Tools</summary><div class="gbPanel"><div><b>Explore</b><a href="/presets/">Bot library</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/seasons/">MT5 by month</a><a href="/research/">Research</a><a href="/experts/mt5/aurum-orb-guard/">Aurum ORB Guard</a><a href="/experts/mt5/spectra/">Spectra</a></div><div><b>Test a strategy</b><a href="/hourly/martingale/">Martingale</a><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Hourly lab</a><a href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/walk-forward/">Walk-forward</a><a href="/hourly/portfolio/">Portfolio</a></div><div><b>Review results</b><a href="/optimizer/">Aurum optimizer</a><a href="/trade-history/">Trade history</a><a href="/gold-ea-mt5/">Cost lab</a><a href="/stress/">Stress test</a><a href="/studio/">Strategy studio</a><a href="/methodology/">Methodology</a></div></div></details></div><a class="gbPlay" href="/?play">Play duel</a></nav></header>
 <main id="homeMain">
 <section id="finder" tabindex="-1" aria-labelledby="finderTitle">
-<div class="homeArtwork" aria-hidden="true">
-<div class="homeHalo"></div><div class="homePilot"></div>
-</div>
+<div class="homeArtwork" aria-hidden="true"></div>
+<svg class="hcDefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="hcWash" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#55eabd" stop-opacity=".24"/><stop offset="1" stop-color="#55eabd" stop-opacity="0"/></linearGradient>
+<path id="hcBranch" d="M22 39Q8 34 8 17Q9 30 22 39M9 19Q4 14 9 7Q12 12 9 19M9 25Q2 22 2 15Q8 17 9 25M12 31Q4 29 3 23Q10 25 12 31M16 36Q8 36 6 30Q13 31 16 36M22 40Q15 42 11 37Q17 36 22 40M9 22Q9 15 15 13Q15 18 9 22M10 28Q10 21 15 19Q15 24 10 28M13 33Q11 27 16 25Q17 29 13 33M18 37Q14 33 18 30Q21 34 18 37"/>
+</defs></svg>
 <div class="homeCopy">
-<h1 id="finderTitle">Gold bot <span>championship</span></h1>
-<p id="hcAdmission">January 2027 season pending <b>0 of 3,258 EAs admitted</b></p>
+<p id="hcAdmission"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H18V8C18 18 6 18 6 8ZM6 5H2C2 10 3 12 7 12M18 5H22C22 10 21 12 17 12M12 16V21M8 21H16"/></svg>January 2027 season <span>pending</span></p>
+<h1 id="finderTitle">Gold Bot <span>Championship</span></h1>
 <p id="hcTerms">$1,000 per EA · $5 planned loss · $10 target after fees</p>
-<div class="homeBrowse">
-<a href="/tier-list/#show=catalog&amp;mode=december">Browse all 3,258 advisors <span aria-hidden="true">→</span></a>
-</div>
+<p id="hcCount">0 of 3,258 EAs admitted</p>
+<div class="hcFind">
 <div id="goldSearchBox"><a href="/experts/">Browse EA listings</a></div>
+<div class="homeBrowse">
+<a href="/tier-list/#show=catalog&amp;mode=december" aria-label="Browse all 3,258 advisors">Browse all <span aria-hidden="true">→</span></a>
+</div>
+</div>
 </div>
 <a id="marketLink" href="/seasons/all-time/">
 <div><span class="homeSymbol">XAU/USD</span><strong id="homePrice">All seasons</strong></div>
@@ -34,6 +39,7 @@
 <span id="homeTime">See historical results</span><span class="homeArrow" aria-hidden="true">↗</span>
 </a>
 </section>
+<div class="hcResults">
 <div id="homePeriods" role="group" aria-label="Ranking period">
 <a href="/tier-list/#show=catalog&amp;mode=december" data-window="mt5" aria-current="true">MT5</a>
 <a href="/seasons/#season=2026-12" data-window="season">Season</a>
@@ -46,15 +52,21 @@
 <div class="eaPeriod"><div><h2 id="eaLeadersTitle">Top named MT5 bots</h2>
 <p>Dec 1–24, 2026 · Historical tests · $10,000 each</p></div>
 <a href="/tier-list/#show=verified&amp;mode=december">All 44 with trades →</a></div>
-<div class="eaPodium"><a href="/experts/mt5/benchmarks/b124/#month=december" class="eaWinner">
-<span class="eaPlace">#1</span><span class="eaWinnerName">Gold M5 Scalper v5</span>
-<b>+24.74%</b><span class="eaStats">8.22% equity drawdown · 149 trades</span>
+<div class="hcColumns" aria-hidden="true"><span>Rank</span><span>Advisor</span><span>Daily balance</span><span>Return</span><span>Equity DD</span><span>Trades</span></div><div class="eaPodium"><a href="/experts/mt5/benchmarks/b124/#month=december" class="eaWinner">
+<span class="eaPlace"><svg aria-hidden="true" viewBox="0 0 54 44"><use href="#hcBranch"/><use href="#hcBranch" transform="translate(54) scale(-1 1)"/></svg><span class="hcLabel">#</span>1</span><span class="eaWinnerName">Gold M5 Scalper v5</span>
+<svg class="hcCurve" aria-hidden="true" viewBox="-4 0 248 42" preserveAspectRatio="none"><path d="M0,38.00 10,29.82 20,31.53 30,24.31 40,26.53 50,26.53 60,26.53 70,27.41 80,28.98 90,21.73 100,22.83 110,11.76 120,11.76 130,11.76 140,14.18 150,16.64 160,10.03 170,11.29 180,13.83 190,13.83 200,13.83 210,6.50 220,10.24 230,12.11 240,13.26V41H0Z" fill="url(#hcWash)"/><path d="M0,38.00 10,29.82 20,31.53 30,24.31 40,26.53 50,26.53 60,26.53 70,27.41 80,28.98 90,21.73 100,22.83 110,11.76 120,11.76 130,11.76 140,14.18 150,16.64 160,10.03 170,11.29 180,13.83 190,13.83 200,13.83 210,6.50 220,10.24 230,12.11 240,13.26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="240" cy="13.26" r="3" fill="currentColor"/></svg>
+<b>+24.74%</b><span class="eaStats"><span class="hcDD">8.22%<span class="hcLabel"> equity drawdown</span><span aria-hidden="true"> DD</span></span>
+<span class="hcTrades">149<span class="hcLabel"> trades</span></span></span>
 </a><a href="/experts/mt5/benchmarks/b235/#month=december" class="eaWinner">
-<span class="eaPlace">#2</span><span class="eaWinnerName">Gold FVG 1m EA</span>
-<b>+20.53%</b><span class="eaStats">5.02% equity drawdown · 78 trades · Order rejected</span>
+<span class="eaPlace"><svg aria-hidden="true" viewBox="0 0 54 44"><use href="#hcBranch"/><use href="#hcBranch" transform="translate(54) scale(-1 1)"/></svg><span class="hcLabel">#</span>2</span><span class="eaWinnerName">Gold FVG 1m EA</span>
+<svg class="hcCurve" aria-hidden="true" viewBox="-4 0 248 42" preserveAspectRatio="none"><path d="M0,38.00 10,34.13 20,32.04 30,33.12 40,32.08 50,32.08 60,32.08 70,28.92 80,28.88 90,26.61 100,26.87 110,27.97 120,27.97 130,27.97 140,22.06 150,24.33 160,19.82 170,19.83 180,18.66 190,18.66 200,18.66 210,17.44 220,18.61 230,18.68 240,17.47V41H0Z" fill="url(#hcWash)"/><path d="M0,38.00 10,34.13 20,32.04 30,33.12 40,32.08 50,32.08 60,32.08 70,28.92 80,28.88 90,26.61 100,26.87 110,27.97 120,27.97 130,27.97 140,22.06 150,24.33 160,19.82 170,19.83 180,18.66 190,18.66 200,18.66 210,17.44 220,18.61 230,18.68 240,17.47" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="240" cy="17.47" r="3" fill="currentColor"/></svg>
+<b>+20.53%</b><span class="eaStats"><span class="hcDD">5.02%<span class="hcLabel"> equity drawdown</span><span aria-hidden="true"> DD</span></span>
+<span class="hcTrades">78<span class="hcLabel"> trades</span></span><span class="hcFlag">Order rejected</span></span>
 </a><a href="/experts/mt5/benchmarks/b166/#month=december" class="eaWinner">
-<span class="eaPlace">#3</span><span class="eaWinnerName">GoldPulse Stable MT5</span>
-<b>+16.95%</b><span class="eaStats">8.91% equity drawdown · 382 trades</span>
+<span class="eaPlace"><svg aria-hidden="true" viewBox="0 0 54 44"><use href="#hcBranch"/><use href="#hcBranch" transform="translate(54) scale(-1 1)"/></svg><span class="hcLabel">#</span>3</span><span class="eaWinnerName">GoldPulse Stable MT5</span>
+<svg class="hcCurve" aria-hidden="true" viewBox="-4 0 248 42" preserveAspectRatio="none"><path d="M0,38.00 10,32.15 20,32.24 30,32.93 40,31.11 50,31.11 60,31.11 70,34.64 80,34.36 90,32.68 100,30.96 110,29.70 120,29.70 130,29.70 140,27.35 150,25.39 160,22.13 170,24.72 180,28.38 190,28.38 200,28.38 210,24.59 220,28.11 230,22.76 240,21.05V41H0Z" fill="url(#hcWash)"/><path d="M0,38.00 10,32.15 20,32.24 30,32.93 40,31.11 50,31.11 60,31.11 70,34.64 80,34.36 90,32.68 100,30.96 110,29.70 120,29.70 130,29.70 140,27.35 150,25.39 160,22.13 170,24.72 180,28.38 190,28.38 200,28.38 210,24.59 220,28.11 230,22.76 240,21.05" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="240" cy="21.05" r="3" fill="currentColor"/></svg>
+<b>+16.95%</b><span class="eaStats"><span class="hcDD">8.91%<span class="hcLabel"> equity drawdown</span><span aria-hidden="true"> DD</span></span>
+<span class="hcTrades">382<span class="hcLabel"> trades</span></span></span>
 </a></div>
 <div class="eaFoot"><span>82 named tests · 38 without trades · Risk varies by bot</span>
 <a href="/tier-list/#show=verified&amp;mode=november">November</a>
@@ -70,6 +82,7 @@
 <a href="/research/gold-stop-execution/">See what the stops actually cost →</a>
 <a href="/seasons/">Look up an advisor’s MT5 reports →</a>
 </section>
+</div>
 <a class="hcRequest" href="/research/submit-gold-ea/">Request a review for your EA →</a>
 <noscript><a href="/seasons/#season=2026-12">Explore the $1,000 research season →</a></noscript>
 <section class="homePicks" aria-labelledby="homeFeatured">
