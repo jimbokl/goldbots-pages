@@ -2,13 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090c12"><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>Gold Trading Bot Rankings · Historical XAUUSD tests | GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script><script defer src="/finder.js"></script>
+<link rel="canonical" href="https://goldbots.online/"><link rel="icon" href="/mark.svg"><title>Gold Trading Bot Rankings · Historical XAUUSD tests | GoldBots</title><script defer src="/navigation.js"></script><script defer src="/ea-paths.js"></script><script defer src="/identity.js"></script><script defer src="/finder.js"></script>
 <meta name="description" content="Compare gold trading bots by return, drawdown and trades. Search 3,258 listings and inspect the historical MT5 reports for each named result."><meta property="og:title" content="Gold Trading Bot Rankings · Historical XAUUSD tests | GoldBots">
 <meta property="og:description" content="Compare gold trading bots by return, drawdown and trades. Search 3,258 listings and inspect the historical MT5 reports for each named result."><meta property="og:type" content="website">
 <meta property="og:url" content="https://goldbots.online/"><meta property="og:image" content="https://goldbots.online/art/clash.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/art/champion.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="/style.css"><script defer src="/calendar.js"></script><script defer src="/playback.js"></script><script src="/boot.js" defer></script><script type="module" src="/play.js"></script><script nomodule defer src="/play-legacy.js"></script><link rel="stylesheet" href="/market.css"><script defer src="/market.js"></script><link rel="stylesheet" href="/playback.css"><link rel="stylesheet" href="/ea-study.css"><link rel="stylesheet" href="/league.css"><script defer src="/ea-study.js"></script><script defer src="/league.js"></script></head>
+<link rel="stylesheet" href="/style.css"><script src="/boot.js" defer></script><link rel="stylesheet" href="/market.css"></head>
 <body data-mode="static">
 <div id="floor">
 <div id="home">
@@ -25,7 +25,7 @@
 <h1 id="finderTitle">Gold Trading Bot <span>Rankings</span></h1>
 <p id="hcTerms">Independent XAUUSD backtests</p>
 <div id="goldSearchBox"><a href="/experts/">Search all advisors →</a></div>
-<p class="rkCoverage"><b>3,258</b> listings <span>·</span> <b>82</b> tested <span>·</span> <b id="rkCount">44</b> traded</p>
+<p class="rkCoverage"><b>3,258</b> listings <span>·</span> <b id="rkTested">82</b> tested <span>·</span> <b id="rkCount">44</b> traded</p>
 </div>
 </section>
 <div class="hcResults">
@@ -44,6 +44,14 @@
 <label>Order by<select id="rkSort"><option value="net">Highest return</option><option value="dd">Lowest drawdown</option><option value="trades">Most trades</option></select></label>
 <label><input type="checkbox" id="rkEmpty">Include no trades</label>
 <button id="rkClear">Reset</button>
+<details id="rkAdvanced"><summary>More filters · MT5</summary>
+<div>
+<label><input type="checkbox" id="rkPositive">Profitable in both periods</label>
+<label><input type="checkbox" id="rkClean">No rejected orders in either</label>
+<label><input type="checkbox" id="rkAnonymous">Include anonymous builds</label>
+<label>Recorded settings<select id="rkConfig"><option value="">All settings</option><option value="Default">Default</option><option value="Locked">Previously selected</option></select></label>
+<p>Each month starts fresh. Previously selected settings were locked before these two tests. The <a href="/tier-list/#show=grids&amp;mode=best">optimization archive</a> uses other periods. <a href="/experts/#platform=MT4">Browse MT4 listings</a> without MT5 results.</p>
+</div></details>
 </div>
 <p id="rkTerms">Historical MT5 tests · $10,000 each · Risk varies by bot</p>
 <div id="rkSelection" hidden></div><button hidden id="rkRetry">Retry</button>
@@ -129,7 +137,7 @@
 </div>
   <div id="lgApp" hidden>
     <div class="lgFilter">
-      <div class="lgQuery"><label>Find a bot<input type="search" id="lgFind" placeholder="Name, #ID or URL" autocomplete="off" maxlength="512"></label><button id="lgFilter" aria-controls="lgMore" aria-expanded="false">Filters</button></div>
+      <div class="lgQuery"><label>Find a bot<input type="search" id="lgFind" placeholder="Name, #ID or URL" autocomplete="off" maxlength="4097"></label><button id="lgFilter" aria-controls="lgMore" aria-expanded="false">Filters</button></div>
       <label>Show<select id="lgScope" autocomplete="off">
         <option value="all">All incl. studies</option><option value="tested">With trades</option><option value="verified">Tested EAs</option>
         <option value="positive">Up both months</option><option value="grids">Tested inputs</option><option value="named">Named advisors</option>

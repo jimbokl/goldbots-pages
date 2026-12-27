@@ -44,7 +44,7 @@ jobs:
           # Maximum bytes per asset. The workflow belongs only in the checkout.
           limits = {
               '.nojekyll': 0, 'CNAME': 32, '404.html': 4096,
-              'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096,
+              'robots.txt': 1024, 'sitemap.xml': 304*1024, 'mark.svg': 4096, 'navigation.js': 4096, 'identity.js': 5500, 'ranking.js': 16000,
               'index.html': 32768, 'telegram/index.html': 32768,
               'gold-ea-mt5/index.html': 32768, 'style.css': 65536,
               'league.js':94*1024,'league.css':15*1024,'tier-list/index.html': 100 * 1024, 'season.css': 65536, 'season.js': 65536,
@@ -122,7 +122,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7036, 'Incorrect public file count')
+          require(len(limits) == 7038, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -241,7 +241,7 @@ jobs:
                           and bool(lots[n])==bool(records[period]['mt5-'+key]['trades']), 'Monthly closed lots')
           require(league_bytes <= 107*1024, 'Unexpected ranking payload')
           require(hashlib.sha256(assets['league.js']).hexdigest() ==
-                  '14633f86d154e813ed7c4c6b8af1a17ce4817dc3934e79864fd8c6909f33e3a5','Review the monthly ranking data and client')
+                  '1cf7af14ac0abad52704c098638bedc60138ba04271a34e97e6ccbe73843f48e','Review the monthly ranking data and client')
           study_files = studies+[catalog_test,'benchmark.css','benchmark.js']
           # The cross-period report belongs to the existing MT5 study budget.
           study_css = assets['discovery.css'][-1517:]
@@ -268,7 +268,7 @@ jobs:
           # actual cost of its trigger. Keep the pre-existing total ceiling.
           before = {'index.html':31419, 'market.js':79393, 'market.css':47141}
           trigger = sum(max(0,len(assets[k])-size) for k,size in before.items())
-          require(trigger<=1024 and assets['market.js'].count(b'import("/daily.js")')==1
+          require(trigger<=1024 and assets['ranking.js'].count(b'import("/daily.js")')==1
                   and hashlib.sha256(assets['daily.js']).hexdigest() == 'c7ab6966a4b24637b6dec02ef8bd3e095352c4a7b48d3b5244bc9b1b3d19c746',
                   'Review on-demand balance player')
           # The original player contributed 10,703 bytes to the art budget.
@@ -359,6 +359,8 @@ jobs:
                       and page.has('header',**{'class':'gbBar'}), f'Missing navigation at {path}')
               if path==tier or mode in ('static','directory','history','presets','compare','lab','champions'):
                   require(sources.pop(0)=='/ea-paths.js' and scripts.pop(0)=={'defer':None,'src':'/ea-paths.js'}, path)
+              if path==tier or mode in ('static','directory','compare','lab'):
+                  require(sources.pop(0)=='/identity.js' and scripts.pop(0)=={'defer':None,'src':'/identity.js'}, 'Missing shared identity at '+path)
               if mode in ('static', 'lab'):
                   require(sources.pop(0)=='/finder.js' and scripts.pop(0)=={'defer':None,'src':'/finder.js'},
                           'Missing shared catalog lookup at '+path)
@@ -441,7 +443,7 @@ jobs:
                   require(sources==['/guard.js'] and 'defer' in scripts[0] and page.has('div',id='gsky')
                           and page.has('link',rel='stylesheet',href='/guard.css'), 'Invalid optimizer')
                   continue
-              if mode in ('static', 'season', 'stress', 'champions', 'lab'):
+              if mode in ('season', 'stress', 'champions', 'lab'):
                   require(sources.pop(0)=='/calendar.js' and 'defer' in scripts.pop(0), 'Missing season data')
               if mode=='champions':
                   require(sources.pop(0)=='/ea-study.js' and scripts.pop(0)=={'defer':None,'src':'/ea-study.js'}
@@ -449,7 +451,7 @@ jobs:
                           and page.has('details',id='rangeArchive') and b'GoldMonths.load(' in assets['champions.js']
                           and b'EAStudy.benchmark(' in assets['champions.js'],
                           'Missing monthly report access')
-              if mode in ('static', 'season', 'lab'):
+              if mode in ('season','lab'):
                   require(page.has('link', rel='stylesheet', href='/playback.css') and
                           sources.pop(0)=='/playback.js' and 'defer' in scripts.pop(0), 'Missing backtest player')
               if mode in ('studio', 'stress', 'champions', 'directory', 'lab', 'guard'):
@@ -471,14 +473,17 @@ jobs:
                   require(page.has('div',id='goldChart') and page.has('section',id='league')
                           and page.has('input',id='lgFind') and page.has('select',id='paperChoice')
                           and page.has('button',id='openPaper') and not page.has('tbody',id='deskRows')
-                          and page.has('link',rel='stylesheet',href='/league.css')
-                          and page.has('link',rel='stylesheet',href='/ea-study.css')
-                          and sources[-2:]==['/ea-study.js','/league.js']
-                          and all(s=={'defer':None,'src':src} for src,s in zip(sources[-2:],scripts[-2:])),
-                          'Missing shared dashboard rankings')
-                  sources,scripts=sources[:-2],scripts[:-2]
-                  require(page.has('link', rel='stylesheet', href='/market.css') and
-                          sources.pop() == '/market.js' and 'defer' in scripts.pop(), 'Missing market assets')
+                          and page.has('link',rel='stylesheet',href='/market.css')
+                          and sources==['/boot.js'] and scripts==[{'defer':None,'src':'/boot.js'}]
+                          and page.has('select',id='rkPeriod') and page.has('button',id='hcReplay')
+                          and page.has('body',**{'data-mode':mode}) and page.has('button',id='method')
+                          and page.has('a',href='/?daily'), 'Missing shared ranking or lazy loader')
+                  require(hashlib.sha256(assets['boot.js']).hexdigest()=='7ce6a86491f0cab865b61a7a022eb5862d26a2aa8683d2330b401043560de6f1'
+                          and all(b"'/"+a+b"'" in assets['boot.js'] for a in
+                          (b'market.js',b'league.js',b'ea-study.js',b'calendar.js',b'playback.js',
+                           b'ranking.js',b'play.js',b'play-legacy.js',b'league.css',b'ea-study.css',b'playback.css')),
+                          'Review root entry points')
+                  continue
               if mode == 'season':
                   require(page.has('link', rel='stylesheet', href='/season.css'), f'Missing season CSS at {path}')
                   if path==tier:
