@@ -50,8 +50,8 @@
   const yearLink = document.createElement('a');
   yearLink.id='yearLink';
   const tested = byId('eaStarter').hasAttribute('data-tested');
-  yearLink.href = tested ? '/seasons/#ea=' + byId('detailFavorite').dataset.favorite : '/seasons/';
-  yearLink.textContent = tested ? 'Monthly results →' : 'Monthly leaders →';
+  yearLink.href = '/seasons/#ea=' + byId('detailFavorite').dataset.favorite;
+  yearLink.textContent = tested ? 'Monthly results →' : 'Season eligibility →';
   document.querySelector('#eaStarter .eaPrompt').append(yearLink);
   const copy = byId('copy');
   const manual = byId('manualCopy');

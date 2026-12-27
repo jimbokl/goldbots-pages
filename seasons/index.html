@@ -10,6 +10,35 @@
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/season.css"><link rel="stylesheet" href="/champions.css">
 <script defer src="/calendar.js"></script><script defer src="/ea-study.js"></script><script defer src="/champions.js"></script></head>
 <body class="season hall"><header class="gbBar" id="siteBar"><nav aria-label="Main" class="gbNav"><a class="gbLogo" href="/" aria-label="GoldBots home"><img alt="" width="31" height="31" src="/mark.svg">Gold<span>Bots</span></a><button type="button" class="gbToggle" id="siteToggle" aria-expanded="false" aria-controls="siteNav" hidden>Menu</button><div class="gbLinks" id="siteNav"><a href="/tier-list/">Rankings</a><a href="/compare/">Compare</a><a href="/experts/">Find an EA</a><a href="/lab/">Account lab</a><details class="gbTools"><summary>Tools</summary><div class="gbPanel"><div><b>Explore</b><a href="/presets/">Bot library</a><a href="/#book=live&amp;bot=midas">Dashboard</a><a href="/seasons/" aria-current="page">MT5 by month</a><a href="/research/">Research</a><a href="/experts/mt5/aurum-orb-guard/">Aurum ORB Guard</a><a href="/experts/mt5/spectra/">Spectra</a></div><div><b>Test a strategy</b><a href="/hourly/martingale/">Martingale</a><a href="/hourly/">Hourly race</a><a href="/hourly/lab/">Hourly lab</a><a href="/hourly/optimizer/">Risk optimizer</a><a href="/hourly/walk-forward/">Walk-forward</a><a href="/hourly/portfolio/">Portfolio</a></div><div><b>Review results</b><a href="/optimizer/">Aurum optimizer</a><a href="/trade-history/">Trade history</a><a href="/gold-ea-mt5/">Cost lab</a><a href="/stress/">Stress test</a><a href="/studio/">Strategy studio</a><a href="/methodology/">Methodology</a></div></div></details></div><a class="gbPlay" href="/?play">Play duel</a></nav></header><main>
+<section id="eqView" hidden aria-labelledby="eqTitle">
+<div class="eqHead">
+<div><p class="label"><i></i>XAUUSD / Historical simulation</p>
+<h1 id="eqTitle" tabindex="-1">$1,000 <em>season</em></h1></div>
+<a href="/seasons/">MT5 results by advisor ↗</a></div>
+<p class="eqIntro">Five GoldBots research models. No catalog EA has been verified under these rules yet. <a href="/seasons/">Check an advisor →</a></p>
+<div class="eqControls">
+<label>Account period<select id="eqPeriod" autocomplete="off"></select></label>
+<label>Rank by net with<select id="eqMode" autocomplete="off"><option value="pick">Previous month’s pick</option><option value="base">Fixed 0.01 lot</option></select></label>
+</div>
+<p id="eqScope"></p>
+<p id="eqMessage" role="status"></p><button id="eqRetry" type="button" hidden>Retry data</button>
+<div id="eqBody" hidden>
+<div id="eqRows" aria-label="Model results" role="group"></div>
+<div class="eqPanel">
+<div class="eqHead"><h2 id="eqName" tabindex="-1"></h2><button id="eqCSV" type="button">Download CSV ↓</button></div>
+<p id="eqExplain"></p>
+<div id="eqOptions"></div>
+<div id="eqDetail" aria-live="polite"></div>
+</div>
+<details id="eqRules">
+<summary>How settings, costs and risk work</summary>
+<p>Each model uses its own hourly signals, one position at a time. All start with $1,000. Each size aims to lose $5 or earn $10 after a $7 round-trip fee per lot. Larger orders put both levels closer to entry. Only these four sizes hit both amounts exactly on the price grid.</p>
+<p>We test all four sizes on recorded bid and ask ticks. The highest net among settings with trades wins, even if negative. Ties use lower tick-equity drawdown, then smaller size. No fills means no pick. Monthly accounts reset after closing any open trade on the last tick. January 2025 is training only. Longer tests keep one continuous account and select on the same history.</p>
+<p>One lot represents 100 oz. Entry requires 5% margin plus the planned $5. Equity at or below half the initial margin triggers a forced close. Stops use the first observed price and can lose more than planned. Profit is capped at target. Trades may also close on a signal, after 24 hours or at the last tick. Drawdown includes open losses.</p>
+<p>The test skips late signals, overlapping positions, insufficient funds and spreads at least as wide as the stop. No swaps, latency or additional slippage. Missing ticks stay missing. These modified models use simulated execution. No live or prospective results are available.</p>
+</details>
+</div>
+</section>
 <section id="yearView" aria-labelledby="yearTitle">
 <div class="ymTop">
 <div><p class="label"><i></i>XAUUSD &nbsp; / &nbsp; MT5 tests · 2026</p>
@@ -17,6 +46,7 @@
 <a href="/tier-list/#show=catalog&amp;mode=december">EA rankings ↗</a>
 </div>
 <p class="ymTerms">Each test starts at $10,000. Risk varies by advisor. These separate months cannot show a full year’s return.</p>
+<a class="eqJump" href="/seasons/#season=2026-12">$1,000 season · Compare five research models →</a>
 <div id="yearTools" hidden>
 <label for="yearQuery">Find an advisor across all 3,258 listings</label>
 <div class="ymSearch">
@@ -29,6 +59,7 @@
 <h2 id="yearName" tabindex="-1">Top return by month</h2>
 <a id="yearProfile" hidden>Advisor profile ↗</a>
 </div>
+<p id="yearEligibility" hidden></p>
 <p id="yearStatus" role="status">Open the <a href="/experts/">advisor directory</a> or view <a href="/tier-list/#show=catalog&amp;mode=november">November rankings</a>.</p>
 <a hidden id="yearImport">Check your own trade report ↗</a>
 <button type="button" id="yearRetry" hidden>Retry reports</button>
