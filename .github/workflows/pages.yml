@@ -76,7 +76,7 @@ jobs:
           archive += ['/research/gold-ea-settings/']
           guides = ['/research/'] + [f'/research/{s}/' for s in (
               'account-risk','breakout-vs-reversal','opening-range','profit-targets',
-              'gold-bot-monthly-results','gold-bot-overfitting','midas-account-fit','gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
+              'gold-stop-execution','submit-gold-ea','gold-bot-monthly-results','gold-bot-overfitting','midas-account-fit','gold-session-clock','mt5-tester-checklist','reading-a-gold-statement','mt5-backtesting','trading-costs','choosing-a-gold-ea')]
           limits.update({p[1:]+'index.html':25*1024 for p in archive+guides+['/optimizer/']})
           limits.update({'permalinks.css':24576, 'discovery.css':24576})
           limits.update({'trade-history/index.html':12288, 'history.js':86*1024, 'history.css':24576})
@@ -120,7 +120,7 @@ jobs:
           catalog_test = 'experts/mt5/benchmarks/index.html'
           limits.update({p:10*1024 for p in studies})
           limits.update({catalog_test:32*1024,'benchmark.css':16*1024,'benchmark.js':24*1024})
-          require(len(limits) == 7030, 'Incorrect public file count')
+          require(len(limits) == 7032, 'Incorrect public file count')
           expected = set(limits) | {'.github/workflows/pages.yml', '.github/workflows/quotes.yml'}
           directories = {str(d) for name in expected for d in Path(name).parents}
           def inspect(folder):
@@ -226,6 +226,9 @@ jobs:
           require(hashlib.sha256(study_css).hexdigest() == '02510179635d2e6503a2ec0e9c976ce2827c1ffb41afaa574af4b23f86160554',
                   'Review cross-period report styles')
           study_bytes = len(study_css) + sum(len(assets[name]) for name in study_files) + len(assets['research/gold-bot-monthly-results/index.html'])
+          # The EQ2 audit and research entry page share the existing study allowance.
+          # Its repeated menu was counted above. Count the article body only once.
+          study_bytes += sum(len(assets['research/'+slug+'/index.html'])-len(tools) for slug in ('gold-stop-execution','submit-gold-ea'))
           require(study_bytes <= 2480*1024,'Review test page budget')
           require(hashlib.sha256(b''.join(hashlib.sha256(assets[p]).digest() for p in study_files)).hexdigest() ==
                   'd099a5b0d6ec43922522c301fc207ee3f1bbf4a20a457b067f9ed6e5604c8fee','Review static test evidence')

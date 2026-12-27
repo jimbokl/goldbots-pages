@@ -86,6 +86,53 @@
   .research .calculation { font-size: 17px }
 }
 
+.exStudy{width:min(100%,1120px);padding-bottom:70px;font-variant-numeric:tabular-nums;line-height:1.55}
+.exStudy h1{font-size:clamp(38px,5.25vw,72px);line-height:1.02;max-width:16ch;margin:15px 0;text-wrap:balance}
+.exStudy h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin-bottom:12px}
+.exStudy .label{font-size:13px;letter-spacing:1.2px}
+.exStudy p:not(.label){color:#d5dde7;margin:12px 0;max-width:73ch}
+.exStudy p.exBy,.exStudy .exPlot p{color:#b6c4d6;font-size:15px}
+.exIntro,.exSplit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 4%;align-items:start}
+.exIntro{align-items:center;margin:14px 0 24px}
+.exPlot,.exStudy section,.exStudy details{padding:clamp(14px,2vw,24px);background:#101721;border:1px solid #293747;border-radius:16px;min-width:0}
+.exPlot{background:linear-gradient(130deg,#152330,#101620)}
+.exPlot ul{list-style:none;padding:0;margin:20px 0}
+.exPlot li{font-size:16px;display:grid;grid-template-columns:4.2em minmax(0,1fr) 2.85em 3.8em;gap:8px;align-items:center;min-height:33px}
+.exPlot li>*:nth-last-child(-n+2){text-align:right}
+.exPlot li span:last-child{color:#b6c4d6}
+.exPlot meter{border:none;background:#293848;height:10px;width:100%;border-radius:8px;min-width:0;appearance:none}
+.exPlot meter::-webkit-meter-bar{background:#293848;border:none;height:10px;border-radius:8px}
+.exPlot meter::-webkit-meter-optimum-value{background:var(--gold);border-radius:8px}
+.exPlot meter::-moz-meter-bar{background:var(--gold)}
+.exStudy .exPlot h2{font-size:clamp(21px,2.1vw,27px);margin-bottom:5px}
+.exStudy .exPlot p{margin:0}
+.exStudy .exLinks{display:flex;flex-wrap:wrap;gap:6px 12px;border-block:1px solid var(--line);padding-block:8px;margin:20px 0}
+.exLinks a,.exAction{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#1a2532;color:var(--gold);border-radius:9px;padding:8px 14px;font-weight:bold}
+.exStudy section,.exStudy #protocol{scroll-margin:20px;margin-block:10px}
+.exStudy table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.35}
+.exStudy th,.exStudy td{border-bottom:1px solid #293747;text-align:right;padding:10px 3px}
+.exStudy td{white-space:nowrap}
+.exStudy th:first-child{text-align:left}
+.exStudy thead{color:#a7bacd;font-size:.94em}
+.exStudy tbody tr:hover{background:#1c2736}
+.exStudy tbody td:last-child{color:var(--cyan)}
+.exStudy details{padding:0 12px;background:#0b1119;border-radius:9px}
+.exStudy details[open]{padding-bottom:13px;border-color:#537798}
+.exStudy summary{padding:13px 0;cursor:pointer;color:var(--gold);font-weight:bold;min-height:48px}
+.exBreaks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.exStudy #picks p:first-child{margin-top:0}
+.exStudy :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+@media(max-width:930px){.exStudy .exBreaks,.exIntro,.exSplit{grid-template-columns:minmax(0,1fr);gap:10px}.exStudy .exSplit{gap:0}.exStudy .exIntro{margin-top:0}.exStudy .exPlot{max-width:660px}.exStudy #picks .exSplit{gap:12px}}
+@media(max-width:530px){.exStudy{padding-inline:10px;font-size:16px}.exStudy table{font-size:clamp(12.5px,3.55vw,16px)}.exStudy td,.exStudy th{padding:9px 1px}.exStudy .exLinks{gap:6px}.exLinks a{font-size:15px;padding-inline:9px}.exStudy h1{font-size:clamp(33px,10.6vw,48px)}.exStudy details{padding-inline:6px}.exStudy #groups{padding-inline:8px}.exStudy .exPlot li{font-size:14px;gap:5px}.exStudy .label{font-size:12px;letter-spacing:.7px}}
+
+.exRequest .exPlot ol{padding-left:22px}
+.exRequest .exPlot li{display:list-item;margin:0 0 14px;min-height:auto}
+.exRequest .exPlot li::marker{font-weight:bold;color:var(--gold)}
+.exRequest .exPlot li a{color:var(--cyan);text-decoration:underline}
+.exRequest .exPlot code{color:var(--cyan);white-space:nowrap;font-size:.95em}
+.exRequest #requestChat{background:var(--gold);color:#171409;margin-bottom:10px}
+.exRequest .exPlot p{font-size:15px}
+
 
 .monthStudy h1{max-width:23ch}
 .monthStudy section{margin-top:32px}

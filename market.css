@@ -710,8 +710,8 @@
 
 
 /* Keep the ranking and search together above the fold. */
-#home #finder {min-height:clamp(272px,24vw,355px)}
-#home .homeCopy {padding-block:26px}
+#home #finder {min-height:clamp(272px,21vw,322px)}
+#home .homeCopy {padding-block:19px}
 #home #finderTitle {font-size:clamp(40px,4.6vw,65px)}
 #home #finderTitle span {display:inline}
 #home .homeCopy>p {font-size:18px;margin:7px 0 15px}
@@ -723,14 +723,14 @@
 #home #homePeriods a[aria-current] {color:#171409;background:var(--gold)}
 #home :is(#eaLeaders,#homeHistory)[hidden]{display:none}
 #home #eaLeaders {padding-top:12px;border-top:0}
-#homeHistory {padding:12px 0 24px}
+#homeHistory {padding:7px 0 24px}
 #homeHistory h2 {font-size:clamp(21px,2.2vw,28px)}
 #homeHistory p {margin:6px 0;font-size:15px;color:#bcc8d8}
 #homeHistory #historyMissing {color:#ffda8b}
 .hwHead {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;border-top:1px solid var(--rule);padding-top:10px;margin-top:12px}
 #home .hwHead h3 {font-size:20px}
-#hwBoard {display:grid;gap:6px;margin:12px 0}
-#home #hwBoard a {display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 14px;border:1px solid #384756;background:#111b26;border-radius:12px;color:#fff;font-variant-numeric:tabular-nums}
+#hwBoard {display:grid;gap:6px;margin:7px 0 12px}
+#home #hwBoard a {display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 14px;border:1px solid #384756;background:#111b26;border-radius:12px;color:#fff;font-variant-numeric:tabular-nums}
 #home #hwBoard a:hover {border-color:var(--gold)}
 #hwBoard b {display:inline-block;min-width:32px;color:var(--gold)}
 #hwBoard small {display:block;font:400 14px/1.35 Body,system-ui,sans-serif;color:#c1cdde}
@@ -739,7 +739,7 @@
 #hwBoard .hwUp {color:#80ead3}
 #hwBoard .hwDown {color:#ff9a9d}
 @media(min-width:781px){
- #home #hwBoard a {grid-template-columns:minmax(0,1fr) 36% 20%;padding:12px 17px}
+ #home #hwBoard a {grid-template-columns:minmax(0,1fr) 36% 20%;padding:9px 17px}
  #hwBoard strong {grid-column:3;grid-row:1}
  #hwBoard small {font-size:16px}
 }
@@ -769,6 +769,21 @@
  #home #hwBoard a {padding-inline:9px;gap:5px;font-size:15px}
  #hwBoard b {min-width:25px}
 }
+
+#home #finderTitle{font-size:clamp(35px,4.1vw,54px)}
+#home #hcAdmission{margin:8px 0 2px;color:#d4deed}
+#home #hcAdmission b{color:var(--gold);white-space:nowrap}
+#home #hcTerms{margin:0 0 12px;font-size:16px;color:#beccdb}
+#home #hwNote{font-size:15px;margin:4px 0 9px;line-height:1.3}
+#home #homeHistory>a{margin-right:16px}
+@media(max-width:740px){
+ #home #finderTitle{font-size:clamp(23px,6.6vw,36px);max-width:90%}
+ #home #hcAdmission{font-size:15px;max-width:80%;margin:5px 0 9px;line-height:1.2}
+ #home #hcAdmission b{display:block}
+ #home #hcTerms{display:none}
+}
+
+#home .hcRequest{display:inline-flex;align-items:center;color:var(--gold);font-weight:bold;min-height:44px;margin:6px 0 12px}
 .gbAttribution{margin:8px 0 12px;border:1px solid #2e3b4e;background:#101722;padding:9px 13px;border-radius:10px;font:15px/1.35 Body;color:#c4cfe0}
 .gbAttribution summary{font-weight:bold;color:#b1dfe8}
 .gbAttribution p{margin:9px 0;max-width:84ch;color:#bac8dc}
